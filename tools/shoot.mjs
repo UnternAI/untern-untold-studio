@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Pictures of a site as a reader sees it, at the same moments every time.
+//   node tools/shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops 10] [--from 0 --to 1]
+// Moments: elements marked data-stop when the page has them (the kit marks them), else equal steps down the page.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { Browser, options, place, sizes } from "./browser.mjs";
+import { lab } from "./lab.mjs";
+
+// All scroll positions worth a picture: the page can name them, or we take equal steps.
+export async function moments(page, stops, from = 0, to = 1) {
+  return page.run((n, a, b) => {
+    const end = document.documentElement.scrollHeight - innerHeight;
+    const named = window.__stops?.() ?? [];
+    if (named.length && !n) return [{ y: 0, name: "start" }, ...named.filter((s) => s.y > 4 && s.y < end - 4), { y: end, name: "end" }];
+    const k = n || 10;
+    return Array.from({ length: k }, (_, i) => { const f = a + ((b - a) * i) / Math.max(1, k - 1); return { y: Math.round(end * f), name: `${Math.round(f * 100)}%` }; });
+  }, stops, from, to);
+}
+
+export async function shoot(browser, site, size, { stops = 0, from = 0, to = 1, reduced = false, script = true } = {}) {
+  const { url, root } = place(site);
+  const page = await browser.page({ size, root, reduced, script });
+  try {
+    await page.go(url, { settle: 900 });
+    if (script) { await page.hand(); await page.tick(16, 60); }
+    const list = await moments(page, stops, from, to), shots = [];
+    for (const m of list) {
+      if (script) await page.scrollTo(m.y); else await page.run((y) => scrollTo(0, y), m.y);
+      shots.push({ ...m, picture: await page.shot() });
+    }
+    return { shots, errors: page.errors, height: await page.run(() => document.documentElement.scrollHeight) };
+  } finally { await page.close(); }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const { flags, rest } = options(process.argv.slice(2));
+  if (!rest[0]) { console.error("Usage: shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops n]"); process.exit(2); }
+  const out = resolve(flags.out ?? "shots"); mkdirSync(out, { recursive: true });
+  const browser = await Browser.open();
+  try {
+    const desk = await lab(browser);
+    await Promise.all(sizes(flags.sizes).map(async (size) => {
+      const { shots, errors } = await shoot(browser, rest[0], size, { stops: Number(flags.stops ?? 0), from: Number(flags.from ?? 0), to: Number(flags.to ?? 1), reduced: !!flags.reduced });
+      if (flags.each) shots.forEach((s, i) => writeFileSync(join(out, `${size.name}-${String(i).padStart(2, "0")}.png`), s.picture));
+      const phone = size.width < 900, sheet = await desk.sheet(shots.map((s) => ({ picture: s.picture, label: s.name })), { columns: phone ? 6 : 3, width: phone ? 300 : 560, title: `${size.name}` });
+      writeFileSync(join(out, `sheet-${size.name}.jpg`), sheet);
+      console.log(`${size.name}: ${shots.length} pictures, ${join(out, `sheet-${size.name}.jpg`)}${errors.length ? `\n  errors: ${[...new Set(errors)].join("\n  ")}` : ""}`);
+    }));
+  } finally { await browser.close(); }
+}
