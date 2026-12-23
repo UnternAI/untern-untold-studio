@@ -1,0 +1,19 @@
+# Prior art
+
+What we learned from other projects, read on 23 December 2026. No text or code of theirs is in this repo unless `THIRD_PARTY_NOTICES.md` says so.
+
+| Project | Licence | What it does well | What we take | What we do differently |
+|---|---|---|---|---|
+| [scroll-craft](https://github.com/nateherkai/scroll-craft) | MIT | the best open skill for scroll sites: a curve of feelings, one engineered peak, page types that forbid things, a register against look-alikes | feeling before device, one peak, the register | any subject and not only brands; facts with sources; a team and a blind judge; worlds drawn in code; no paid pictures |
+| [impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | dozens of fixed rules that find AI-looking design without a model | fixed checks before taste | our checks watch a scroll story: text at every stop, dead scroll, rest, reduced motion |
+| [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Apache-2.0 | a design plan checked against the usual AI looks | the check | a list of tired *ideas*, not only tired looks |
+| [superpowers](https://github.com/obra/superpowers) | MIT | a new agent per task, a review after each, a ledger, fix rounds with a cap | ledger, caps, resume | fewer questions: people complain about [needless ones](https://github.com/obra/superpowers/issues/2530) and about [slowness](https://github.com/obra/superpowers/issues/743) |
+| [spec-kit](https://github.com/github/spec-kit) | MIT | stages run by code, gates that pause, resume | gates and resume | the plan is changed in place; [updating a spec](https://github.com/github/spec-kit/issues/1191) is their most wanted fix |
+| [bmad-loop](https://github.com/bmad-code-org/bmad-loop) | MIT | no model in the control loop; a job is done only when an event and a check say so | both rules, for the runner | a limit per job from day one; one of their jobs used [49.7M tokens](https://github.com/bmad-code-org/bmad-loop/issues/158) |
+| [cwc-long-running-agents](https://github.com/anthropics/cwc-long-running-agents) | Apache-2.0 | nothing passes before its evidence was opened; stop and steer by file | `STOP`, `STEER.md`, evidence first | works without hooks, so also where a harness has none |
+| [open-design](https://github.com/nexu-io/open-design) | Apache-2.0 | a design jury as a state machine with rounds, limits and replayable records | one final state per run, everything on record | the judge sees only pictures and never the maker's reasons |
+| [wshobson/agents](https://github.com/wshobson/agents) | MIT | one source for seven tools, a capability table, checks on every output | the table and the generator idea | far fewer parts |
+| [gstack](https://github.com/garrytan/gstack) | MIT | tests its skills against a plain prompt in public and [deletes the losers](https://github.com/garrytan/gstack/blob/HEAD/docs/cut-skills.md) | the same rule for every role and stage | the test is about design, judged by a person |
+| [design.md](https://github.com/google-labs-code/design.md) | Apache-2.0 | one file with exact values and the reasons for them | the "world" part of the plan | |
+
+Research behind the rules: [separate judge, best round is not the last](https://www.anthropic.com/engineering/harness-design-long-running-apps), [when many agents help and hurt](https://arxiv.org/abs/2512.08296), [one writer](https://cognition.com/blog/multi-agents-working), [judges depend on order](https://arxiv.org/abs/2305.17926), [judges and web taste](https://arxiv.org/html/2510.18560v3), [ideas need separation](https://arxiv.org/abs/2604.18005). [MM-WebAgent](https://arxiv.org/abs/2604.15309) reports a gain for a layered agent on web pages, scored by an automatic evaluator on its own benchmark. We found no comparison where people chose between a whole system and one good prompt. Step 1 is ours.
