@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
 const root = fileURLToPath(new URL("..", import.meta.url)),
   work = mkdtempSync(join(tmpdir(), "untold-test-"));
 cpSync(join(root, "tests/fixtures"), work, { recursive: true });

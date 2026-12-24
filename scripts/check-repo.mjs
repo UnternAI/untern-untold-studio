@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."),
   read = (f) => readFileSync(join(root, f), "utf8"),
   bad = [];
