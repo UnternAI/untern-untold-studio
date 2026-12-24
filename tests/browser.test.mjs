@@ -61,7 +61,7 @@ const look = (id) => {
 test("complete assets pass on their stands", { timeout: 110000 }, () => {
   const r = look("lamp,walker,bell");
   assert.equal(r.code, 0, r.text);
-  for (const f of ["lamp/sheet.jpg", "lamp/small.jpg", "bell/sheet.jpg"])
+  for (const f of ["lamp/sheet.jpg", "lamp/small.jpg", "walker/sheet.jpg", "bell/sheet.jpg"])
     assert.ok(existsSync(join(work, "work/studio/stands", f)), `${f} missing`);
 });
 test("faults of an asset are caught on its stand", { timeout: 110000 }, () => {

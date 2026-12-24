@@ -66,7 +66,13 @@ async function look(id) {
     first.set(name, shots[0]);
   }
 
-  if (info.sprite) must.push(...(await page.run(measureSprite)));
+  if (info.sprite) {
+    const sprite = await page.run(measureSprite);
+    must.push(...sprite.must);
+    pictures.push(
+      ...sprite.lanes.map(({ name, frames, picture }) => ({ picture: Buffer.from(picture, "base64"), label: `${name}, ${frames} frames` })),
+    );
+  }
   for (const name of info.sounds) {
     const s = await page.run(measureSound, name);
     must.push(...s.must.map((m) => `sound "${name}" ${m}`));
@@ -98,10 +104,13 @@ async function measureSprite() {
   g.drawImage(image, 0, 0);
   const w = canvas.width / columns;
   const h = canvas.height / rows;
-  if (w % 1 || h % 1) return [`sheet of ${canvas.width} x ${canvas.height} does not divide into ${columns} x ${rows} cells`];
+  if (w % 1 || h % 1)
+    return { must: [`sheet of ${canvas.width} x ${canvas.height} does not divide into ${columns} x ${rows} cells`], lanes: [] };
   const must = [];
-  lanes.forEach(([lane, frames], row) => {
+  const pictures = [];
+  for (const [row, [lane, frames]] of lanes.entries()) {
     const seen = [];
+    pictures.push({ name: lane, frames, picture: await strip(row, frames) });
     for (let column = 0; column < frames; column++) {
       const { data } = g.getImageData(column * w, row * h, w, h);
       let [x0, y0, x1, y1, area] = [w, h, -1, -1, 0];
@@ -123,7 +132,7 @@ async function measureSprite() {
       if (x0 === 0 || y0 === 0 || x1 === w - 1 || y1 === h - 1) must.push(`${where}: cut off at the edge of its cell`);
       seen.push({ feet: y1, area });
     }
-    if (seen.length < 2) return;
+    if (seen.length < 2) continue;
     // Jumps lift the feet on purpose; name such a lane jump, hop or fly.
     const feet = seen.map((s) => s.feet);
     if (!/jump|hop|fly|fall/.test(lane) && Math.max(...feet) - Math.min(...feet) > h * 0.03)
@@ -131,8 +140,22 @@ async function measureSprite() {
     const areas = seen.map((s) => s.area).sort((a, b) => a - b);
     if (areas.at(-1) > areas[0] * 1.6)
       must.push(`sheet, lane "${lane}": the body changes size between frames (${(areas.at(-1) / areas[0]).toFixed(1)} times)`);
-  });
-  return must;
+  }
+  return { must, lanes: pictures };
+
+  // All frames of a lane in one row on a middle grey, for people to judge.
+  async function strip(row, frames) {
+    const scale = Math.min(1, 1600 / (w * frames));
+    const c = new OffscreenCanvas(Math.round(w * frames * scale), Math.round(h * scale));
+    const p = c.getContext("2d");
+    p.fillStyle = "#c4c9c4";
+    p.fillRect(0, 0, c.width, c.height);
+    p.drawImage(image, 0, row * h, w * frames, h, 0, 0, c.width, c.height);
+    const bytes = new Uint8Array(await (await c.convertToBlob({ type: "image/png" })).arrayBuffer());
+    let text = "";
+    for (const byte of bytes) text += String.fromCharCode(byte);
+    return btoa(text);
+  }
 }
 
 // Runs in the page. Renders a sound without playing it: silence, clipping, a late start, a click at the end or at the loop.
