@@ -7,8 +7,8 @@ import { basename, extname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { options } from "./browser.mjs";
 
-export const ROUTES = ["model", "drawing", "surface", "effect", "character", "photo", "painted", "diagram", "sound", "type"];
-const NEED_FALLBACK = ["model", "effect", "character", "sound"];
+export const ROUTES = ["model", "drawing", "surface", "effect", "character", "photo", "painted", "diagram", "sound", "game", "type"];
+const NEED_FALLBACK = ["model", "effect", "character", "sound", "game"];
 const FREE = /^(CC0|public domain|CC BY(-SA)?( \d\.\d)?|OFL([ -]1\.1)?|MIT|Apache-2\.0)$/i;
 const MEDIA = /\.(png|jpe?g|webp|avif|gif|svg|glb|gltf|hdr|mp3|wav|ogg|mp4|webm|woff2?)$/i;
 
@@ -36,6 +36,11 @@ export function checkAssets(work, { stage = "done" } = {}) {
     if (["model", "character", "photo"].includes(a.route) && a.made !== "owner" && !a.example)
       say(a, "names no real example for its proportions");
     if (a.route === "character" && a.states?.length < 2) say(a, "a character needs more than one action");
+    if (a.route === "game") {
+      if (!a.rule) say(a, "a game needs its rule in one sentence (rule)");
+      if (!a.fact) say(a, "a game needs the fact a player learns");
+      for (const s of ["waiting", "done"]) if (!a.states?.includes(s)) say(a, `a game needs the state "${s}"`);
+    }
     if (!(a.budget_kb > 0)) say(a, "has no budget");
     if (NEED_FALLBACK.includes(a.route) && !a.fallback) say(a, "has no fallback");
     if (!["own", "owner", "licensed", "generated"].includes(a.made)) say(a, `"made" must be own, owner, licensed or generated`);

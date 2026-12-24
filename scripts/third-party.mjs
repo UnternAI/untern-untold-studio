@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// Work of other projects, embedded unchanged at a fixed commit with its licence.
+//   node scripts/third-party.mjs fetch [pack]   download what studio/packs/*/sources.json names
+//   node scripts/third-party.mjs check          no network: nothing edited, nothing missing, every licence there
+// Our own changes never go into third_party/. They go into the pack that uses the file.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const packs = join(root, "studio", "packs");
+const home = join(root, "third_party");
+const sumsFile = join(home, "checksums.json");
+const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1.0", "OFL-1.1", "Unlicense", "Zlib"];
+const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const folder = (repo) => repo.replace("/", "__").toLowerCase();
+
+// One entry per project, joined from all packs that use it.
+export function projects() {
+  const all = new Map();
+  for (const pack of readdirSync(packs).sort()) {
+    const file = join(packs, pack, "sources.json");
+    if (!existsSync(file)) continue;
+    for (const s of JSON.parse(readFileSync(file, "utf8"))) {
+      for (const key of ["repo", "commit", "licence", "licence_file", "files", "why"])
+        if (!s[key]) throw new Error(`${pack}: ${s.repo ?? "a source"} has no "${key}"`);
+      if (!/^[0-9a-f]{40}$/.test(s.commit)) throw new Error(`${pack}: ${s.repo} needs a full commit id`);
+      if (!OPEN.includes(s.licence)) throw new Error(`${pack}: ${s.repo} is under ${s.licence}, which is not on the list`);
+      const p = all.get(s.repo) ?? { ...s, files: [], licences: [], packs: [], whys: [] };
+      if (p.commit !== s.commit) throw new Error(`${s.repo}: two packs ask for different commits`);
+      p.files = [...new Set([...p.files, ...s.files])].sort();
+      p.licences = [...new Set([...p.licences, s.licence_file, s.notice_file].filter(Boolean))].sort();
+      p.packs.push(pack);
+      p.whys.push(s.why);
+      all.set(s.repo, p);
+    }
+  }
+  return [...all.values()].sort((a, b) => a.repo.localeCompare(b.repo));
+}
+
+const plan = (list) =>
+  list.flatMap((p) =>
+    [...new Set([...p.licences, ...p.files])].map((path) => ({ repo: p.repo, commit: p.commit, path, to: join(folder(p.repo), path) })),
+  );
+
+async function fetchAll(only) {
+  const list = projects();
+  const wanted = plan(only ? list.filter((p) => p.packs.includes(only)) : list);
+  const sums = existsSync(sumsFile) ? JSON.parse(readFileSync(sumsFile, "utf8")) : {};
+  for (let i = 0; i < wanted.length; i += 12) {
+    await Promise.all(
+      wanted.slice(i, i + 12).map(async ({ repo, commit, path, to }) => {
+        const url = `https://raw.githubusercontent.com/${repo}/${commit}/${path.split("/").map(encodeURIComponent).join("/")}`;
+        const answer = await fetch(url);
+        if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+        const bytes = Buffer.from(await answer.arrayBuffer());
+        mkdirSync(dirname(join(home, to)), { recursive: true });
+        writeFileSync(join(home, to), bytes);
+        sums[to] = hash(bytes);
+      }),
+    );
+  }
+  const keep = new Set(plan(list).map((f) => f.to));
+  const sorted = Object.fromEntries(
+    Object.entries(sums)
+      .filter(([k]) => keep.has(k))
+      .sort(),
+  );
+  writeFileSync(sumsFile, `${JSON.stringify(sorted, null, 2)}\n`);
+  writeFileSync(join(root, "THIRD_PARTY_NOTICES.md"), notices(list));
+  console.log(`${wanted.length} files from ${only ?? `${list.length} projects`}`);
+}
+
+function notices(list) {
+  const rows = list.map(
+    (p) =>
+      `| [${p.repo}](https://github.com/${p.repo}/tree/${p.commit}) | ${p.author ?? ""} | ${p.licence} | ${p.packs.map((n) => `\`${n}\``).join(", ")} | ${[...new Set(p.whys)].join("; ")} |`,
+  );
+  return `# Thanks, and third-party notices
+
+This studio stands on the work of other people. Their files are in \`third_party/\`, unchanged, at the commit in the link, each with its licence. What we do with them is written in the pack that uses them. Thank you.
+
+| Project | By | Licence | Used in | For |
+|---|---|---|---|---|
+${rows.join("\n")}
+| three.js r188, the library itself | three.js authors | MIT, text in \`shelf/three/LICENSE\` | \`shelf/three/\` | 3D in the browser; minified by us |
+
+Projects we learned from without copying: [docs/PRIOR-ART.md](docs/PRIOR-ART.md).
+
+This file is written by \`node scripts/third-party.mjs fetch\`.
+`;
+}
+
+export function problems() {
+  const list = projects();
+  if (!list.length) return [];
+  const bad = [];
+  const sums = existsSync(sumsFile) ? JSON.parse(readFileSync(sumsFile, "utf8")) : {};
+  const wanted = new Set(plan(list).map((f) => f.to));
+  for (const to of wanted) {
+    const file = join(home, to);
+    if (!existsSync(file)) bad.push(`missing third_party/${to}`);
+    else if (hash(readFileSync(file)) !== sums[to]) bad.push(`edited third_party/${to}: our changes belong in the pack`);
+  }
+  const walk = (dir) =>
+    existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
+  for (const file of walk(home))
+    if (file !== sumsFile && !wanted.has(relative(home, file))) bad.push(`third_party/${relative(home, file)} belongs to no pack`);
+  if (readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8") !== notices(list))
+    bad.push("THIRD_PARTY_NOTICES.md is not up to date: run node scripts/third-party.mjs fetch");
+  return bad;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.argv[2] === "fetch") await fetchAll(process.argv[3]);
+  else {
+    const bad = problems();
+    console.log(bad.length ? bad.join("\n") : `${projects().length} projects embedded, unchanged, with licences`);
+    process.exit(bad.length ? 1 : 0);
+  }
+}

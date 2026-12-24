@@ -6,6 +6,7 @@
 //        still around a stop, the way between two stops is travelled quickly in the middle.
 // y      the smoothed scroll position in pixels, for things that must travel exactly with the paper.
 // life   seconds of gentle motion. It never jumps or resets, and runs down when nobody has touched the page for a while.
+// breath 1 while somebody is there, runs to 0 when nobody has touched the page for a while. Use it to let things lie down.
 // still  true when the reader prefers less motion: draw the finished picture of the nearest stop, nothing moves.
 //
 // No scroll event is cancelled and nothing is scrolled for the reader, except by a link they press.

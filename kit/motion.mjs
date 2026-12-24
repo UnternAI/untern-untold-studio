@@ -44,7 +44,8 @@ export class Follower {
   }
 }
 
-// A spring for things that answer a hand: bends past the target and comes back.
+// A spring for things that answer a hand. As it is, it goes about 7% past the target and comes back.
+// damp 22 stops metal and stone without that. With another stiff: damp = 2 * sqrt(stiff).
 export class Spring {
   constructor(value = 0, { stiff = 120, damp = 14 } = {}) {
     this.x = value;

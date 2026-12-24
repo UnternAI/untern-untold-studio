@@ -1,0 +1,37 @@
+[
+  {
+    "repo": "nateherkai/scroll-craft",
+    "author": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "plugins/nateherk-design/skills/scroll-craft/references/feel.md",
+      "plugins/nateherk-design/skills/scroll-craft/references/uniqueness.md"
+    ],
+    "why": "why an ending must arrive somewhere, and eight different ways to close a page"
+  },
+  {
+    "repo": "pbakaus/impeccable",
+    "author": "Paul Bakaus",
+    "commit": "3c761b60f7ef4c27c8254692b7138b63ff9a90df",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "notice_file": "NOTICE.md",
+    "files": [".claude/skills/impeccable/reference/delight.md"],
+    "why": "how to tell a small surprise that belongs to the subject from decoration"
+  },
+  {
+    "repo": "jakubkrehel/make-interfaces-feel-better",
+    "author": "Jakub Krehel",
+    "commit": "e692f3aae73cc36bbc0575b0c2492be0eea42824",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "skills/make-interfaces-feel-better/interactions.md",
+      "skills/make-interfaces-feel-better/feedback.md",
+      "skills/make-interfaces-feel-better/typography.md"
+    ],
+    "why": "buttons that answer a thumb, copying twice, numbers that change without jumping"
+  }
+]

@@ -1,0 +1,78 @@
+[
+  {
+    "repo": "jacky-0218-lung/character-ip-design",
+    "author": "jacky-0218-lung",
+    "commit": "47024b560fcd741e1e23fe5693c68d75039e1aac",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "why": "how to find the one trait people remember, and what keeps a simple figure from looking dead",
+    "files": [
+      "skills/designing-character-ips/references/super-symbol.md",
+      "skills/designing-character-ips/references/appeal.md",
+      "skills/designing-character-ips/references/verification-tests.md"
+    ]
+  },
+  {
+    "repo": "Abhiramdadi17/Mascot-skill",
+    "author": "Abhiram Dadi",
+    "commit": "1f211f998f3b44fd2bd2dadcd570db0f8033b763",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "a standing figure in SVG with fixed joints, so that every pose is the same person",
+    "files": [
+      "svg-mascot-creator/SKILL.md",
+      "svg-mascot-creator/references/rig-anatomy.md",
+      "svg-mascot-creator/references/animation.md",
+      "svg-mascot-creator/references/example-poses/01-neutral-animated.svg"
+    ]
+  },
+  {
+    "repo": "zluckyhou/living-logo",
+    "author": "zluckyhou",
+    "commit": "103f87b553ff475706ccf2886d039084d30bc7b3",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "a round SVG character whose whole head turns, and motion that tells one state from another",
+    "files": ["references/rig-spec.md", "references/motion-presets.md", "references/states.md"]
+  },
+  {
+    "repo": "img2threejs/img2threejs",
+    "author": "hoainho",
+    "commit": "d4a67955a83f4b8c9a2a4da02fe9443f13c560e4",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "why": "how to measure a figure and join its limbs in 3D so that nothing floats",
+    "files": ["grimoire/character/reconstruction.md", "grimoire/readiness/action_rigging.md", "grimoire/readiness/joint_attachment.md"]
+  },
+  {
+    "repo": "openai/skills",
+    "author": "OpenAI",
+    "commit": "49f948faa9258a0c61caceaf225e179651397431",
+    "licence": "Apache-2.0",
+    "licence_file": "skills/.curated/hatch-pet/LICENSE.txt",
+    "why": "the prompts, frame timings and checks behind an animated sheet",
+    "files": [
+      "skills/.curated/hatch-pet/scripts/prepare_pet_run.py",
+      "skills/.curated/hatch-pet/references/animation-rows.md",
+      "skills/.curated/hatch-pet/references/qa-rubric.md"
+    ]
+  },
+  {
+    "repo": "DwDestiny/codex-visual-asset-skills",
+    "author": "DwDestiny",
+    "commit": "6c446ea06b777fab51578966789a706278d7482c",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "a small script that takes the flat ground out from behind a painted figure",
+    "files": ["skills/transparent-visual-assets/scripts/prepare_transparent_asset.py"]
+  },
+  {
+    "repo": "adryd325/oneko.js",
+    "author": "adryd",
+    "commit": "d41f4e5101a0d8aacb6f0f26847ce3c235383a14",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "the cat that has lived on web pages for years: how it notices, walks, gets tired and sleeps",
+    "files": ["oneko.js"]
+  }
+]

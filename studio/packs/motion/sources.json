@@ -1,0 +1,31 @@
+[
+  {
+    "repo": "emilkowalski/skills",
+    "author": "Emil Kowalski",
+    "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "order between moving parts, gestures that follow the finger, motion that can be interrupted",
+    "files": [
+      "skills/animation-performance/SKILL.md",
+      "skills/choreograph/SKILL.md",
+      "skills/gestures/SKILL.md",
+      "skills/interrupt-ui/SKILL.md"
+    ]
+  },
+  {
+    "repo": "LottieFiles/motion-design-skill",
+    "author": "LottieFiles",
+    "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "feeling, weight and material turned into paths, timing and springs",
+    "files": [
+      "skills/motion-design/director/disney-principles.md",
+      "skills/motion-design/director/emotion-mapping.md",
+      "skills/motion-design/patterns/ambient-continuous.md",
+      "skills/motion-design/reference/timing-easing-tables.md",
+      "skills/motion-design/reference/troubleshooting.md"
+    ]
+  }
+]

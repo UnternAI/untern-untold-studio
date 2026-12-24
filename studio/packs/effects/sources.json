@@ -1,0 +1,56 @@
+[
+  {
+    "repo": "gokayfem/shader-skills",
+    "author": "gokayfem",
+    "commit": "6b5b79a60355a65126fede68501b22306bfc43be",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "noise, water and light in shaders, with the physics explained and every source named",
+    "files": [
+      "skills/shader-art-coding/glsl/hash.glsl",
+      "skills/shader-art-coding/glsl/noise.glsl",
+      "skills/shader-art-coding/glsl/water.glsl",
+      "skills/shader-art-coding/references/composition-and-debugging.md",
+      "skills/shader-art-coding/references/water-quality.md",
+      "skills/shader-art-coding/templates/cloudline-forest.glsl",
+      "skills/shader-art-coding/templates/coastal-water.glsl",
+      "skills/shader-art-coding/templates/kelp-passage.glsl"
+    ]
+  },
+  {
+    "repo": "matthias-research/pages",
+    "author": "Matthias Müller",
+    "commit": "bfc4b63667c7e3ef683a7d6491c26f13c7e0d831",
+    "licence": "MIT",
+    "licence_file": "tenMinutePhysics/17-fluidSim.html",
+    "why": "cloth that can be held and smoke that can be pushed, each in one short readable file",
+    "files": ["tenMinutePhysics/15-selfCollision.html", "tenMinutePhysics/17-fluidSim.html"]
+  },
+  {
+    "repo": "mrdoob/three.js",
+    "author": "three.js authors",
+    "commit": "ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "a sky with sun, haze and clouds that fits the three.js on our shelf",
+    "files": ["examples/jsm/objects/Sky.js"]
+  },
+  {
+    "repo": "stegu/webgl-noise",
+    "author": "Ashima Arts and Stefan Gustavson",
+    "commit": "22434e04d7753f7e949e8d724ab3da2864c17a0f",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "one small file of smooth 3D noise with its slope, good on every phone for years",
+    "files": ["src/noise3Dgrad.glsl"]
+  },
+  {
+    "repo": "camilleroux/genart-skill",
+    "author": "Camille Roux",
+    "commit": "36bb7f1f673580c6d6cbb13a80a15062d6c00459",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "chance that repeats, and pictures that hold at every size",
+    "files": ["skills/genart/references/determinism.md", "skills/genart/references/resolution.md"]
+  }
+]

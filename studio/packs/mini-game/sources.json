@@ -1,0 +1,51 @@
+[
+  {
+    "repo": "abagames/one-button-game-builder",
+    "author": "ABA Games",
+    "commit": "082e5c92d44433fa0287b210ad23b7466699d503",
+    "licence": "MIT",
+    "licence_file": "LICENSE.txt",
+    "why": "what a single button can do, from someone who has made a great many tiny games",
+    "files": ["knowledge/one_button.md"]
+  },
+  {
+    "repo": "sanghuynhxuan/webgl-game-skills",
+    "author": "webgl-game-skills contributors",
+    "commit": "e50a7e20ba7b2e5e43b0f3ffbad65f085f1238a1",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "game feel with numbers, a loop that can be tested, and how clumsy real hands are",
+    "files": [
+      "skills/game-feel/SKILL.md",
+      "skills/game-feel/references/faults.md",
+      "skills/game-feel/references/recipes.md",
+      "skills/game-feel/scripts/feel.js",
+      "skills/headless-game-testing/references/bots.md",
+      "skills/headless-game-testing/scripts/loop.js",
+      "skills/webgl2-game-engine/references/shell.md"
+    ]
+  },
+  {
+    "repo": "debuffjp/2d-web-game-skills",
+    "author": "debuff",
+    "commit": "b702fc777f19f92b237a6787b1c813b001bb853a",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "short, exact rules for loop, input, canvas and pausing in a browser game",
+    "files": [
+      "skills/2d-web-game-best-practices/references/input.md",
+      "skills/2d-web-game-best-practices/references/lifecycle.md",
+      "skills/2d-web-game-best-practices/references/loop.md",
+      "skills/2d-web-game-best-practices/references/rendering.md"
+    ]
+  },
+  {
+    "repo": "cbevss/gamedev-accessibility-skill",
+    "author": "cbevss",
+    "commit": "4698a22f9540568a184df0b5d12d793507b7f906",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "how a game stays playable without speed, precision, motion or flashes",
+    "files": ["references/implementation.md"]
+  }
+]

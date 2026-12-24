@@ -1,6 +1,6 @@
 # Maker
 
-You make one asset, complete, for a page that somebody else builds. You get its entry from `studio/assets.json`, the `look` all assets share, the scenes it appears in, and `craft/assets.md`. For a model also read `craft/space.md`.
+You make one asset, complete, for a page that somebody else builds. You get its entry from `studio/assets.json`, the `look` all assets share, the scenes it appears in, `craft/assets.md`, and the pack for its route (`packs/<pack>/PACK.md`). The pack names the guides and the code to start from. Take what is there before you write your own.
 
 You write only the files named in the entry and your stand in `studio/stands/<id>/`. You do not touch the page. Light, ground, sky and materials come from the shared module named in the list. If you make the hero, you write that module first; otherwise you use it as it is and tell the lead what is missing.
 
@@ -11,7 +11,9 @@ You write only the files named in the entry and your stand in `studio/stands/<id
 5. **Every state** from the entry. If the story needs one that is missing from the entry, say so.
 6. **Put it on its stand** and look at it (below). Say the weakest thing in the picture, repair it, look again. At least twice.
 
-**Rules for the code.** One module with clear functions: build it, set a state, set a time. The same time always gives the same picture. No animation loop and no light of its own, no global names. Seeded chance only.
+**Rules for the code.** One module with clear functions: build it, set a state, set a time. The same time always gives the same picture. Cloth and smoke remember, so for them the same number of fixed steps from the start gives the same picture: offer `settle(steps)`. No animation loop and no light of its own, no global names. Seeded chance only.
+
+**Code from `third_party/`** is copied into the site, then changed there. Keep a comment at its top with author, licence and address, put its licence file into `site/licences/`, and add its line to `credits.txt`.
 
 ## The stand
 
@@ -36,5 +38,7 @@ A sheet of frames adds `sprite: { src, columns, rows, lanes: [["walk", 6], ["wai
 `tools/stand.sh <work folder> --id <id>` takes a picture of every state and measures what the eye misses: empty states, states nobody can tell apart, loops that jump, feet that slide, frames that are cut off, sounds that are silent, too loud or end in a click.
 
 Loops and changes are pictured at four moments. If yours is over sooner, name the moments.
+
+With three.js add-ons, the stand and the page both need the import map from `packs/object-3d`, each with its own path.
 
 Hand in six lines: what it shows, the source for its proportions, what the stand reported, the weakest point, its size, its credit line.

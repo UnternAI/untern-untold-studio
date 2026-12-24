@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dice, Follower, path, span } from "../kit/motion.mjs";
+import { problems, projects } from "../scripts/third-party.mjs";
 import { checkAssets } from "../tools/assets.mjs";
 import { options, sizes } from "../tools/browser.mjs";
 
@@ -71,6 +72,11 @@ test("gaps in the asset list are named", () => {
     [(l) => (l.assets[1].states = ["stand"]), /walker: a character needs more than one action/],
     [(l) => delete l.assets[2].fallback, /bell: has no fallback/],
     [(l) => delete l.assets[1].example, /walker: names no real example/],
+    [(l) => Object.assign(l.assets[1], { route: "game", fact: "f1", states: ["waiting", "done"] }), /walker: a game needs its rule/],
+    [
+      (l) => Object.assign(l.assets[1], { route: "game", fact: "f1", rule: "Catch it.", states: ["playing"] }),
+      /walker: a game needs the state "waiting"/,
+    ],
     [(l) => (l.shared = { files: ["lamp.mjs"], budget_kb: 5 }), /lamp.mjs is shared; list it only there/],
     [(l) => (l.shared = { files: ["look.mjs"], budget_kb: 5 }), /shared: look.mjs does not exist/],
     [(l) => delete l.assets[0].seen, /lamp: nobody but the maker/],
@@ -94,3 +100,9 @@ test("a made picture of something real under an open licence is fine", () =>
     ),
     "",
   ));
+
+test("work of other projects is whole, unchanged, licensed and thanked", () => {
+  assert.deepEqual(problems(), []);
+  const notices = readFileSync("THIRD_PARTY_NOTICES.md", "utf8");
+  for (const p of projects()) assert.ok(p.licences.length && notices.includes(`github.com/${p.repo}/tree/${p.commit}`), p.repo);
+});

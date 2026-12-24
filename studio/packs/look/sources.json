@@ -1,0 +1,47 @@
+[
+  {
+    "repo": "pbakaus/impeccable",
+    "author": "Paul Bakaus",
+    "commit": "3c761b60f7ef4c27c8254692b7138b63ff9a90df",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "notice_file": "NOTICE.md",
+    "files": [
+      ".claude/skills/impeccable/reference/craft-floor.md",
+      ".claude/skills/impeccable/reference/new-work-world.md",
+      ".claude/skills/impeccable/reference/mode-persuade.md",
+      ".claude/skills/impeccable/reference/typeset.md",
+      ".claude/skills/impeccable/reference/colorize.md",
+      ".claude/skills/impeccable/reference/layout.md",
+      ".claude/skills/impeccable/reference/animate.md"
+    ],
+    "why": "finding a look in the world of the subject, and the floor for type, colour, layout and motion"
+  },
+  {
+    "repo": "anthropics/skills",
+    "author": "Anthropic",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "licence": "Apache-2.0",
+    "licence_file": "skills/frontend-design/LICENSE.txt",
+    "files": ["skills/frontend-design/SKILL.md"],
+    "why": "the honest list of looks machines fall into, and the second pass that catches them"
+  },
+  {
+    "repo": "google-labs-code/design.md",
+    "author": "Google Labs",
+    "commit": "326ec860e51fce0241ce4d750df0fe880a374759",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "files": ["docs/spec.md"],
+    "why": "a clear form for writing a look down, so that several people build the same one"
+  },
+  {
+    "repo": "nateherkai/scroll-craft",
+    "author": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": ["plugins/nateherk-design/skills/scroll-craft/references/taste.md"],
+    "why": "text over pictures, ink on changing grounds, and the squint test"
+  }
+]

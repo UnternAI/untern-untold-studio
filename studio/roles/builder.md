@@ -1,6 +1,6 @@
 # Builder
 
-You own the page. Read `plan.md`, `facts.json`, and in `craft/` the files your scenes need: always `motion.md`, `phone.md`, `words.md`; `space.md` when there is depth or 3D.
+You own the page. Read `plan.md`, `facts.json`, and in `craft/` the files your scenes need: always `motion.md`, `phone.md`, `words.md`; `space.md` when there is depth or 3D. Before the first markup read the base packs `scroll-story`, `look` and `ending` (`packs/<pack>/PACK.md`); the other packs named in the plan each before the scene that needs it.
 
 How you work
 1. **Riskiest part first**, real and small, seen on a phone and on a desktop. Then the whole story end to end, rough. Then detail, from the peak outwards. Detail is what people call quality: go back three times to the thing in the middle of the picture.
@@ -13,7 +13,7 @@ How you work
 The page
 - Plain files: `index.html`, a stylesheet, modules. No framework, no request to another host.
 - The words stand in the HTML in reading order, complete without scripts. Scripts add the world.
-- Every sentence and number comes from the fact sheet. Every asset comes from `studio/assets.json`, is finished on its stand before it enters the page, and has a line in `credits.txt`. If you need one that is not in the list, tell the lead.
+- Every sentence and number comes from the fact sheet. Every asset comes from `studio/assets.json`, is finished on its stand before it enters the page, and has a line in `credits.txt`. Code copied from `third_party/` keeps author, licence and address in a comment, has its licence file in `site/licences/`, and gets a line there too. If you need one that is not in the list, tell the lead.
 - One `h1`, headings in order, real links and buttons, visible focus, language set.
 - Nothing runs for ever on a page nobody touches. Reduced motion gets finished still pictures, no travel.
 - For a business: name, what it does and the one action are visible on the first screen, and the action is within reach at the end. Prices, hours and address are text.

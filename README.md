@@ -17,6 +17,12 @@ You hand in one reference: a CV, a hobby, a shop, a product, a paper, a place. T
 
 The studio is the prompts in `studio/`, the tools in `tools/` and the state it writes to disk. The skill in `skills/` only starts it.
 
+## Skill packs
+
+The nature of the content decides what the page gets. [Look](studio/packs/look/PACK.md), [scroll story](studio/packs/scroll-story/PACK.md) and [ending](studio/packs/ending/PACK.md) are the base of every page. The lead adds one to three more: [3D objects](studio/packs/object-3d/PACK.md), [characters and mascots](studio/packs/character/PACK.md), [mini games](studio/packs/mini-game/PACK.md), [effects](studio/packs/effects/PACK.md), [motion](studio/packs/motion/PACK.md), [sound](studio/packs/sound/PACK.md) or [painted pictures](studio/packs/painted/PACK.md).
+
+A pack does not repeat what others already do well. It says which part of their work to use, when, and what "finished" means. Their files are in `third_party/`, unchanged, at a fixed commit. **[Thanks to all of them](THIRD_PARTY_NOTICES.md).**
+
 **State:** not released. The first test, against a plain prompt and another skill, is built and waits for the owner's blind picks: [docs/PLAN.md](docs/PLAN.md).
 
 ## Run it
@@ -50,8 +56,9 @@ One browser runs at a time. To share the lock with other projects, set `UNTERN_S
 npm run lint            # format and lint
 npm run check           # repo rules and unit tests, no browser
 npm run test:browser    # the fixed checks against a good and a bad page, about 40 seconds
+node scripts/third-party.mjs fetch   # bring the files named in studio/packs/*/sources.json, write the notices
 ```
 
 ## Read on
 
-[Plan and proof](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Prior art](docs/PRIOR-ART.md) · [Harnesses](docs/HARNESSES.md) · [Licences of others](THIRD_PARTY_NOTICES.md)
+[Plan and proof](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [Prior art](docs/PRIOR-ART.md) · [Harnesses](docs/HARNESSES.md) · [Thanks and licences](THIRD_PARTY_NOTICES.md)
