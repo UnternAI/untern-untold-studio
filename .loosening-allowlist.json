@@ -1,0 +1,10 @@
+{
+  "exceptions": [
+    {
+      "path": ".github/workflows/release.yml",
+      "marker": "or-true",
+      "match": "git merge --abort || true",
+      "reason": "release.yml is the org release workflow copied unchanged from untern-linear; the abort runs only after a failed main-to-dev sync merge, which the next line reports as a warning"
+    }
+  ]
+}

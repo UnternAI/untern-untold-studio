@@ -1,0 +1,8 @@
+{
+  "name": "untern-untold-studio",
+  "owner": { "name": "Untern", "url": "https://github.com/UnternAI" },
+  "metadata": { "description": "The Untold studio: story websites from one reference.", "version": "0.1.0" },
+  "plugins": [
+    { "name": "untern-untold-studio", "source": "./", "description": "Finds the story in one reference and builds a scroll-storytelling website from it." }
+  ]
+}

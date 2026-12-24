@@ -1,0 +1,157 @@
+# Automatic SemVer release and CHANGELOG.md updater on `main`.
+#
+# Flow:
+# 1. Feature/fix PRs squash-merge into `dev` (default branch) using Conventional Commits.
+# 2. Merging a reviewed release PR `dev -> main` triggers this workflow:
+#    - Computes the next `vX.Y.Z` tag from Conventional Commits since the last release tag,
+#    - Prepends the formatted release section to `CHANGELOG.md` and updates `VERSION`,
+#    - Commits `chore(release): vX.Y.Z` onto `main`,
+#    - Publishes the GitHub Release (`vX.Y.Z`), and
+#    - Fast-syncs `main` back into `dev` so the two branches never diverge.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "SemVer bump strategy when cutting a new release tag on main"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: release
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || !startsWith(github.event.head_commit.message, 'chore(release):'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.semver.outputs.version }}
+      tag: ${{ steps.semver.outputs.tag }}
+      sha: ${{ steps.publish.outputs.sha }}
+    steps:
+      - name: Check out main with full history and tags
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compute next SemVer and update CHANGELOG.md + VERSION
+        id: semver
+        env:
+          BUMP_INPUT: ${{ inputs.bump || 'auto' }}
+        run: |
+          set -euo pipefail
+          TAGS_FILE="${RUNNER_TEMP}/all-tags.txt"
+          HEAD_TAGS_FILE="${RUNNER_TEMP}/head-tags.txt"
+          LOG_RECORDS_FILE="${RUNNER_TEMP}/log-records.bin"
+          NOTES_FILE="${RUNNER_TEMP}/release-notes.md"
+
+          git tag --list 'v*' > "${TAGS_FILE}"
+          git tag --points-at HEAD --list 'v*' > "${HEAD_TAGS_FILE}"
+
+          LATEST_TAG="$(python3 scripts/compute_next_version.py --latest-from-file "${TAGS_FILE}")"
+          if [ -n "${LATEST_TAG}" ]; then
+            git log --no-merges --format='%H%x1f%h%x1f%s%x1f%b%x00' "${LATEST_TAG}..HEAD" > "${LOG_RECORDS_FILE}"
+          else
+            git log --no-merges --format='%H%x1f%h%x1f%s%x1f%b%x00' HEAD > "${LOG_RECORDS_FILE}"
+          fi
+
+          python3 scripts/compute_next_version.py \
+            --version-file "VERSION" \
+            --all-tags-file "${TAGS_FILE}" \
+            --head-tags-file "${HEAD_TAGS_FILE}" \
+            --log-records-file "${LOG_RECORDS_FILE}" \
+            --repo-slug "${GITHUB_REPOSITORY}" \
+            --changelog-file "CHANGELOG.md" \
+            --release-notes-file "${NOTES_FILE}" \
+            --bump "${BUMP_INPUT}" \
+            --github-output "${GITHUB_OUTPUT}" \
+            --summary-file "${GITHUB_STEP_SUMMARY}"
+
+          echo "notes_file=${NOTES_FILE}" >> "${GITHUB_OUTPUT}"
+          rm -f "${TAGS_FILE}" "${HEAD_TAGS_FILE}" "${LOG_RECORDS_FILE}"
+
+      - name: Commit CHANGELOG.md & VERSION, publish GitHub Release, and sync dev
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.semver.outputs.tag }}
+          ALREADY_TAGGED: ${{ steps.semver.outputs.already_tagged }}
+          NOTES_FILE: ${{ steps.semver.outputs.notes_file }}
+        run: |
+          set -euo pipefail
+          AUTH_B64="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w0)"
+          AUTH_HEADER="AUTHORIZATION: basic ${AUTH_B64}"
+          echo "::add-mask::${AUTH_B64}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "${ALREADY_TAGGED}" != "true" ]; then
+            git add CHANGELOG.md VERSION
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(release): ${TAG}"
+              git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" \
+                push origin HEAD:refs/heads/main
+            fi
+          fi
+
+          RELEASE_SHA="$(git rev-parse HEAD)"
+          echo "sha=${RELEASE_SHA}" >> "${GITHUB_OUTPUT}"
+
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --notes-file "${NOTES_FILE}"
+          elif [ "${ALREADY_TAGGED}" = "true" ]; then
+            gh release create "${TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --verify-tag \
+              --notes-file "${NOTES_FILE}" \
+              --latest \
+              --title "${TAG}"
+          else
+            gh release create "${TAG}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${RELEASE_SHA}" \
+              --notes-file "${NOTES_FILE}" \
+              --latest \
+              --title "${TAG}"
+          fi
+          rm -f "${NOTES_FILE}"
+
+          if git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev 2>/dev/null; then
+            git checkout -B release-sync origin/dev
+            if git merge --no-edit "${RELEASE_SHA}"; then
+              git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" \
+                push origin release-sync:refs/heads/dev || \
+                echo "::warning::Could not fast-sync dev; merge main into dev manually if needed."
+            else
+              git merge --abort || true
+              echo "::warning::Merge conflict syncing main back to dev; merge main into dev manually."
+            fi
+          fi

@@ -3,3 +3,5 @@ node_modules/
 shots/
 .env*
 .look-lock
+*.log
+out/

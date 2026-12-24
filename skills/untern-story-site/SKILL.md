@@ -1,0 +1,20 @@
+---
+name: untern-story-site
+description: Turns one reference (a CV, a hobby, a shop, a product, a paper, a place, or two of them joined) into a finished scroll-storytelling website, with a small team of agents that finds the story, shows a plan, builds, judges blind and improves over several versions. Use when someone wants a story website, a scroll story, a memorable portfolio or landing page from their own content, or says "surprise me". Not for dashboards, web apps or small edits to an existing page.
+---
+
+# Story site
+
+This skill only starts the studio. The studio is in the folder two levels above this file, called `<studio>` below. If `<studio>/studio/lead.md` does not exist, only this file was installed: say so and ask for the whole plugin.
+
+1. **Reference.** Take what the user gave: text, files, links, pictures. With nothing but "surprise me", choose a real craft, place or object you can research, and say which.
+2. **Work folder.** Use an empty folder the user names, or `./story-site`. If it holds `studio/state.json`, go on from there.
+3. **Permission to go on.** Ask one question: "Shall I show you the plan before I build, or go on without you?" Skip it if they already said so.
+4. **Limits.** Default: 90 minutes, two helpers at the same moment, four rounds, no paid service. Use the user's limits when given.
+5. **Start.** Read `<studio>/studio/lead.md` and become the lead. Give helpers the full path of `<studio>`.
+
+Tools (Node 22 and an installed Chrome, no packages):
+- `<studio>/tools/look.sh <site> --sizes 375,430,1440 --out <folder>` takes pictures at every stop
+- `<studio>/tools/check.sh <site> --facts <facts.json>` runs the fixed checks
+
+Publishing, spending money and deleting are the user's decision, each time.

@@ -16,10 +16,12 @@ const note = (list, key, text) => { const v = list.get(key) ?? new Set(); if (v.
 // Visible lines of text with the box, colour and size a reader gets.
 const readText = () => {
   const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  // Copies kept for screen readers only: clipped away, or in a box of a pixel or two.
+  const unseen = (e) => { for (; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e), b = e.getBoundingClientRect(); if (/inset\((4[5-9]|[5-9]\d|100)%/.test(s.clipPath) || /rect\((0|1)px,? (0|1)px/.test(s.clip) || (s.overflow !== "visible" && (b.width <= 2 || b.height <= 2))) return true; } return false; };
   const alpha = (e) => { let a = 1; for (; e; e = e.parentElement) a *= +getComputedStyle(e).opacity; return a; };
   while (w.nextNode()) {
     const n = w.currentNode, t = n.data.trim(); if (!t) continue; const e = n.parentElement, s = getComputedStyle(e);
-    if (s.visibility !== "visible" || e.closest("[aria-hidden=true],script,style,noscript,svg title")) continue; const a = alpha(e); if (a < 0.5) continue;
+    if (s.visibility !== "visible" || e.closest("[aria-hidden=true],script,style,noscript,svg title")) continue; const a = alpha(e); if (a < 0.5 || unseen(e)) continue;
     const r = document.createRange(); r.selectNodeContents(n); const m = s.color.match(/[\d.]+/g).map(Number), scale = e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1;
     for (const b of r.getClientRects()) {
       if (b.width < 4 || b.height < 4 || b.bottom < 4 || b.top > innerHeight - 4 || b.right < 0 || b.left > innerWidth) continue;
@@ -65,14 +67,15 @@ try {
     let dead = 0; for (let i = 1; i < pics.length; i++) if ((await desk.difference(pics[i - 1], pics[i])).changed < 0.004) dead++;
     if (dead) note(should, "scroll that changes nothing", `${size.name}: ${dead} of ${pics.length - 1} steps`);
     if ((await desk.spread(pics.at(-1))) < 3) note(must, "empty ending", size.name);
-    // Two minutes alone, on the hand clock: no loop may still be asking for frames.
-    await page.tick(100, 1800); if (await page.run(() => window.__hand.waiting())) note(should, "never rests", `${size.name}: still drawing after three minutes alone`);
+    // Three minutes alone on the hand clock, then two more: a page that woke once for a good reason has gone back to rest by then.
+    const awake = () => page.run(() => window.__hand.waiting()); await page.tick(100, 1800); if (await awake()) { await page.tick(100, 1200); await wait(50); }
+    if (await awake()) note(should, "never rests", `${size.name}: still drawing after five minutes alone`);
     for (const e of new Set(page.errors)) note(must, "page errors", `${size.name}: ${e.slice(0, 140)}`);
     await page.close();
   }));
   const size = sizes("375")[0];
   const still = await browser.page({ size, root: site.root, reduced: true, hand: false }); await still.go(site.url, { settle: 1500 }); const moving = [];
-  for (const f of [0, 0.35, 0.7]) { await still.run((x) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * x, behavior: "instant" }), f); await wait(1200); const a = await still.shot(); await wait(700); if ((await desk.difference(a, await still.shot())).changed > 0.002) moving.push(`${f * 100}%`); }
+  for (const f of [0, 0.35, 0.7]) { await still.run((x) => scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * x, behavior: "instant" }), f); await wait(1200); const a = await still.shot(); let changed = 0; for (const ms of [370, 610]) { await wait(ms); changed = Math.max(changed, (await desk.difference(a, await still.shot())).changed); } if (changed > 0.002) moving.push(`${f * 100}%`); } // two uneven waits: a turning shape may look the same after one
   if (moving.length) note(must, "moves although the reader asked for less motion", moving.join(", ")); await still.close();
   const plain = await browser.page({ size, root: site.root, script: false }); await plain.go(site.url, { settle: 600 }); if ((await desk.spread(await plain.shot())) < 3) note(should, "blank without scripts", "first screen"); await plain.close();
 } finally { await browser.close(); }

@@ -4,6 +4,7 @@
 //
 // at     0 … n-1. A whole number is a stop: a complete picture with its text. The page owns the pace: `hold` keeps the picture
 //        still around a stop, the way between two stops is travelled quickly in the middle.
+// y      the smoothed scroll position in pixels, for things that must travel exactly with the paper.
 // life   seconds of gentle motion. It never jumps or resets, and runs down when nobody has touched the page for a while.
 // still  true when the reader prefers less motion: draw the finished picture of the nearest stop, nothing moves.
 //
@@ -39,9 +40,10 @@ export function story({ scenes = "[data-scene]", draw, hold = 0.32, pull = 8, id
     life += dt * breath;
     const at = pace(follow.x), scene = clamp(Math.round(at), 0, list.length - 1);
     if (scene !== now) { now = scene; list.forEach((s, i) => s.classList.toggle("is-here", i === scene)); document.documentElement.dataset.at = list[scene].id || String(scene); onScene?.(scene, list[scene]); }
-    draw({ at, scene, local: at - scene, life, breath, dt, real, still, moving: !follow.still, speed: follow.v });
+    const way = Math.min(Math.floor(follow.x), list.length - 2), y = tops[way] + (tops[way + 1] - tops[way]) * (follow.x - way);
+    draw({ at, y, scene, local: at - scene, life, breath, dt, real, still, moving: !follow.still, speed: follow.v });
     dirty = false;
-    if (!stopped && !document.hidden && (breath > 0 || !follow.still)) wake(); else last = 0;
+    if (!stopped && (breath > 0 || !follow.still)) wake(); else last = 0; // a hidden tab gets no frames by itself
   };
   function wake() { if (!frame) frame = requestAnimationFrame(step); }
   const touch = () => { touched = performance.now(); wake(); };

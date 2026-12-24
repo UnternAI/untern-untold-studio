@@ -1,5 +1,7 @@
 # Same rules and tools for every contestant
 
+`<studio>` is the folder of this repo. Whoever starts a run replaces it with the full path.
+
 **Folder.** Build only inside the work folder you were given. The finished site is `site/index.html` with its own files beside it. It must open from a plain static server, with relative paths, no build step needed to view it, and no request to any other host while it runs. Do not read or write any other project on this machine.
 
 **Pictures of your page.** Look at the page as often as you like:
@@ -8,7 +10,7 @@
 ```
 It opens the page in Chrome and writes one contact sheet per size (`sheet-375.jpg` and so on) and prints page errors. Add `--each` for single full-size pictures, `--from 0.2 --to 0.4` for one part of the page. The machine is shared: use only this command for a browser, one call at a time. It may wait a few minutes for its turn; set a timeout of 600000 ms.
 
-**On the shelf.** three.js r188 (MIT), minified ES module: `<studio>/evals/shelf/three.min.js`. Copy it if you want it. Open fonts: `npm pack @fontsource/<name>` in your work folder, then copy the woff2 files. Node 22 and Python 3 are installed. ffmpeg and Playwright are not.
+**On the shelf.** three.js r188 (MIT), minified ES module: `<studio>/shelf/three/three.min.js`. Copy it if you want it. Open fonts: `npm pack @fontsource/<name>` in your work folder, then copy the woff2 files. Node 22 and Python 3 are installed. ffmpeg and Playwright are not.
 
 **Assets.** Your own drawing, code and sound, or openly licensed files from official sources (CC0, public domain, CC BY, CC BY-SA, OFL, MIT). List each in `site/credits.txt` with address, author and licence. No paid service, no account, no image generation service, no logos of real companies.
 

@@ -1,0 +1,57 @@
+# Architecture
+
+For people who change this repo. What is built when, and how we prove it: [PLAN.md](PLAN.md).
+
+## Layers
+
+Upper layers call lower ones, never the other way.
+
+```
+ Wrappers       Claude Code · Codex · Cursor · OpenCode · Grok …      install, start, show progress, ask. No prompts here.
+    │ start, stop, resume
+ Runner         stages, gates, limits, versions                       plain code, no model. Knows no harness by name. (step 4)
+    │ hands out one job at a time
+ Team           lead · digger · idea people · chooser · builder · critic     changes with the content
+    │ uses
+ Tools & craft  pictures, fixed checks, motion kit, 3D, sprites, figures, licensed assets
+    │ reads and writes
+ State on disk  facts · ideas and scores · plan · evidence · licences · versions     the only memory
+```
+
+## Pipeline
+
+| Stage | Team, free to change | Gate, fixed |
+|---|---|---|
+| Read | 1 to 3 diggers | every fact has a source; at most three questions |
+| Find the story | 2 to 4 idea people alone, then a chooser | three really different stories, scored, a written choice |
+| Plan | the lead | the owner says yes, or "go on without me" |
+| Build | one builder; makers of single assets beside them | riskiest part works on a phone first |
+| Judge and raise | a new critic each round | fixed checks pass; the new version wins blind, or it is dropped |
+| Release | the lead | version, pictures, report, two or three proposals for the next one |
+
+Fixed: order of stages, gates, limits, licences, facts, and what only the owner decides (going public, spending, deleting). Free: how many people, which roles, how many ideas and rounds, going back a stage.
+
+Many agents read, think and judge. One agent writes the page. Parallel writers make clashing choices.
+
+## Where things live
+
+| Folder | Holds | Rule |
+|---|---|---|
+| `studio/` | the prompts: `lead.md`, `roles/`, `craft/` | the system. Plain files, no harness named, no path of one machine |
+| `tools/` | pictures, fixed checks, image lab | Node only, no packages, no open port |
+| `kit/` | motion code that pages copy | works without the rest of the repo |
+| `shelf/` | libraries ready to copy, each with its licence | nothing edited |
+| `skills/`, `.claude-plugin/` | the wrapper people install | starts the studio, holds no method |
+| `evals/` | what proves that a change is better | frozen once a run has started |
+| `tests/` | good and bad pages for the checks, unit tests | every new check gets a page that must fail it |
+| `docs/` | plan, architecture, prior art, harnesses | |
+
+Runs do not live here. A run has its own work folder, with the site and the `studio/` state in it.
+
+## Rules that must not break
+
+- A gate is passed by evidence that was opened, never by a claim.
+- The maker never judges. The judge never sees the maker's reasons.
+- The version that ships is the version that was pictured and checked, file for file.
+- State on disk is enough to continue. No role depends on what another one remembers.
+- Everything works without helper agents, slower.
