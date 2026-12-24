@@ -16,7 +16,7 @@ A mascot, or a person or animal who acts in the story. It has a body, a job and 
 | a hobby | often | the animal, the thrower, the kite: whoever makes the gesture |
 | a shop or service | if people come back, or come with children | bakery, toys, vet: yes. Clinic, lawyer, bank: no |
 | a product | if it does something nobody sees | the one who does the hidden work. Not the product with a face stuck on it |
-| a place | if somebody belongs there | the heron, the ferryman, the cat of the station |
+| a place | if somebody belongs there | the heron, the lighthouse keeper, the cat of the station |
 | a paper, an idea | if a small body can go through it | the walker on the graph, the ant on the ring: it stands for a quantity and moves by the true rule |
 
 It is childish or in the way when one of these is true. Then leave it out and say so in `plan.md`:
@@ -87,10 +87,10 @@ One character for a page. A second only if the story is about the two of them.
 
 **6. Living on the page.** Read `idle()` and `frame()` in `third_party/adryd325__oneko.js/oneko.js`: it notices, waits a moment, goes, gets tired, sleeps. That order is what makes it feel alive. Leave the rest: ours does not follow the pointer, does not lie over the page, does not use `Math.random`, and does stop.
 - **Its place.** It stands on something that belongs to the scene: a shelf, a kerb, the edge of the picture. On a phone in the upper two thirds, above the words, 96 to 200 px high, and that room is kept free in the layout. Not in the lower right corner: thumb, browser bar and buttons are there. A traveller has a strip of its own, never the text column.
-- **A tap.** The place to tap is a real `<button>` of at least 44 px with a name that says what happens ("Wave to the ferryman"), in the tab order with a visible focus, laid over the figure and moved with it. It answers within 0.1 s with one gesture, finishes it, and rests. More taps meanwhile are not saved up. Under a mouse it only turns its head. No fact is hidden behind the tap. A figure that does not answer is `aria-hidden` and lets touches through.
+- **A tap.** The place to tap is a real `<button>` of at least 44 px with a name that says what happens ("Wave to the keeper"), in the tab order with a visible focus, laid over the figure and moved with it. It answers within 0.1 s with one gesture, finishes it, and rests. More taps meanwhile are not saved up. Under a mouse it only turns its head. No fact is hidden behind the tap. A figure that does not answer is `aria-hidden` and lets touches through.
 - **Going to rest.** Rest, look, sleep run on `life` from `kit/story.mjs`. When nobody touches the page, `breath` goes from 1 to 0: use it to lie down, `lies down` at `1 - breath`, and the drawing stops with the figure asleep. The loop `asleep` is for a scene that shows the sleeper. A touch wakes it: it lifts its head, looks, rests. Without a sleep action the breath simply gets smaller. A blink takes its moments from `dice(seed)`.
 - **Less motion.** `still` is true and `breath` is 0 as well, so ask for `still` first: draw the rest pose, awake. A tap shows the other pose for a second, without the way between; `wake()` of the story draws it, and once more to go back.
-- **Off, and off for good.** If it moves by itself beside text, there is a quiet button near it or in the footer, 44 px: "Let the ferryman rest" / "Wake the ferryman". Keep the choice in `localStorage` (inside `try`), read it before the first drawing so that it never flashes up, and ask no second time. Off means: a resident stands still in its rest pose and has no clock; a traveller stands at the stops and does not walk. The story stays complete.
+- **Off, and off for good.** If it moves by itself beside text, there is a quiet button near it or in the footer, 44 px: "Let the keeper rest" / "Wake the keeper". Keep the choice in `localStorage` (inside `try`), read it before the first drawing so that it never flashes up, and ask no second time. Off means: a resident stands still in its rest pose and has no clock; a traveller stands at the stops and does not walk. The story stays complete.
 - **Without scripts** the rest pose is there as inline SVG or a picture.
 
 ## Finished means

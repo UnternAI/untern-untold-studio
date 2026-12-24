@@ -23,16 +23,16 @@ Always the base, form 1. One living form beside it, at most two. The nature of t
 | a hobby, a craft | the thing goes on by itself, or the visitor does the last small step |
 | a shop, a service | price, hours, address and the action first; then one small sign of life in the shop |
 | a product | the object of the first screen, now used, worn or closed |
-| a place | the visitor's own hour there, a lamp switched off, the last boat |
+| a place | the visitor's own hour there, a lamp switched off, the last tram |
 | a paper, an idea | the visitor's own case put into the result; a door to the next question |
 
 ## What to make
 
 1. **The first thing, changed, and one thing to do.** The object of the first screen is back in the same spot and different, because of the story: mended, empty, lit, grown. Beside it one sentence and one action. *Smallest:* the first picture with one true change, one line, one link. Every page has this.
 2. **Something of the visitor's own.** Their time, their choice, a slip with their name. They leave with a trace of having been here. *Smallest:* one line made from what they did on this page ("You turned it over twice"). A name is typed into a normal field and drawn on the slip. It stays on the device, and the page says so.
-3. **A thing that goes on, or that somebody ends.** The watch now runs. The kettle cools. A lamp the visitor may switch off. *Smallest:* one motion on one object, or one real button with two states, both of them finished pictures.
+3. **A thing that goes on, or that somebody ends.** The mill now turns. The kettle cools. A lamp the visitor may switch off. *Smallest:* one motion on one object, or one real button with two states, both of them finished pictures.
 4. **Somebody says goodbye.** The mascot waves once and goes back to work, or there is a letter. *Smallest:* one gesture that starts on arrival and ends in a resting pose. A letter uses only sentences the reference holds. Nobody signs what they did not write.
-5. **A small toy.** One rule, ten seconds, nothing to lose: stamp the ticket, ring the bell, put the lid on. *Smallest:* one object that answers a tap and a key. Leaving it alone costs nothing.
+5. **A small toy.** One rule, ten seconds, nothing to lose: stamp the ticket, close the tin, put the lid on. *Smallest:* one object that answers a tap and a key. Leaving it alone costs nothing.
 6. **Credits, a door, a hidden thing.** Names and sources as the last scene, set with care. Or one link to the next story, with its real first picture. Or a true small fact for the one who looks closer; nothing needed is ever hidden. *Smallest:* the credit list as text, in the light of the scene.
 
 The lively thing of the page is counted once. If the page has a game or a mascot, the ending is where it comes to rest, not a second one. If it has none, the toy may be the lively one.

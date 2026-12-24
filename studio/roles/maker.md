@@ -22,13 +22,13 @@ A small page, `studio/stands/<id>/index.html`, that shows the asset alone, in th
 ```html
 <script type="module">
 import { stand } from "../stand.mjs";             // copy of kit/stand.mjs in studio/stands/
-import { build } from "../../../site/watch.mjs";
-const watch = build(/* … */);
+import { build } from "../../../site/kettle.mjs";
+const kettle = build(/* … */);
 stand({
-  states: { face: () => watch.turn(0), turns: (t) => watch.turn(t), swing: (t) => watch.swing(t) },
-  loops: ["swing"],                                // t runs from 0 to 1; 1 must look like 0
-  changes: ["turns"],                              // happens once: t runs from 0 to 1, start and end differ
-  moments: { swing: [0, 0.05, 0.12, 0.5] },        // which t to picture, when the middle is over quickly
+  states: { cold: () => kettle.lid(0), opens: (t) => kettle.lid(t), sings: (t) => kettle.sing(t) },
+  loops: ["sings"],                                // t runs from 0 to 1; 1 must look like 0
+  changes: ["opens"],                              // happens once: t runs from 0 to 1, start and end differ
+  moments: { sings: [0, 0.05, 0.12, 0.5] },        // which t to picture, when the middle is over quickly
 });
 </script>
 ```

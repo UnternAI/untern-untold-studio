@@ -12,9 +12,9 @@ What the subject sounds like, made in code or taken from an open recording. Off 
 
 Ask: would somebody who knows the subject notice that it is silent?
 
-- **A hobby or a craft**: often. A watch, an organ, a kettle, a plane on wood, a bicycle hub. The sound is a fact about the thing.
+- **A hobby or a craft**: often. A typewriter, an organ, a kettle, a plane on wood, a bicycle hub. The sound is a fact about the thing.
 - **A product or an object**: when it moves, closes, clicks or rings. One true sound, not a set.
-- **A place**: rain on a tin roof, surf, a station. Weather can be made in code; this very bell, street or dialect cannot. That is a recording from there.
+- **A place**: rain on a tin roof, surf, a station. Weather can be made in code; this very organ, street or dialect cannot. That is a recording from there.
 - **A shop**: the door, the grinder, the bell over the door, if they are in the facts.
 - **A person**: only through their work or their place. Never an imitated voice.
 - **A paper or an idea**: when the data is a sound or a rhythm, and hearing it explains it.
@@ -38,7 +38,7 @@ At most one bed at a time and three to five sounds on a page. No music unless th
 3. **Design it.** Read `third_party/owoevan-dev__sfx-skill/skills/sound-effects/references/sound-design.md`, sections 3 (layers: start, body, weight, tail), 4 (material, size, force) and 7 (variants), and "small speaker" in 8. Section 5 when a sound has to mean something. Leave out 2, 6, 9 and 10: they need that project's own program, big downloads or a synthesizer. Its rule of thumb for struck things: every partial fades to a third in `t_d / frequency` seconds; wood and rubber about 3, glass about 130, steel 450, held metal 12.
 4. **Build it.**
    - *One sound:* `third_party/maximilianfeix__plinkfx/src/core/synth.ts` turns a short list of layers into samples: same list and same `seed`, same sound. Copy it into the asset's module, take the type annotations out (pages cannot load TypeScript; `stripTypeScriptTypes` from `node:module` does it in one call, nothing else changes) and name author and licence in the first line. `src/core/types.ts` explains every field. Start from the nearest recipe in `library/mechanic.ts` (doors, locks, levers, gears), `library/world.ts` (glass, wood, metal, splash, whoosh) or `library/nature.ts` (drops, leaves, thunder, pebbles) and change it until it is your object: partials in `modes`, size in `freq`, material in `d`. The recipes were made for games: less `drive`, less `verb`, no `bits`.
-   - *One bell or bar:* a handful of sine tones that die away one by one is enough, highest first. Use the measured partials of the real thing if you can find them.
+   - *One struck bar or bowl:* a handful of sine tones that die away one by one is enough, highest first. Use the measured partials of the real thing if you can find them.
    - *A bed:* in `third_party/taikiishii__nature_sound/index.html` read only `MAKE` and the helpers above it (`noiseBuf`, `mk`, `shot`, `poi`): sea, wind, rain on earth, leaves or tin, crickets, fire, a brook made of bubbles. Notes are in Japanese, the code is plain. Take the one you need, not the page. All chance goes through `R`: give it a seeded generator. Every `tick(t0, t1, p)` plans the sound for a stretch of time, so call it every 50 ms ahead of the clock on the page, and in 50 ms steps over the whole length on the stand.
    - *A short loop:* three seconds, as in the recipes, are heard as a pattern. Hold the layers for 12 seconds or more and scatter the events unevenly.
 5. **Play it.** Export `play(context, out = context.destination, …)`, never a module that opens its own audio. Page and stand use the same function:

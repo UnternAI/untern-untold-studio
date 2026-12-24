@@ -58,6 +58,12 @@ for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
   if (!d || d.length > 1024) bad.push(`${f}: description must have 1 to 1024 letters`);
   if (Buffer.byteLength(s) > 8192) bad.push(`${f}: more than 8 KB, Codex cuts it`);
 }
+// The prompts must not know the stories they are tested on, or the test measures memory.
+const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring/i;
+for (const f of files)
+  if (/^studio\/.*\.md$/.test(f) && TESTED.test(read(f)))
+    bad.push(`${f}: "${read(f).match(TESTED)[0]}" is the subject of a test in evals/; use another example`);
+
 // Skill packs: listed, short, with both one-liners; every embedded file is used, every file they send a reader to exists.
 const index = read("studio/packs/README.md");
 const packs = [...new Set(files.filter((f) => /^studio\/packs\/[^/]+\//.test(f)).map((f) => f.split("/")[2]))];

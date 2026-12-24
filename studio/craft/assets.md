@@ -34,9 +34,9 @@ Before anything is made, the lead writes `studio/assets.json`. Three to seven as
   "shared": { "files": ["look.mjs"], "budget_kb": 30 },
   "assets": [
     {
-      "id": "watch", "hero": true, "route": "model", "scenes": ["night", "peak"], "fact": "f3", "example": "a hand-wound watch of the 1950s, 34 mm",
-      "why": "the hair lies on its wheel", "states": ["face", "back", "wheel swinging"],
-      "files": ["watch.mjs"], "budget_kb": 60, "fallback": "still/night.jpg",
+      "id": "kettle", "hero": true, "route": "model", "scenes": ["night", "peak"], "fact": "f3", "example": "an enamel stove kettle of the 1930s, 21 cm",
+      "why": "it is the first thing awake in the house", "states": ["cold", "singing", "lid off"],
+      "files": ["kettle.mjs"], "budget_kb": 60, "fallback": "still/night.jpg",
       "made": "own", "status": "planned"
     }
   ]

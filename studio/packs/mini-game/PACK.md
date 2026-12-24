@@ -13,15 +13,15 @@ One small thing to do, with one rule, that belongs to this story and to no other
 | Content | Usually | Why |
 |---|---|---|
 | a craft, a hobby | yes | the hands do something that can be tried |
-| a shop or service | if there is a skill behind the counter | laundry, bakery, repair: yes. Law, insurance, clinic: no |
+| a shop or service | if there is a skill behind the counter | bakery, florist, bicycle repair: yes. Law, insurance, clinic: no |
 | a product | if it is worked by hand | let them set it and see what it does; no game about buying it |
-| a place | if something happens there every day | tide, market, ferry. Never at a memorial |
+| a place | if something happens there every day | tide, market, night train. Never at a memorial |
 | a paper, an idea | if one number can be moved | only with the true formula, see "set and see" |
 | a person, a CV | seldom | a gesture of their work, yes. Never their life as a race, never the person as the one who falls |
 
 Ask three things of the fact sheet: What do the hands do here all day? What can go wrong within one minute? How does it look when it is right? No answer to the first: no game.
 
-**The rule** is one sentence of at most twelve words with a verb of the trade: "Bring the washing in before the rain." "Push the balance when it passes the middle." Then put another subject in its place. If the game still works with new pictures, the rule is not from this story: start again. When it is done, the visitor knows one true thing (with its fact id) they did not know before.
+**The rule** is one sentence of at most twelve words with a verb of the trade: "Pick the apples before the hail." "Strike while the iron is yellow." Then put another subject in its place. If the game still works with new pictures, the rule is not from this story: start again. When it is done, the visitor knows one true thing (with its fact id) they did not know before.
 
 ## What to make: six kinds
 
@@ -29,10 +29,10 @@ One thumb each. "Smallest" is the whole game, not a first version of it.
 
 | Kind | The rule | Suits | Smallest complete version |
 |---|---|---|---|
-| **Catch in time** | touch it, or slide under it, before something comes | laundry, orchard, post, harbour | eight things, one sign of what is coming that grows; late ones are taken in too, only wet |
-| **On the beat** | press when two things meet | watch mender, drummer, bell, loom, rowing | eight good pushes and it runs by itself; a miss costs a little swing, never the start |
+| **Catch in time** | touch it, or slide under it, before something comes | orchard, post, harbour, kitchen | eight things, one sign of what is coming that grows; late ones are taken in too, only bruised |
+| **On the beat** | press when two things meet | drummer, loom, rowing, blacksmith | eight good pushes and it runs by itself; a miss costs a little swing, never the start |
 | **Hold and let go** | holding makes it grow, letting go decides | baker, glass blower, coffee, darkroom, pouring | three pieces, each wants another moment; all three stay on the table as they turned out |
-| **Keep it steady** | lean left or right against what pushes | carrying pole, boat, kite, potter | one crossing of 25 seconds; leaning too far spills some, you still arrive |
+| **Keep it steady** | lean left or right against what pushes | tray of glasses, kite, tightrope, potter | one crossing of 25 seconds; leaning too far spills some, you still arrive |
 | **Put in its place** | slide a piece to where it belongs | archive, workshop wall, typesetter, seeds, a CV made of real tools | six pieces, no clock; near enough is pulled in; a wrong place gives it back softly |
 | **Set and see** | turn one thing, then watch what follows | lens, tuning, water gates, a paper with one parameter | one dial, one result from the true formula, the last three tries stay visible |
 
@@ -89,4 +89,4 @@ Code taken from an embedded file into the site keeps its licence text beside it 
 - Scrolled away in the middle: no frames asked for, no sound. Left alone in the middle: at rest within a minute.
 - Played twice in a row, the second time is like the first. Storage blocked: same game, no error.
 - Read without playing, the story has no hole. The critic is told to try exactly this first.
-- One sentence from a player names the subject: "I got the sheets in before the rain", not "I got 8 points".
+- One sentence from a player names the subject: "I got the apples in before the hail", not "I got 8 points".
