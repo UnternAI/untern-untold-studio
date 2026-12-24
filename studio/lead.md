@@ -59,6 +59,8 @@ Two minutes to read. In this order:
 - Team, rounds, limits.
 
 ## Briefing people
+Paths: `third_party/…`, `tools/…`, `kit/…` and `shelf/…` start at the root of this repo, `roles/…`, `craft/…` and `packs/…` in its folder `studio/`. A helper may see only one file, so give full paths.
+
 A brief stands alone: role file, the files to read, the one result you want, where to write it, what they must not touch, the limits. Give the goal and the reason, not the steps. Never tell a critic what you hope to hear. Ask for short answers; long material goes into files.
 
 Without helper agents in your tool, play the roles one after another in the same order. Write each result to its file before you start the next role. For the critic, start a fresh session if you can; if you cannot, write "not blind" beside the verdict.

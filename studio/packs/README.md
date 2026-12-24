@@ -2,6 +2,8 @@
 
 A pack is one craft, ready to use: when a story wants it, what to make, how, and when it is finished. Most of the how comes from people who are better at it than we are. Their guides and code are embedded in `third_party/`, unchanged and with their licences. The pack says which part to read at which step.
 
+Paths: `third_party/…`, `tools/…`, `kit/…` and `shelf/…` start at the root of this repo, `roles/…`, `craft/…` and `packs/…` in its folder `studio/`.
+
 ## Choosing
 
 The lead chooses after the story is found and before the plan is written. Read only the first lines (`use_when`, `not_when`) of the others, then open the ones that fit.
