@@ -72,6 +72,7 @@ test("faults of an asset are caught on its stand", { timeout: 110000 }, () => {
     'states "left" and "again" look the same',
     'loop "slide" jumps at the end',
     'loop "frozen" does not move',
+    'change "stuck" ends where it began',
     "frame 1: cut off",
     'lane "wait", frame 2: empty',
     'lane "walk": the feet leave the ground line',

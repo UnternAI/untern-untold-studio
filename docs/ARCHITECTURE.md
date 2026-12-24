@@ -13,7 +13,7 @@ Upper layers call lower ones, never the other way.
     │ hands out one job at a time
  Team           lead · digger · idea people · chooser · builder · critic · makers     changes with the content
     │ uses
- Tools & craft  pictures, fixed checks, motion kit, 3D, sprites, figures, licensed assets
+ Tools & craft  pictures, fixed checks, motion kit, 3D, characters, diagrams, licensed assets
     │ reads and writes
  State on disk  facts · ideas and scores · plan · evidence · licences · versions     the only memory
 ```

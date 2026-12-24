@@ -11,7 +11,7 @@
       "route": "drawing",
       "scenes": ["street"],
       "fact": "f1",
-      "states": ["off", "on", "swinging"],
+      "states": ["off", "on", "lights up", "swinging"],
       "files": ["lamp.mjs"],
       "budget_kb": 5,
       "made": "own",
@@ -20,7 +20,7 @@
     },
     {
       "id": "walker",
-      "route": "sprite",
+      "route": "character",
       "scenes": ["street"],
       "why": "somebody has to walk under it",
       "states": ["walk", "wait"],
@@ -29,7 +29,8 @@
       "fallback": "first frame",
       "made": "own",
       "status": "done",
-      "seen": "critic, round 1"
+      "seen": "critic, round 1",
+      "example": "a person of 1.70 m, seven and a half heads"
     },
     {
       "id": "bell",

@@ -7,8 +7,8 @@ import { basename, extname, join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { options } from "./browser.mjs";
 
-export const ROUTES = ["model", "drawing", "surface", "effect", "sprite", "photo", "painted", "figure", "sound", "type"];
-const NEED_FALLBACK = ["model", "effect", "sprite", "sound"];
+export const ROUTES = ["model", "drawing", "surface", "effect", "character", "photo", "painted", "diagram", "sound", "type"];
+const NEED_FALLBACK = ["model", "effect", "character", "sound"];
 const FREE = /^(CC0|public domain|CC BY(-SA)?( \d\.\d)?|OFL([ -]1\.1)?|MIT|Apache-2\.0)$/i;
 const MEDIA = /\.(png|jpe?g|webp|avif|gif|svg|glb|gltf|hdr|mp3|wav|ogg|mp4|webm|woff2?)$/i;
 
@@ -16,11 +16,12 @@ export function checkAssets(work, { stage = "done" } = {}) {
   const must = [];
   const file = join(work, "studio", "assets.json");
   if (!existsSync(file)) return [`${file} is missing`];
-  const { look, assets } = JSON.parse(readFileSync(file, "utf8"));
+  const { look, shared, assets } = JSON.parse(readFileSync(file, "utf8"));
   const say = (asset, text) => must.push(`${asset.id ?? "asset without id"}: ${text}`);
 
   for (const k of ["light", "colours", "detail"])
     if (!look?.[k]) must.push(`look: "${k}" is missing, so the assets cannot belong together`);
+  if (shared?.files?.length && !(shared.budget_kb > 0)) must.push("shared: has no budget");
   if (!assets?.length) return [...must, "the list is empty"];
   if (assets.filter((a) => a.hero).length !== 1) must.push("exactly one asset is the hero");
 
@@ -32,7 +33,9 @@ export function checkAssets(work, { stage = "done" } = {}) {
     if (!a.scenes?.length) say(a, "belongs to no scene");
     if (!a.fact && !a.why) say(a, "has neither a fact nor a reason");
     if (!a.states?.length) say(a, "names no state");
-    if (a.route === "sprite" && a.states?.length < 2) say(a, "a character needs more than one action");
+    if (["model", "character", "photo"].includes(a.route) && a.made !== "owner" && !a.example)
+      say(a, "names no real example for its proportions");
+    if (a.route === "character" && a.states?.length < 2) say(a, "a character needs more than one action");
     if (!(a.budget_kb > 0)) say(a, "has no budget");
     if (NEED_FALLBACK.includes(a.route) && !a.fallback) say(a, "has no fallback");
     if (!["own", "owner", "licensed", "generated"].includes(a.made)) say(a, `"made" must be own, owner, licensed or generated`);
@@ -50,13 +53,18 @@ export function checkAssets(work, { stage = "done" } = {}) {
   const code = files.filter((f) => /\.(html|css|m?js|json)$/i.test(f));
   const text = new Map(code.map((f) => [f, readFileSync(f, "utf8")]));
   const credits = existsSync(join(site, "credits.txt")) ? readFileSync(join(site, "credits.txt"), "utf8").toLowerCase() : "";
-  const listed = new Set();
+  const listed = new Set((shared?.files ?? []).map((f) => join(site, f)));
+  const missing = [...listed].filter((f) => !existsSync(f));
+  for (const f of missing) must.push(`shared: ${relative(site, f)} does not exist`);
+  const common = [...listed].filter((f) => existsSync(f)).reduce((sum, f) => sum + statSync(f).size, 0) / 1024;
+  if (shared && common > shared.budget_kb) must.push(`shared: ${Math.round(common)} KB, the budget is ${shared.budget_kb} KB`);
 
   for (const a of assets) {
     if (a.status !== "done") say(a, `status is "${a.status}", not "done"`);
     if (!a.files?.length) say(a, "names no file");
     if (!a.seen) say(a, "nobody but the maker has looked at it (seen)");
     let bytes = 0;
+    for (const name of a.files ?? []) if (shared?.files?.includes(name)) say(a, `${name} is shared; list it only there`);
     for (const name of [...(a.files ?? []), ...[a.fallback ?? []].flat().filter((f) => MEDIA.test(f))]) {
       const path = join(site, name);
       listed.add(path);

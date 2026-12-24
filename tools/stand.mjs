@@ -18,6 +18,7 @@ const ids = flags.id ? String(flags.id).split(",") : readdirSync(home).filter((d
 const side = Number(flags.size ?? 720);
 const out = resolve(flags.out ?? join(root, "studio", "stands"));
 const LOOP = [0, 0.25, 0.5, 0.75];
+const CHANGE = [0, 0.33, 0.67, 1];
 let failed = false;
 
 const browser = await Browser.open();
@@ -38,7 +39,15 @@ async function look(id) {
   const page = await browser.page({ size: { width: side, height: side, scale: 1 }, root, hand: false });
   await page.go(`http://localhost/studio/stands/${id}/index.html?bare`, { settle: 500 });
   const info = await page.run(
-    () => window.__stand && { names: __stand.names, loops: __stand.loops, sounds: __stand.sounds, sprite: !!__stand.sprite },
+    () =>
+      window.__stand && {
+        names: __stand.names,
+        loops: __stand.loops,
+        changes: __stand.changes ?? [],
+        moments: __stand.moments ?? {},
+        sounds: __stand.sounds,
+        sprite: !!__stand.sprite,
+      },
   );
   if (!info) return ["the page does not call stand()", ...page.errors];
 
@@ -47,23 +56,29 @@ async function look(id) {
     await page.run((n, x) => __stand.show(n, x), name, t);
     return page.shot();
   };
-  const first = new Map();
+  const still = new Map();
   for (const name of info.names) {
     const loop = info.loops.includes(name);
+    const change = info.changes.includes(name);
+    const times = info.moments[name] ?? (loop ? LOOP : change ? CHANGE : [0]);
     const shots = [];
-    for (const t of loop ? LOOP : [0]) shots.push(await at(name, t));
-    pictures.push(...shots.map((picture, i) => ({ picture, label: loop ? `${name} ${LOOP[i]}` : name })));
-    if ((await desk.spread(shots[0])) < 1.5) must.push(`state "${name}" is empty`);
+    for (const t of times) shots.push(await at(name, t));
+    pictures.push(...shots.map((picture, i) => ({ picture, label: loop || change ? `${name} ${times[i]}` : name })));
+    if ((await desk.spread(shots.at(change ? -1 : 0))) < 1.5) must.push(`state "${name}" is empty`);
     if (loop) {
-      const moves = Math.max(...(await Promise.all(shots.slice(1).map(async (s) => (await desk.difference(shots[0], s)).changed))));
+      const start = await at(name, 0);
+      const moves = Math.max(...(await Promise.all(shots.map(async (s) => (await desk.difference(start, s)).changed))));
       if (moves < 0.0005) must.push(`loop "${name}" does not move`);
-      const seam = (await desk.difference(shots[0], await at(name, 1))).changed;
+      const seam = (await desk.difference(start, await at(name, 1))).changed;
       if (seam > 0.002 && seam > moves * 0.1)
         must.push(`loop "${name}" jumps at the end: ${(seam * 100).toFixed(1)}% of the picture changes`);
+    } else if (change) {
+      if ((await desk.difference(await at(name, 0), await at(name, 1))).changed < 0.0005) must.push(`change "${name}" ends where it began`);
+    } else {
+      for (const [other, picture] of still)
+        if ((await desk.difference(picture, shots[0])).changed < 0.0005) must.push(`states "${other}" and "${name}" look the same`);
+      still.set(name, shots[0]);
     }
-    for (const [other, picture] of first)
-      if ((await desk.difference(picture, shots[0])).changed < 0.0005 && !loop) must.push(`states "${other}" and "${name}" look the same`);
-    first.set(name, shots[0]);
   }
 
   if (info.sprite) {
