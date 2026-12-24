@@ -43,6 +43,7 @@ test("a bad page is caught on every count", { timeout: 180000 }, () => {
     "number not in the fact sheet",
     "moves although the reader asked for less motion",
     "empty ending",
+    "not made for phones",
   ])
     assert.ok(r.must[k], `not caught: ${k}\n${r.text}`);
   for (const k of ["one h1", "page data", "never rests"]) assert.ok(r.should[k], `not noted: ${k}\n${r.text}`);

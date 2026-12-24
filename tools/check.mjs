@@ -110,6 +110,7 @@ try {
           lang: d.documentElement.lang,
           title: d.title,
           desc: q("meta[name=description]")?.content,
+          view: !!q("meta[name=viewport]"),
           alt: [...d.images].filter((i) => !i.hasAttribute("alt")).length,
           text: d.body.innerText.replace(/\s+/g, " ").trim(),
           long: d.documentElement.scrollHeight / innerHeight,
@@ -127,6 +128,7 @@ try {
       if (base.wide > 1) note(must, "wider than the screen", `${size.name}: ${base.wide} px too wide`);
       if (base.h1 !== 1) note(should, "one h1", `${base.h1} found`);
       if (!base.lang || !base.title || !base.desc) note(should, "page data", "lang, title or description missing");
+      if (!base.view) note(must, "not made for phones", "meta viewport is missing");
       if (base.alt) note(must, "pictures without alt", `${base.alt}`);
       for (const s of base.small) note(must, "too small to tap", `${size.name}: ${s}`);
       if (base.long > 22) note(should, "very long", `${size.name}: ${base.long.toFixed(0)} screens`);
