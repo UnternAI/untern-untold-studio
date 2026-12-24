@@ -1,0 +1,1 @@
+lamp, walker and bell: our own work, made in code for the tests.

@@ -1,12 +1,82 @@
 // The fixed checks must pass a good page and catch every fault of a bad one. Needs an installed Chrome, Edge or Chromium.
-import assert from "node:assert/strict"; import { spawnSync } from "node:child_process"; import { cpSync, mkdtempSync, readFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { test } from "node:test"; import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("..", import.meta.url)), work = mkdtempSync(join(tmpdir(), "untold-test-"));
-cpSync(join(root, "tests/fixtures"), work, { recursive: true }); for (const f of ["story.mjs", "motion.mjs"]) cpSync(join(root, "kit", f), join(work, "good", f));
-const check = (page, ...more) => { const out = join(work, `${page}.json`), r = spawnSync(process.execPath, [join(root, "tools/check.mjs"), join(work, page), "--json", out, ...more], { encoding: "utf8", timeout: 170000 }); assert.ok(r.status === 0 || r.status === 1, r.stderr); return { code: r.status, text: r.stdout, ...JSON.parse(readFileSync(out, "utf8")) }; };
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("..", import.meta.url)),
+  work = mkdtempSync(join(tmpdir(), "untold-test-"));
+cpSync(join(root, "tests/fixtures"), work, { recursive: true });
+for (const f of ["story.mjs", "motion.mjs"]) cpSync(join(root, "kit", f), join(work, "good", f));
+const check = (page, ...more) => {
+  const out = join(work, `${page}.json`),
+    r = spawnSync(process.execPath, [join(root, "tools/check.mjs"), join(work, page), "--json", out, ...more], {
+      encoding: "utf8",
+      timeout: 170000,
+    });
+  assert.ok(r.status === 0 || r.status === 1, r.stderr);
+  return { code: r.status, text: r.stdout, ...JSON.parse(readFileSync(out, "utf8")) };
+};
 
-test("a good page passes, also with words kept for screen readers", { timeout: 180000 }, () => { const r = check("good", "--sizes", "375,1440", "--facts", join(work, "good.facts.json")); assert.deepEqual(r.must, {}, r.text); assert.deepEqual(r.should, {}, r.text); assert.equal(r.code, 0); });
+test("a good page passes, also with words kept for screen readers", { timeout: 180000 }, () => {
+  const r = check("good", "--sizes", "375,1440", "--facts", join(work, "good.facts.json"));
+  assert.deepEqual(r.must, {}, r.text);
+  assert.deepEqual(r.should, {}, r.text);
+  assert.equal(r.code, 0);
+});
 test("a bad page is caught on every count", { timeout: 180000 }, () => {
-  const r = check("bad", "--sizes", "375", "--stops", "5", "--facts", join(work, "good.facts.json")); assert.equal(r.code, 1);
-  for (const k of ["body text under 16 px", "contrast too low", "text over text", "text covered", "too small to tap", "wider than the screen", "pictures without alt", "page errors", "credits.txt missing", "number not in the fact sheet", "moves although the reader asked for less motion", "empty ending"]) assert.ok(r.must[k], `not caught: ${k}\n${r.text}`);
+  const r = check("bad", "--sizes", "375", "--stops", "5", "--facts", join(work, "good.facts.json"));
+  assert.equal(r.code, 1);
+  for (const k of [
+    "body text under 16 px",
+    "contrast too low",
+    "text over text",
+    "text covered",
+    "too small to tap",
+    "wider than the screen",
+    "pictures without alt",
+    "page errors",
+    "credits.txt missing",
+    "number not in the fact sheet",
+    "moves although the reader asked for less motion",
+    "empty ending",
+  ])
+    assert.ok(r.must[k], `not caught: ${k}\n${r.text}`);
   for (const k of ["one h1", "page data", "never rests"]) assert.ok(r.should[k], `not noted: ${k}\n${r.text}`);
+});
+
+// Single assets on their stands.
+cpSync(join(root, "kit", "stand.mjs"), join(work, "work/studio/stands/stand.mjs"));
+const look = (id) => {
+  const r = spawnSync(process.execPath, [join(root, "tools/stand.mjs"), join(work, "work"), "--id", id], {
+    encoding: "utf8",
+    timeout: 100000,
+  });
+  return { code: r.status, text: r.stdout + r.stderr };
+};
+test("complete assets pass on their stands", { timeout: 110000 }, () => {
+  const r = look("lamp,walker,bell");
+  assert.equal(r.code, 0, r.text);
+  for (const f of ["lamp/sheet.jpg", "lamp/small.jpg", "bell/sheet.jpg"])
+    assert.ok(existsSync(join(work, "work/studio/stands", f)), `${f} missing`);
+});
+test("faults of an asset are caught on its stand", { timeout: 110000 }, () => {
+  const { code, text } = look("broken");
+  assert.equal(code, 1, text);
+  for (const fault of [
+    'state "nothing" is empty',
+    'states "left" and "again" look the same',
+    'loop "slide" jumps at the end',
+    'loop "frozen" does not move',
+    "frame 1: cut off",
+    'lane "wait", frame 2: empty',
+    'lane "walk": the feet leave the ground line',
+    'sound "nothing" is silent',
+    'sound "shout" is too loud',
+    'sound "late" starts',
+    'sound "seam" clicks where the loop closes',
+  ])
+    assert.ok(text.includes(fault), `not caught: ${fault}\n${text}`);
 });

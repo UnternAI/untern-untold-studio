@@ -13,7 +13,7 @@ How you work
 The page
 - Plain files: `index.html`, a stylesheet, modules. No framework, no request to another host.
 - The words stand in the HTML in reading order, complete without scripts. Scripts add the world.
-- Every sentence and number comes from the fact sheet. Every asset has a line in `credits.txt`.
+- Every sentence and number comes from the fact sheet. Every asset comes from `studio/assets.json`, is finished on its stand before it enters the page, and has a line in `credits.txt`. If you need one that is not in the list, tell the lead.
 - One `h1`, headings in order, real links and buttons, visible focus, language set.
 - Nothing runs for ever on a page nobody touches. Reduced motion gets finished still pictures, no travel.
 - For a business: name, what it does and the one action are visible on the first screen, and the action is within reach at the end. Prices, hours and address are text.

@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stand</title><style>body{margin:0;background:#dfe5e0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+import { stand } from "../stand.mjs";
+const g = document.querySelector("canvas").getContext("2d");
+const box = (x) => { g.canvas.width = g.canvas.height = 720; g.fillStyle = "#345"; g.fillRect(x, 300, 90, 90); };
+const tone = (level, stop) => (c) => { const o = c.createOscillator(), v = c.createGain(); v.gain.value = level; o.frequency.value = 441; o.connect(v).connect(c.destination); o.start(stop); };
+stand({
+  states: { nothing: () => { g.canvas.width = 720; }, left: () => box(100), again: () => box(100), slide: (t) => box(100 + t * 400), frozen: () => box(400) },
+  loops: ["slide", "frozen"],
+  sprite: { src: "sheet.svg", columns: 4, rows: 2, lanes: [["walk", 3], ["wait", 2]] },
+  sounds: { nothing: { seconds: 0.5, make() {} }, shout: { seconds: 0.5025, make: tone(3, 0) }, late: { seconds: 1, make: tone(0.2, 0.4) }, seam: { seconds: 0.5006, loop: true, make: tone(0.3, 0) } },
+});
+</script></html>

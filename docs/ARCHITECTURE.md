@@ -11,7 +11,7 @@ Upper layers call lower ones, never the other way.
     │ start, stop, resume
  Runner         stages, gates, limits, versions                       plain code, no model. Knows no harness by name. (step 4)
     │ hands out one job at a time
- Team           lead · digger · idea people · chooser · builder · critic     changes with the content
+ Team           lead · digger · idea people · chooser · builder · critic · makers     changes with the content
     │ uses
  Tools & craft  pictures, fixed checks, motion kit, 3D, sprites, figures, licensed assets
     │ reads and writes
@@ -24,10 +24,11 @@ Upper layers call lower ones, never the other way.
 |---|---|---|
 | Read | 1 to 3 diggers | every fact has a source; at most three questions |
 | Find the story | 2 to 4 idea people alone, then a chooser | three really different stories, scored, a written choice |
-| Plan | the lead | the owner says yes, or "go on without me" |
-| Build | one builder; makers of single assets beside them | riskiest part works on a phone first |
+| Plan | the lead | the owner says yes, or "go on without me"; the asset list covers every state the story shows |
+| Build | one builder | riskiest part works on a phone first |
+| Assets | a maker for each, the hero first | measured on its stand, looked at by somebody else, one world with the others |
 | Judge and raise | a new critic each round | fixed checks pass; the new version wins blind, or it is dropped |
-| Release | the lead | version, pictures, report, two or three proposals for the next one |
+| Release | the lead | exactly these files were pictured and checked; report, two or three proposals for the next version |
 
 Fixed: order of stages, gates, limits, licences, facts, and what only the owner decides (going public, spending, deleting). Free: how many people, which roles, how many ideas and rounds, going back a stage.
 
@@ -38,8 +39,8 @@ Many agents read, think and judge. One agent writes the page. Parallel writers m
 | Folder | Holds | Rule |
 |---|---|---|
 | `studio/` | the prompts: `lead.md`, `roles/`, `craft/` | the system. Plain files, no harness named, no path of one machine |
-| `tools/` | pictures, fixed checks, image lab | Node only, no packages, no open port |
-| `kit/` | motion code that pages copy | works without the rest of the repo |
+| `tools/` | pictures, fixed checks, asset list check, stands for single assets, image lab | Node only, no packages, no open port |
+| `kit/` | motion code that pages copy, the stand for single assets | works without the rest of the repo |
 | `shelf/` | libraries ready to copy, each with its licence | nothing edited |
 | `skills/`, `.claude-plugin/` | the wrapper people install | starts the studio, holds no method |
 | `evals/` | what proves that a change is better | frozen once a run has started |

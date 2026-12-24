@@ -1,0 +1,70 @@
+# Assets: what a story needs, and how to get it
+
+An asset is anything that has to be made or found before the page can show it: a model, a drawing, a character, a surface, a picture, a sound, a figure, a typeface. The story decides which ones. Never start from the technique.
+
+## Choose the route by what the story asks
+
+| The story needs | Route | Notes |
+|---|---|---|
+| a thing seen from several sides, opened, or taken apart | `model`: 3D built in code | see `space.md`; true size, real parts |
+| a flat world: figures, clothes, signs, maps, plants | `drawing`: SVG or canvas in code | one line weight, one way of shading |
+| something you could touch: paper, wood, cloth, skin of a wall | `surface`: texture drawn in code from a seed | breaks up every plain area |
+| weather, light, water, smoke, a crowd | `effect`: shader or many small copies | must rest and must have a still picture |
+| somebody who acts: walks, waits, waves, is startled | `sprite`: sheet of frames, or a jointed figure | every action the story uses, not only standing |
+| this very person, place, building or old object | `photo`: the owner's own, or openly licensed | never generated, never "something like it" |
+| a mood or a scene no camera saw and code cannot draw well | `painted`: made with an image model | only if there is one and the owner allows it; see below |
+| an amount, a comparison, how something works | `figure`: drawn from the fact sheet | every number has a fact id |
+| a thing you know by its sound | `sound`: made in code, or an openly licensed recording | off until asked for; the story works without it |
+| a voice in the words | `type`: open typefaces | check every letter and accent of the language |
+
+When two routes would do: take the true one before the pretty one, then the one with the fewest files, then the one that can change with the scroll.
+
+A story about a sound without a sound, or about a person who only ever stands still, is not finished. A page about a price list does not need a 3D model.
+
+## The list
+
+Before anything is made, the lead writes `studio/assets.json`. Three to seven assets. One is the hero: it carries the page and gets half of the time for assets.
+
+```json
+{
+  "look": { "light": "one lamp, high on the left, warm", "colours": ["#1c2b2a", "#e9dcc0"], "line": "no outlines, soft edges", "detail": "finest in the middle of the picture" },
+  "assets": [
+    {
+      "id": "watch", "hero": true, "route": "model", "scenes": ["night", "peak"], "fact": "f3",
+      "why": "the hair lies on its wheel", "states": ["face", "back", "wheel swinging"],
+      "files": ["watch.mjs"], "budget_kb": 60, "fallback": "still/night.jpg",
+      "made": "own", "status": "planned"
+    }
+  ]
+}
+```
+
+- `states`: every way the story shows it. This is where assets are usually incomplete: read the scenes one by one and write down what the thing does in each.
+- `fact`: the fact it rests on. An asset without one needs a `why` that survives the question "would the page be poorer without it?".
+- `made`: `own`, `owner` (given by the owner), `licensed` (add `author`, `licence`, `source`), or `generated` (add `label`, the word the page uses for it, such as "illustration").
+- `fallback`: what a reader gets without scripts, without 3D, with less motion, or without sound.
+
+## One world
+
+All assets come from the same place: same light direction, same colours, same amount of detail, same way of ending at an edge. Put them side by side on one sheet before they go into the page. The one that looks bought in is made again.
+
+## Finished means
+
+1. Every state is there and can be told from the others at phone size.
+2. True proportions, checked against a real example that is named in the list or the credits.
+3. Loops close: the last moment is the first one. Feet stay on the ground line. Nothing is cut off.
+4. It was looked at alone, on its stand, and again in its scene, by somebody who did not make it.
+5. It is within its budget, has its fallback, its credit, and the page really uses it.
+
+## Finding pictures and recordings
+
+Go to the source, not to a search result: Wikimedia Commons, museum collections with open access, public archives. Open the page of the file itself and read its licence there. Usable: CC0, public domain, CC BY, CC BY-SA. Not usable: "free for personal use", NC, ND, no licence at all. Write author, licence and address down in the moment you download it.
+
+## Painted pictures
+
+- Ask first: it may cost money, and the owner may not want it.
+- Write the look once, from `look` above, and use the same words for every picture. One subject per picture. No letters in it: words belong to the page.
+- For a character: make one base picture, then every other pose from that base, never from words alone. Same size, same ground line.
+- Never a real person, a real place, a real product or a proof of anything. The page calls it what it is.
+- Look for the usual faults at full size: hands, joints, things melting into each other, light from two sides, a halo around cut-outs.
+- Keep the words you used in `studio/stands/<id>/words.md`, so it can be made again.

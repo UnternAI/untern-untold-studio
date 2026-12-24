@@ -47,6 +47,7 @@ One browser runs at a time. To share the lock with other projects, set `UNTERN_S
 ## Check this repo
 
 ```bash
+npm run lint            # format and lint
 npm run check           # repo rules and unit tests, no browser
 npm run test:browser    # the fixed checks against a good and a bad page, about 40 seconds
 ```

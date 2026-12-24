@@ -1,0 +1,6 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["**/*.mjs", "**/*.json", "!shelf", "!third_party", "!tests/fixtures/bad", "!evals"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 140 },
+  "linter": { "enabled": true, "rules": { "recommended": true, "performance": { "useDomNodeTextContent": "off" } } }
+}

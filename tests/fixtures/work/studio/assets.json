@@ -1,0 +1,48 @@
+{
+  "look": {
+    "light": "one lamp above",
+    "colours": ["#16211f", "#ffd682"],
+    "detail": "in the middle"
+  },
+  "assets": [
+    {
+      "id": "lamp",
+      "hero": true,
+      "route": "drawing",
+      "scenes": ["street"],
+      "fact": "f1",
+      "states": ["off", "on", "swinging"],
+      "files": ["lamp.mjs"],
+      "budget_kb": 5,
+      "made": "own",
+      "status": "done",
+      "seen": "critic, round 1"
+    },
+    {
+      "id": "walker",
+      "route": "sprite",
+      "scenes": ["street"],
+      "why": "somebody has to walk under it",
+      "states": ["walk", "wait"],
+      "files": ["walker.svg"],
+      "budget_kb": 5,
+      "fallback": "first frame",
+      "made": "own",
+      "status": "done",
+      "seen": "critic, round 1"
+    },
+    {
+      "id": "bell",
+      "route": "sound",
+      "scenes": ["church"],
+      "fact": "f2",
+      "states": ["one stroke"],
+      "files": ["bell.mjs"],
+      "budget_kb": 5,
+      "fallback": "the hour in words",
+      "made": "own",
+      "status": "done",
+      "seen": "measured"
+    }
+  ]
+}

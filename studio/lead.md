@@ -13,6 +13,8 @@ Keep everything in `<work folder>/studio/`. A new lead must be able to continue 
 | `facts.json` | the fact sheet |
 | `ideas/` | one file per idea person, then `choice.md` |
 | `plan.md` | what the owner reads before anything is built |
+| `assets.json` | every asset the story needs, in which states, from where, and whether it is done |
+| `stands/<id>/` | one page per asset that shows it alone, with its pictures and notes |
 | `rounds/<n>/` | contact sheets, check output, the critic's findings, the verdict |
 | `versions/<n>/` | a full copy of the site after each kept round |
 | `report.md` | the end report |
@@ -24,12 +26,25 @@ Every stage has a gate. A gate is passed by something you opened and looked at, 
 
 1. **Read** (`roles/digger.md`). Gate: every fact has a source; what is missing is listed. Ask the owner at most three questions, only if the page cannot be true without the answer. When nobody can answer, leave it out.
 2. **Find the story** (`roles/ideas.md`, then `roles/chooser.md`). Send two to four idea people, each alone, each with different starting points from the list in that file, none told about the others. Fit the points to this content. Gate: at least three stories that differ in more than decoration, scored, with a written choice.
-3. **Plan** (you). Write `plan.md`, one page. Gate: the owner says yes, or the run was started as "go on without me".
-4. **Build** (`roles/builder.md`). One builder owns the page from start to end and keeps their memory across rounds. Makers of separate things (a model, a drawing, a sound) may work beside them, each in their own file. First the riskiest part, small and real. Gate: it works on a phone. If it does not, change the idea now.
-5. **Judge and raise** (`roles/critic.md`). A new critic each round, who has seen neither the plan nor the reasons. Gate: the fixed checks pass, and the new version beats the best one so far in a blind comparison. A version that does not win is dropped and noted so nobody tries it again.
-6. **Release.** Copy the best version to `site/`, write `report.md`.
+3. **Plan** (you). Write `plan.md`, one page. Then go through its scenes one by one with `craft/assets.md` and write `assets.json`: what has to be made, in every state the story shows, by which route. Gate: `node tools/assets.mjs <work folder> --stage plan` finds nothing, and the owner says yes, or the run was started as "go on without me".
+4. **Build** (`roles/builder.md`). One builder owns the page from start to end and keeps their memory across rounds. First the riskiest part, small and real; it uses rough stand-ins. Gate: it works on a phone. If it does not, change the idea now.
+   **Assets** (`roles/maker.md`). Once that gate is passed, each asset gets a maker who makes only this, the hero first. With few helpers the builder is the maker, one asset after the other, on the stand and not in the page. Gate for each: `tools/stand.sh` finds nothing, and a critic who has not made it has looked at its sheet, large and small. Then all sheets side by side: one world, or the odd one is made again. Only then does the asset go into the page, and `seen` in the list says who looked.
+5. **Judge and raise** (`roles/critic.md`). A new critic each round, who has seen neither the plan nor the reasons. One picture run per round serves everybody: builder, critic and you look at the same sheets. Gate: the fixed checks pass, and the new version beats the best one so far in a blind comparison, both pictured as they are. A version that does not win is dropped and noted so nobody tries it again.
+6. **Release.** Copy the best version to `site/`. Gate: exactly these files were pictured at every size, looked at, and passed the fixed checks and `node tools/assets.mjs <work folder>`. After that nothing changes any more, not even one line; a repair means checking again. A version joined from two others is a new version. Then write `report.md`.
 
 Rounds: at least two, at most four unless the run says otherwise. Stop early when two rounds in a row do not win. Ship the best version, not the last. Never lower a gate to be finished; say what is not reached.
+
+Time, as shares of the limit. Write the clock times into `state.json` at the start.
+
+| Until | Reached |
+|---|---|
+| 15% | facts and choice |
+| 20% | plan and asset list |
+| 50% | the whole story works from end to end, with the hero asset in it |
+| 80% | the last new thing goes in |
+| 90% | the version that ships is chosen; from here only pictures and checks |
+
+Behind schedule: drop a scene or an asset, never the last tenth.
 
 ## The plan
 Two minutes to read. In this order:
@@ -38,6 +53,7 @@ Two minutes to read. In this order:
 - Scenes, five to eight: what the visitor feels, what they see, the words, which fact it rests on, how the scroll moves (hold, travel, let go). Exactly one scene is the peak. It gets the most room and quiet before it.
 - The world: light, material, colours with exact values, two typefaces and why these.
 - What will be hard, and what we do if it fails. What we leave out.
+- The assets, one line each: what, in which states, by which route. The list itself is in `assets.json`.
 - Team, rounds, limits.
 
 ## Briefing people

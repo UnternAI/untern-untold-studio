@@ -1,21 +1,63 @@
 #!/usr/bin/env node
 // Rules of this repo that need no model: nothing private, no dead links, one version, prompts that point at files that exist.
-import { execFileSync } from "node:child_process"; import { existsSync, readFileSync } from "node:fs"; import { dirname, join, normalize } from "node:path"; import { fileURLToPath } from "node:url";
-const root = join(dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => readFileSync(join(root, f), "utf8"), bad = [];
-const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" }).trim().split("\n").filter((f) => existsSync(join(root, f)));
-const text = files.filter((f) => /\.(md|mjs|js|sh|json|yml|yaml|html|css|txt|py)$|^(LICENSE|VERSION|\.gitignore)$/.test(f) && !f.startsWith("shelf/") && !f.startsWith("third_party/"));
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+const root = join(dirname(fileURLToPath(import.meta.url)), ".."),
+  read = (f) => readFileSync(join(root, f), "utf8"),
+  bad = [];
+const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" })
+  .trim()
+  .split("\n")
+  .filter((f) => existsSync(join(root, f)));
+const text = files.filter(
+  (f) =>
+    /\.(md|mjs|js|sh|json|yml|yaml|html|css|txt|py)$|^(LICENSE|VERSION|\.gitignore)$/.test(f) &&
+    !f.startsWith("shelf/") &&
+    !f.startsWith("third_party/"),
+);
 
 // Nothing private: home folders, addresses of people, session ids, keys.
-const secret = [[/\/(Users|home)\/[a-z][\w.-]+\//, "home folder"], [/[\w.+-]+@(?!example\.|users\.noreply\.github\.com)[\w-]+\.(com|ai|net|org|io|dev|vn|jp)\b/i, "e-mail address"], [/\blocal_[0-9a-f]{8}-|\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/, "session id"], [/\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,})|-----BEGIN [A-Z ]*PRIVATE KEY/, "key"]];
-for (const f of text) read(f).split("\n").forEach((l, i) => { for (const [re, what] of secret) if (re.test(l)) bad.push(`${f}:${i + 1}: ${what}`); });
+const secret = [
+  [/\/(Users|home)\/[a-z][\w.-]+\//, "home folder"],
+  [/[\w.+-]+@(?!example\.|users\.noreply\.github\.com)[\w-]+\.(com|ai|net|org|io|dev|vn|jp)\b/i, "e-mail address"],
+  [/\blocal_[0-9a-f]{8}-|\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/, "session id"],
+  [/\b(sk-[\w-]{16,}|gh[pousr]_\w{20,}|AKIA[0-9A-Z]{16}|AIza[\w-]{30,})|-----BEGIN [A-Z ]*PRIVATE KEY/, "key"],
+];
+for (const f of text)
+  read(f)
+    .split("\n")
+    .forEach((l, i) => {
+      for (const [re, what] of secret) if (re.test(l)) bad.push(`${f}:${i + 1}: ${what}`);
+    });
 
 // Links in documents, and files that prompts send an agent to.
 for (const f of text.filter((f) => f.endsWith(".md"))) {
   const s = read(f);
-  for (const [, to] of s.matchAll(/\]\((?!https?:|#|mailto:)([^)\s#]+)/g)) if (!existsSync(join(root, normalize(join(dirname(f), to))))) bad.push(`${f}: dead link ${to}`);
-  if (f.startsWith("studio/")) for (const [, to] of s.matchAll(/`((?:roles|craft|kit|tools)\/[\w./-]+\.\w+)`/g)) if (!existsSync(join(root, "studio", to)) && !existsSync(join(root, to))) bad.push(`${f}: names ${to}, which does not exist`);
+  for (const [, to] of s.matchAll(/\]\((?!https?:|#|mailto:)([^)\s#]+)/g))
+    if (!existsSync(join(root, normalize(join(dirname(f), to))))) bad.push(`${f}: dead link ${to}`);
+  if (f.startsWith("studio/"))
+    for (const [, to] of s.matchAll(/`((?:roles|craft|kit|tools)\/[\w./-]+\.\w+)`/g))
+      if (!existsSync(join(root, "studio", to)) && !existsSync(join(root, to))) bad.push(`${f}: names ${to}, which does not exist`);
 }
 // One version everywhere, and a skill every harness can load.
-const v = read("VERSION").trim(); for (const [f, get] of [[".claude-plugin/plugin.json", (j) => j.version], [".claude-plugin/marketplace.json", (j) => j.metadata.version]]) if (get(JSON.parse(read(f))) !== v) bad.push(`${f}: version is not ${v}`);
-for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) { const s = read(f), name = s.match(/^name: (.+)$/m)?.[1], d = s.match(/^description: (.+)$/m)?.[1] ?? ""; if (name !== f.split("/")[1]) bad.push(`${f}: name must equal the folder`); if (!d || d.length > 1024) bad.push(`${f}: description must have 1 to 1024 letters`); if (Buffer.byteLength(s) > 8192) bad.push(`${f}: more than 8 KB, Codex cuts it`); }
-if (bad.length) { console.error(bad.join("\n")); process.exit(1); } console.log(`${files.length} files, repo rules hold`);
+const v = read("VERSION").trim();
+for (const [f, get] of [
+  [".claude-plugin/plugin.json", (j) => j.version],
+  [".claude-plugin/marketplace.json", (j) => j.metadata.version],
+])
+  if (get(JSON.parse(read(f))) !== v) bad.push(`${f}: version is not ${v}`);
+for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
+  const s = read(f),
+    name = s.match(/^name: (.+)$/m)?.[1],
+    d = s.match(/^description: (.+)$/m)?.[1] ?? "";
+  if (name !== f.split("/")[1]) bad.push(`${f}: name must equal the folder`);
+  if (!d || d.length > 1024) bad.push(`${f}: description must have 1 to 1024 letters`);
+  if (Buffer.byteLength(s) > 8192) bad.push(`${f}: more than 8 KB, Codex cuts it`);
+}
+if (bad.length) {
+  console.error(bad.join("\n"));
+  process.exit(1);
+}
+console.log(`${files.length} files, repo rules hold`);

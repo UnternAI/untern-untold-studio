@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stand</title><style>body{margin:0;background:#dfe5e0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+import { stand } from "../stand.mjs";
+const g = document.querySelector("canvas").getContext("2d");
+import { lamp } from "../../../site/lamp.mjs";
+stand({ states: { off: () => lamp(g, 0, 0), on: () => lamp(g, 1, 0), swinging: (t) => lamp(g, 1, t) }, loops: ["swinging"] });
+</script></html>

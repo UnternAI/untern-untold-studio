@@ -3,8 +3,11 @@
   "description": "A team of agents that turns one reference into a finished scroll-storytelling website",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
+    "lint": "npx --yes @biomejs/biome@2.6.12 ci .",
     "check": "node scripts/check-repo.mjs && node --test tests/unit.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   }
