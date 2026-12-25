@@ -1,0 +1,16 @@
+{
+  "name": "untern-untold-studio",
+  "version": "0.1.0",
+  "description": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
+  "author": {
+    "name": "Untern",
+    "url": "https://github.com/UnternAI"
+  },
+  "homepage": "https://github.com/UnternAI/untern-untold-studio",
+  "repository": "https://github.com/UnternAI/untern-untold-studio",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["agent-skills", "scrollytelling", "storytelling", "website", "threejs", "claude-code", "codex", "design"],
+  "skills": "./skills/",
+  "displayName": "Untold studio",
+  "logo": "assets/icon.png"
+}

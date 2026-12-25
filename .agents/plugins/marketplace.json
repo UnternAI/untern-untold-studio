@@ -1,0 +1,20 @@
+{
+  "name": "untern-untold-studio",
+  "interface": {
+    "displayName": "Untold studio"
+  },
+  "plugins": [
+    {
+      "name": "untern-untold-studio",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}

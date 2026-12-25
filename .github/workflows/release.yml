@@ -97,6 +97,16 @@ jobs:
           echo "notes_file=${NOTES_FILE}" >> "${GITHUB_OUTPUT}"
           rm -f "${TAGS_FILE}" "${HEAD_TAGS_FILE}" "${LOG_RECORDS_FILE}"
 
+      # Not in the org's copy: this repo is also a package. Every wrapper takes its version from VERSION.
+      - name: Write the version into package.json and the plugin manifests, pack
+        id: pack
+        run: |
+          set -euo pipefail
+          node scripts/manifests.mjs write
+          node scripts/manifests.mjs check
+          npm pack --pack-destination "${RUNNER_TEMP}"
+          echo "tarball=$(ls "${RUNNER_TEMP}"/unternai-untold-studio-*.tgz)" >> "${GITHUB_OUTPUT}"
+
       - name: Commit CHANGELOG.md & VERSION, publish GitHub Release, and sync dev
         id: publish
         env:
@@ -104,6 +114,7 @@ jobs:
           TAG: ${{ steps.semver.outputs.tag }}
           ALREADY_TAGGED: ${{ steps.semver.outputs.already_tagged }}
           NOTES_FILE: ${{ steps.semver.outputs.notes_file }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
         run: |
           set -euo pipefail
           AUTH_B64="$(printf 'x-access-token:%s' "${GH_TOKEN}" | base64 -w0)"
@@ -114,7 +125,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           if [ "${ALREADY_TAGGED}" != "true" ]; then
-            git add CHANGELOG.md VERSION
+            git add CHANGELOG.md VERSION package.json .claude-plugin .codex-plugin .cursor-plugin .agents
             if ! git diff --cached --quiet; then
               git commit -m "chore(release): ${TAG}"
               git -c "http.https://github.com/.extraheader=${AUTH_HEADER}" \
@@ -142,6 +153,7 @@ jobs:
               --latest \
               --title "${TAG}"
           fi
+          gh release upload "${TAG}" "${TARBALL}" --repo "${GITHUB_REPOSITORY}" --clobber
           rm -f "${NOTES_FILE}"
 
           if git fetch --no-tags origin +refs/heads/dev:refs/remotes/origin/dev 2>/dev/null; then

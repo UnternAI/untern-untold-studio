@@ -4,8 +4,9 @@
 
 | Harness | On 25 December 2026 | Not tried |
 |---|---|---|
-| Codex CLI | `untold install` in an empty project; asked which skill makes a story site, it named the skill and opened `studio/lead.md` | a whole page |
-| Claude Code | `claude plugin validate` passes; `claude --plugin-dir` lists the plugin with one skill, about 130 tokens in every session | starting it in a fresh session, the install from the marketplace |
+| Codex CLI | the package from its tarball, `untold install` in an empty project: for three requests it chose the right one of the three skills and opened the file each one names. In an empty configuration: marketplace from a folder, `codex plugin add`, all three skills there | a whole page; the marketplace from GitHub |
+| Claude Code | in an empty configuration: `claude plugin marketplace add <folder>`, `claude plugin install`, three skills, about 410 tokens in every session. `claude plugin validate` passes, with one warning about the marketplace file | starting one in a fresh session; the marketplace from GitHub |
+| npm | pack, install in an empty folder, every command from there; `npm run test:package` does it again each time | the public registry: the package is marked private |
 | the rest | nothing | everything |
 
 The two pages of [step 1](PLAN.md) were made by general helper agents in Claude Code that were given `studio/lead.md` directly.

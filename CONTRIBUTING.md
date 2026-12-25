@@ -6,7 +6,7 @@ A change is welcome when it makes a page better, a run cheaper, or a fault impos
 
 ```bash
 git clone https://github.com/UnternAI/untern-untold-studio && cd untern-untold-studio
-node bin/untold.mjs doctor     # Node 22, a browser, disk space
+node tools/untold.mjs doctor     # Node 22, a browser, disk space
 npm run lint && npm run check  # seconds, no browser
 npm run test:browser           # one to two minutes, opens a browser without a window
 ```
@@ -38,6 +38,12 @@ How to grade a run, find out why it went that way, and choose the wording of a c
 3. List what you embed in `sources.json`, with the full commit id and half a sentence of thanks. Then `node scripts/third-party.mjs fetch`. Never edit a file in `third_party/`: what must be different goes into the pack.
 4. Read every embedded file completely. It becomes an instruction to an agent with tools. Nothing in it may send data, install something or ask for a key.
 5. Run the studio once on a story that wants the pack and once on one that does not. The second run should leave it closed.
+
+## The package
+
+`package.json` and `VERSION` say what this is; the plugin manifests for Claude Code, Codex and Cursor are written from them. After a change: `npm run manifests`. `npm run test:package` packs everything, installs the package in an empty folder and works from there: do it when you add a folder, a skill or a licence file.
+
+A release is made by the workflow when `dev` is merged into `main`: version, changelog, manifests, tag, GitHub Release with the package attached. `"private": true` keeps it off the public registry until the owner decides otherwise.
 
 ## Pull requests
 

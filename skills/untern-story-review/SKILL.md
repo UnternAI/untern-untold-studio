@@ -1,0 +1,16 @@
+---
+name: untern-story-review
+description: Looks at a scroll page, story page or landing page the way a stranger does - pictures at every stop on phone and desktop, fixed checks (covered or pale text, buttons too small, numbers that stand nowhere, a page that never comes to rest), then a cold critic who names the most damaging findings and one new idea. Use when someone asks whether such a page is good, what is wrong with it, what to improve next, or which of two versions is better. Changes nothing on the page. Not for code review or web apps.
+---
+
+# Story review
+
+The studio is in the folder two levels above this file, called `<studio>` below. If `<studio>/studio/roles/critic.md` does not exist, only this file was installed: say so and ask for the whole plugin.
+
+1. **What to look at.** A folder with an `index.html`, or an address the user names. Two of them means: compare. Use `./story-review` for the pictures, or the folder the user names.
+2. **Pictures.** `node <studio>/tools/untold.mjs look <page> --sizes 375,430,1440 --each --out <folder>`. Open every sheet. When something starts only after a while, take it again with `--wait 4`; when something has to be pressed, `--press "<css selector>"`.
+3. **Fixed checks.** `node <studio>/tools/untold.mjs check <page> --json <folder>/check.json`. With a fact sheet or a price list from the user, compare the numbers on the page yourself.
+4. **A cold critic.** Give a fresh helper `<studio>/studio/roles/critic.md` and the pictures, nothing else: not the user's hopes, not your own view, not the results of step 3. For two versions call them X and Y and keep to yourself which is newer. Without helpers do it yourself and write "not blind".
+5. **Tell the user**, in this order: the critic's verdict and marks; the findings, most damaging first, each with its picture; what the fixed checks say must be fixed; what nobody could judge (sound, a real phone, movement between the pictures). Do not soften it, and do not add praise.
+
+Change nothing. If the user wants the findings repaired, ask which, then work on a copy.

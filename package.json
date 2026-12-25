@@ -1,18 +1,58 @@
 {
   "name": "@unternai/untold-studio",
   "version": "0.1.0",
-  "description": "A team of agents that turns one reference into a finished scroll-storytelling website",
+  "description": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
+  "author": {
+    "name": "Untern",
+    "url": "https://github.com/UnternAI"
+  },
+  "homepage": "https://github.com/UnternAI/untern-untold-studio",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UnternAI/untern-untold-studio.git"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": [
+    "agent-skills",
+    "scrollytelling",
+    "storytelling",
+    "website",
+    "threejs",
+    "claude-code",
+    "codex",
+    "design"
+  ],
   "private": true,
   "type": "module",
   "bin": {
-    "untold": "bin/untold.mjs"
+    "untold": "tools/untold.mjs"
   },
   "engines": {
     "node": ">=22"
   },
+  "files": [
+    "assets/",
+    ".agents/",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    ".cursor-plugin/",
+    "docs/*.md",
+    "kit/",
+    "shelf/",
+    "skills/",
+    "studio/",
+    "third_party/",
+    "tools/",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "THIRD_PARTY_NOTICES.md",
+    "VERSION"
+  ],
   "scripts": {
     "lint": "npx --yes @biomejs/biome@2.6.12 ci .",
     "check": "node scripts/check-repo.mjs && node --test tests/unit.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs"
+    "test:package": "node --test tests/package.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs",
+    "manifests": "node scripts/manifests.mjs write"
   }
 }

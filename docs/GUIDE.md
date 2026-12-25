@@ -7,11 +7,11 @@ You need Node 22 and an installed Chrome, Edge or Chromium.
 ```bash
 git clone https://github.com/UnternAI/untern-untold-studio
 cd <your project>
-node <clone>/bin/untold.mjs doctor
-node <clone>/bin/untold.mjs install        # the skill, for Claude Code and Codex, in this project only
+node <clone>/tools/untold.mjs doctor
+node <clone>/tools/untold.mjs install        # three skills, for Claude Code and Codex, in this project only
 ```
 
-The skill is one small file that points at the clone. Update the clone with `git pull`; nothing has to be installed again. `install --remove` takes it out.
+Each skill is one small file that points at the clone. Update the clone with `git pull`; nothing has to be installed again. `install --remove` takes them out. As a plugin or a package: [README, "Start"](../README.md#start).
 
 ## 2. Hand in something true
 
@@ -23,7 +23,7 @@ Pictures and recordings you own may lie beside it. Without them everything is dr
 
 > Make a story site from `note.md`.
 
-The agent asks one thing: show the plan first, or go on without you. The plan takes two minutes to read. It is the cheapest moment to say no.
+The agent asks one thing: show the plan first, or go on without you. The plan is at most three pages, and its first lines say it all. It is the cheapest moment to say no.
 
 ## 4. While it works
 

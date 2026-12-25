@@ -1,27 +1,40 @@
 #!/usr/bin/env node
 // One command for people and for agents. Every subcommand is a thin call; the work is in tools/ and studio/.
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statfsSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findBrowser, options } from "../tools/browser.mjs";
+import { findBrowser, options } from "./browser.mjs";
 
 const home = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SKILL = "untern-story-site";
+const version = readFileSync(join(home, "VERSION"), "utf8").trim();
+const SKILL = "untern-story-site"; // the one that starts a whole page
+const SKILLS = readdirSync(join(home, "skills")).filter((n) => existsSync(join(home, "skills", n, "SKILL.md")));
 // Where each tool looks for skills inside a project, from its documentation: docs/HARNESSES.md
 const PLACES = { claude: ".claude/skills", codex: ".agents/skills" };
 
-const HELP = `untold ${readFileSync(join(home, "VERSION"), "utf8").trim()}: one reference in, a finished scroll story out.
+const HELP = `untold ${version}: one reference in, a finished scroll story out.
 
   untold doctor                          is everything here that a run needs?
-  untold install [--to claude,codex]     put the skill into this project (--project <folder>, --user, --remove)
+  untold install [--to claude,codex]     put the ${SKILLS.length} skills into this project (--project <folder>, --user, --remove)
   untold new <folder> --from <file>      a work folder with your reference, and the sentence to say to your agent
   untold status <folder>                 which gates are open, and what is missing
   untold packs                           the skill packs, and when a story wants each
   untold methods [--n 2]                 ways to come to an idea, drawn by chance, for a person who starts afresh
 
-  untold look <site> [--sizes 375,430,1440] [--out shots]     pictures at every stop
+  untold look <site> [--sizes 375,430,1440] [--out shots]     pictures at every stop (--wait 4, --press "#start")
   untold check <site> [--facts facts.json] [--json out.json]  fixed checks, exit code 1 when something must be fixed
   untold stand <folder> [--id name]                           single assets in all their states
   untold assets <folder> [--stage plan|done]                  the asset list against the site
@@ -39,6 +52,21 @@ const fail = (text) => {
   console.error(text);
   process.exit(2);
 };
+
+// Where the studio stays. npx runs from a cache that is emptied one day, so from there it moves into a folder of its own.
+function settled() {
+  const here = home.replace(/[/\\]$/, "");
+  if (!/[/\\]_npx[/\\]/.test(here) && !flags.copy) return here;
+  const place = join(homedir(), ".untold-studio", version);
+  if (!existsSync(join(place, "studio/lead.md"))) {
+    const half = `${place}.half`;
+    rmSync(half, { recursive: true, force: true });
+    cpSync(here, half, { recursive: true });
+    renameSync(half, place);
+    console.log(`studio: ${place}`);
+  }
+  return place;
+}
 
 const commands = {
   look: () => run("shoot.mjs", true),
@@ -109,30 +137,33 @@ const commands = {
 
   install() {
     const base = flags.user ? homedir() : resolve(flags.project ?? ".");
-    const source = readFileSync(join(home, "skills", SKILL, "SKILL.md"), "utf8");
-    // A copied skill cannot find the studio by its own place, so it gets the full path.
-    const text = source.replace(
-      "The studio is in the folder two levels above this file, called `<studio>` below.",
-      `The studio is in \`${home.replace(/[/\\]$/, "")}\`, called \`<studio>\` below.`,
-    );
-    if (text === source) fail("The skill file has changed and the installer does not know it any more.");
-    for (const to of String(flags.to ?? "claude,codex").split(",")) {
-      if (!PLACES[to]) fail(`Unknown: ${to}. Known: ${Object.keys(PLACES).join(", ")}. Others: docs/HARNESSES.md`);
-      const folder = join(base, PLACES[to], SKILL);
-      if (flags.remove) {
-        rmSync(folder, { recursive: true, force: true });
-        console.log(`removed ${folder}`);
-        continue;
+    const targets = String(flags.to ?? "claude,codex").split(",");
+    for (const to of targets) if (!PLACES[to]) fail(`Unknown: ${to}. Known: ${Object.keys(PLACES).join(", ")}. Others: docs/HARNESSES.md`);
+    const studio = flags.remove ? home : settled();
+    for (const to of targets)
+      for (const skill of SKILLS) {
+        const folder = join(base, PLACES[to], skill);
+        if (flags.remove) {
+          rmSync(folder, { recursive: true, force: true });
+          console.log(`removed ${folder}`);
+          continue;
+        }
+        // A copied skill cannot find the studio by its own place, so it gets the full path.
+        const source = readFileSync(join(home, "skills", skill, "SKILL.md"), "utf8");
+        const text = source.replace(
+          "The studio is in the folder two levels above this file, called `<studio>` below.",
+          `The studio is in \`${studio}\`, called \`<studio>\` below.`,
+        );
+        if (text === source) fail(`${skill}: the skill file has changed and the installer does not know it any more.`);
+        mkdirSync(folder, { recursive: true });
+        writeFileSync(join(folder, "SKILL.md"), text);
+        console.log(`${to}: ${join(folder, "SKILL.md")}`);
       }
-      mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, "SKILL.md"), text);
-      console.log(`${to}: ${join(folder, "SKILL.md")}`);
-    }
     if (!flags.remove) console.log(`\nStart your agent in ${base} and say: make a story site from <your file>.`);
   },
 };
 
 if (!command || ["help", "--help", "-h"].includes(command)) console.log(HELP);
-else if (["--version", "-v"].includes(command)) console.log(readFileSync(join(home, "VERSION"), "utf8").trim());
+else if (["--version", "-v"].includes(command)) console.log(version);
 else if (Object.hasOwn(commands, command)) commands[command]();
 else fail(`Unknown command: ${command}\n\n${HELP}`);

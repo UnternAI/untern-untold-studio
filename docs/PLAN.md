@@ -3,7 +3,7 @@
 Status on 24 December 2026: all six pages of step 1 are built, pictured and free of page errors. The owner's blind picks are missing, so step 1 has no result yet. Nothing is public.
 
 ## What it is
-You hand in one reference: a CV, a hobby, a shop, a product, a paper, a place. A small team of agents reads it, finds the story in it, shows you a two-minute plan, builds a scroll story, judges it without knowing which version is new, and improves it round after round. Each kept round is a version you can go back to. The report ends with what the next version should do. "Surprise me" runs the same way without asking.
+You hand in one reference: a CV, a hobby, a shop, a product, a paper, a place. A small team of agents reads it, finds the story in it, shows you a short plan, builds a scroll story, judges it without knowing which version is new, and improves it round after round. Each kept round is a version you can go back to. The report ends with what the next version should do. "Surprise me" runs the same way without asking.
 
 The skill or plugin is only the wrapper you install. The system is the prompts, the stages, the gates, the tools and the state on disk.
 

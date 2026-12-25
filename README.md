@@ -38,7 +38,7 @@ A CV, a hobby, a shop with its prices, a product, a paper, a place: hand in what
 
 1. **reads** it and writes down the facts, each with its source
 2. **finds the story**: two to four people think alone, a chooser who wrote none of the ideas picks one
-3. **shows you a plan** you can read in two minutes, and waits for your yes
+3. **shows you a plan** you can read in a few minutes, and waits for your yes
 4. **builds** the page, the riskiest part first, on a phone first
 5. **makes what the story needs**: models, characters, drawings, sound, a small game, each on a stand of its own
 6. **judges** it without knowing which version is new, and drops a version that does not win
@@ -50,31 +50,24 @@ It is not for dashboards, web apps or small edits.
 
 Needs Node 22 and an installed Chrome, Edge or Chromium. No packages, no build, no open port.
 
-```bash
-git clone https://github.com/UnternAI/untern-untold-studio
-cd <your project>
-node <clone>/bin/untold.mjs install
-```
+| With | Install |
+|---|---|
+| Claude Code | `claude plugin marketplace add UnternAI/untern-untold-studio`, then `claude plugin install untern-untold-studio@untern-untold-studio` |
+| Codex | `codex plugin marketplace add UnternAI/untern-untold-studio`, then `codex plugin add untern-untold-studio@untern-untold-studio` |
+| any agent, from a clone | `node <clone>/tools/untold.mjs install` in your project; it writes `.claude/skills` and `.agents/skills` |
+| as a package | `npm install -g <tarball of a release>`, then `untold install` |
 
-Then tell your agent:
+The repo is private, so your GitHub account needs access to it. Then tell your agent one of these:
 
-> Make a story site from `note.md`.
+| Say | Skill |
+|---|---|
+| Make a story site from `note.md`. | [untern-story-site](skills/untern-story-site/SKILL.md): a whole page |
+| Make me a lamp in 3D for this page, it has to open. | [untern-story-asset](skills/untern-story-asset/SKILL.md): one finished piece, on a stand of its own |
+| Is this landing page good? | [untern-story-review](skills/untern-story-review/SKILL.md): pictures, fixed checks, a cold critic; changes nothing |
 
 The whole way, with steering, costs and cures: **[your first page](docs/GUIDE.md)**.
 
-<details><summary>As a Claude Code plugin, or with another agent</summary>
-
-```
-/plugin install untern-untold-studio --marketplace UnternAI/untern-untold-studio
-```
-
-With any other coding agent, from a clone:
-
-> Follow `<clone>/skills/untern-story-site/SKILL.md`. Reference: `<file>`. Work folder: `<empty folder>`.
-
-What was tried and what was only read in the documentation: [docs/HARNESSES.md](docs/HARNESSES.md).
-
-</details>
+What was installed and tried, and what was only read in the documentation: [where it can run](docs/HARNESSES.md).
 
 ## Skill packs
 
@@ -139,7 +132,7 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 
 ## Commands
 
-`node bin/untold.mjs`, short `untold`:
+`node tools/untold.mjs`, short `untold`:
 
 | | |
 |---|---|

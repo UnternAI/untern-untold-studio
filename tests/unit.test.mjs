@@ -221,11 +221,12 @@ test("an asset that changed after its stand must go back to it", () => {
 });
 test("the command installs, removes, starts a run and refuses to overwrite one", () => {
   const dir = mkdtempSync(join(tmpdir(), "untold-cli-"));
-  const untold = (...args) => spawnSync(process.execPath, ["bin/untold.mjs", ...args], { encoding: "utf8" });
+  const untold = (...args) => spawnSync(process.execPath, ["tools/untold.mjs", ...args], { encoding: "utf8" });
   assert.equal(untold("--version").stdout.trim(), readFileSync("VERSION", "utf8").trim());
   assert.equal(untold("install", "--project", dir).status, 0);
-  for (const place of [".claude", ".agents"]) {
-    const skill = readFileSync(join(dir, place, "skills/untern-story-site/SKILL.md"), "utf8");
+  const skills = ["untern-story-site", "untern-story-asset", "untern-story-review"];
+  for (const place of [".claude/skills", ".agents/skills"].flatMap((p) => skills.map((s) => join(p, s)))) {
+    const skill = readFileSync(join(dir, place, "SKILL.md"), "utf8");
     const studio = skill.match(/The studio is in `([^`]+)`/)[1];
     assert.ok(existsSync(join(studio, "studio/lead.md")), "the installed skill finds the studio");
   }
