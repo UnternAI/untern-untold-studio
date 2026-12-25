@@ -64,6 +64,12 @@ for (const f of files)
   if (/^studio\/.*\.md$/.test(f) && TESTED.test(read(f)))
     bad.push(`${f}: "${read(f).match(TESTED)[0]}" is the subject of a test in evals/; use another example`);
 
+// Every fixed check is explained, and nothing is explained that does not exist.
+const known = [...read("tools/check.mjs").matchAll(/note\(\s*(?:must|should),\s*"([^"]+)"/g)].map((m) => m[1]);
+const explained = [...read("docs/CHECKS.md").matchAll(/^\| ([^|]+?) \|/gm)].map((m) => m[1]).filter((k) => !/^(Check|-+)$/.test(k));
+for (const k of new Set(known)) if (!explained.includes(k)) bad.push(`docs/CHECKS.md: "${k}" is not explained`);
+for (const k of explained) if (!known.includes(k)) bad.push(`docs/CHECKS.md: "${k}" is not a check`);
+
 // Skill packs: listed, short, with both one-liners; every embedded file is used, every file they send a reader to exists.
 const index = read("studio/packs/README.md");
 const packs = [...new Set(files.filter((f) => /^studio\/packs\/[^/]+\//.test(f)).map((f) => f.split("/")[2]))];
