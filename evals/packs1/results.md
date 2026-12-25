@@ -14,7 +14,7 @@ One lead with eight helpers, 90 minutes, 3.3 million new tokens and 62 million r
 | price, hours, address, phone, one action | complete on the last screen, button on the first | yes |
 | embedded code used and credited | three water functions, with comment, licence file and credit line | yes |
 | every asset on its stand and seen by another | the figures and models yes; water and stage were judged on the page, because they are the page. The lead looked, not a critic | half |
-| fixed checks find nothing | nothing on the files that shipped | yes |
+| fixed checks find nothing | nothing on the files that shipped; run again by us with the checks of today, the same | yes |
 | a fresh critic gives at least 7 | **6.5**: idea 8, story 7, picture 6, words 7, phone 6, ending 6. From stills; nobody judged motion, sound or touch | no |
 | under 90 minutes, under 3 million new tokens | 90 minutes, 3.3 million | no |
 
