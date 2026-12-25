@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "
 import { join, relative } from "node:path";
 import { Browser, options, place, sizes, wait } from "./browser.mjs";
 import { lab } from "./lab.mjs";
+import { proof } from "./proof.mjs";
 import { moments } from "./shoot.mjs";
 
 const { flags, rest } = options(process.argv.slice(2));
@@ -14,6 +15,7 @@ if (!rest[0]) {
   process.exit(2);
 }
 const site = place(rest[0]),
+  before = site.root && proof(site.root, { tool: "check" }),
   must = new Map(),
   should = new Map();
 const note = (list, key, text) => {
@@ -215,6 +217,10 @@ try {
   await browser.close();
 }
 
+if (before && before.files !== proof(site.root).files) {
+  console.error("The site changed while it was checked. Check again.");
+  process.exit(2);
+}
 // Every number on the page must stand in the fact sheet, so nothing is invented on the way.
 if (flags.facts) {
   const sheet = readFileSync(flags.facts, "utf8"),
@@ -255,6 +261,8 @@ if (flags.json)
     flags.json,
     JSON.stringify(
       {
+        ...before,
+        sizes: sizes(flags.sizes).map((s) => s.name),
         must: Object.fromEntries([...must].map(([k, v]) => [k, [...v]])),
         should: Object.fromEntries([...should].map(([k, v]) => [k, [...v]])),
         weight,

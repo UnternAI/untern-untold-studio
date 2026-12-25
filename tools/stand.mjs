@@ -2,10 +2,11 @@
 // Looks at single assets on their stands: a picture of every state, and measures for what the eye misses.
 //   node tools/stand.mjs <work folder> [--id watch] [--out folder] [--size 720]
 // Each stand is studio/stands/<id>/index.html and uses kit/stand.mjs. Exit code 1 when something must be fixed.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Browser, options } from "./browser.mjs";
 import { lab } from "./lab.mjs";
+import { proof } from "./proof.mjs";
 
 const { flags, rest } = options(process.argv.slice(2));
 if (!rest[0]) {
@@ -19,13 +20,23 @@ const side = Number(flags.size ?? 720);
 const out = resolve(flags.out ?? join(root, "studio", "stands"));
 const LOOP = [0, 0.25, 0.5, 0.75];
 const CHANGE = [0, 0.33, 0.67, 1];
+const listed = existsSync(join(root, "studio/assets.json"))
+  ? JSON.parse(readFileSync(join(root, "studio/assets.json"), "utf8")).assets
+  : [];
 let failed = false;
 
 const browser = await Browser.open();
 const desk = await lab(browser);
 try {
   for (const id of ids) {
+    const asset = listed.find((a) => a.id === id);
+    const files = asset?.files?.map((f) => join(root, "site", f));
+    const before = files && proof(join(root, "site"), { tool: "stand" }, files);
     const must = await look(id);
+    if (before) {
+      mkdirSync(join(out, id), { recursive: true });
+      writeFileSync(join(out, id, "stand.json"), `${JSON.stringify({ ...before, must }, null, 2)}\n`);
+    }
     failed ||= must.length > 0;
     console.log(`${id}: ${must.length ? `MUST FIX\n${must.map((m) => `  - ${m}`).join("\n")}` : "nothing to fix"}`);
   }

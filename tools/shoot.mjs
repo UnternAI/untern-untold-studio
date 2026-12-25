@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Browser, options, place, sizes } from "./browser.mjs";
 import { lab } from "./lab.mjs";
+import { proof } from "./proof.mjs";
 
 // All scroll positions worth a picture: the page can name them, or we take equal steps.
 export async function moments(page, stops, from = 0, to = 1) {
@@ -57,6 +58,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   }
   const out = resolve(flags.out ?? "shots");
   mkdirSync(out, { recursive: true });
+  const { root } = place(rest[0]);
+  const before = root && proof(root, { tool: "look" });
+  const faults = new Set();
   const browser = await Browser.open();
   try {
     const desk = await lab(browser);
@@ -70,6 +74,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         });
         if (flags.each)
           for (const [i, s] of shots.entries()) writeFileSync(join(out, `${size.name}-${String(i).padStart(2, "0")}.png`), s.picture);
+        for (const e of errors) faults.add(`${size.name}: ${e.slice(0, 140)}`);
         const phone = size.width < 900,
           sheet = await desk.sheet(
             shots.map((s) => ({ picture: s.picture, label: s.name })),
@@ -81,6 +86,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
         );
       }),
     );
+    // What was pictured: the gate for the release compares these files with the ones that ship.
+    if (before) {
+      if (before.files !== proof(root).files) throw new Error("The site changed while it was pictured. Take the pictures again.");
+      const whole = Number(flags.from ?? 0) === 0 && Number(flags.to ?? 1) === 1;
+      const record = { ...before, sizes: whole ? sizes(flags.sizes).map((s) => s.name) : [], errors: [...faults] };
+      writeFileSync(join(out, "shots.json"), `${JSON.stringify(record, null, 2)}\n`);
+    }
   } finally {
     await browser.close();
   }

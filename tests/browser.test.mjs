@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { fingerprint } from "../tools/proof.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url)),
   work = mkdtempSync(join(tmpdir(), "untold-test-"));
@@ -63,6 +64,7 @@ test("complete assets pass on their stands", { timeout: 110000 }, () => {
   assert.equal(r.code, 0, r.text);
   for (const f of ["lamp/sheet.jpg", "lamp/small.jpg", "walker/sheet.jpg", "bell/sheet.jpg"])
     assert.ok(existsSync(join(work, "work/studio/stands", f)), `${f} missing`);
+  assert.deepEqual(JSON.parse(readFileSync(join(work, "work/studio/stands/lamp/stand.json"), "utf8")).must, []);
 });
 test("faults of an asset are caught on its stand", { timeout: 110000 }, () => {
   const { code, text } = look("broken");
@@ -82,4 +84,21 @@ test("faults of an asset are caught on its stand", { timeout: 110000 }, () => {
     'sound "seam" clicks where the loop closes',
   ])
     assert.ok(text.includes(fault), `not caught: ${fault}\n${text}`);
+});
+
+test("pictures and checks carry the fingerprint of the files they saw", { timeout: 120000 }, () => {
+  const out = join(work, "shots");
+  const r = spawnSync(
+    process.execPath,
+    [join(root, "tools/shoot.mjs"), join(work, "good"), "--sizes", "375", "--stops", "2", "--out", out],
+    {
+      encoding: "utf8",
+      timeout: 110000,
+    },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  const shots = JSON.parse(readFileSync(join(out, "shots.json"), "utf8"));
+  assert.deepEqual([shots.sizes, shots.errors], [["375"], []]);
+  assert.equal(shots.files, fingerprint(join(work, "good")));
+  assert.equal(JSON.parse(readFileSync(join(work, "good.json"), "utf8")).files, shots.files);
 });

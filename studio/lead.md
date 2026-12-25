@@ -9,27 +9,27 @@ Keep everything in `<work folder>/studio/`. A new lead must be able to continue 
 
 | File | Holds |
 |---|---|
-| `state.json` | stage, round, who works on what, start time, limits, best version so far |
+| `state.json` | `stage`, `round`, `go` ("owner": the owner said yes to the plan; "without": started as "go on without me"), who works on what, start time, limits, best version so far |
 | `facts.json` | the fact sheet |
 | `ideas/` | one file per idea person, then `choice.md` |
 | `plan.md` | what the owner reads before anything is built |
 | `assets.json` | every asset the story needs, in which states, from where, and whether it is done |
 | `stands/<id>/` | one page per asset that shows it alone, with its pictures and notes |
-| `rounds/<n>/` | contact sheets, check output, the critic's findings, the verdict |
+| `rounds/<n>/` | contact sheets with `shots.json`, the fixed checks as `check.json`, the critic's words in `critic.md`, the verdict. Round 0 is the riskiest part on a phone |
 | `versions/<n>/` | a full copy of the site after each kept round |
 | `report.md` | the end report |
 
 Write `state.json` before and after every hand-over. If `state.json` exists when you start, read it and go on from there. If a file called `STOP` appears in the work folder, save state and end. If `STEER.md` appears, read it, follow it, and rename it.
 
 ## Stages
-Every stage has a gate. A gate is passed by something you opened and looked at, never by a colleague's word. You may go back a stage. You may skip one only with a reason in `state.json`.
+Every stage has a gate. A gate is passed by something you opened and looked at, never by a colleague's word. What code can check, code checks: `node tools/gate.mjs <work folder> <read|story|plan|build|assets|judge|release>` must say "open" before you go on. It only knows that the evidence is there and belongs to these exact files; whether it is good is still yours to see. You may go back a stage. You may skip one only with a reason in `state.json`.
 
 1. **Read** (`roles/digger.md`). Gate: every fact has a source; what is missing is listed. Ask the owner at most three questions, only if the page cannot be true without the answer. When nobody can answer, leave it out.
 2. **Find the story** (`roles/ideas.md`, then `roles/chooser.md`). Send two to four idea people, each alone, each with different starting points from the list in that file, none told about the others and none told about the packs. Fit the points to this content. Gate: at least three stories that differ in more than decoration, scored, with a written choice.
 3. **Plan** (you). Open the base packs and choose one to three more that fit the nature of this content (`packs/README.md`). Write `plan.md`, one page. Then go through its scenes one by one with `craft/assets.md` and write `assets.json`: what has to be made, in every state the story shows, by which route. Gate: `node tools/assets.mjs <work folder> --stage plan` finds nothing, and the owner says yes, or the run was started as "go on without me".
 4. **Build** (`roles/builder.md`). One builder owns the page from start to end and keeps their memory across rounds. First the riskiest part, small and real; it uses rough stand-ins. Gate: it works on a phone. If it does not, change the idea now.
    **Assets** (`roles/maker.md`). Once that gate is passed, each asset gets a maker who makes only this. The hero comes first, with the shared module for light, ground and materials; the others start when you have looked at it. With few helpers the builder is the maker, one asset after the other, on the stand and not in the page. Gate for each: `tools/stand.sh` finds nothing, and a critic who has not made it has looked at its sheet, large and small. Then all sheets side by side: one world, or the odd one is made again. Only then does the asset go into the page, and `seen` in the list says who looked.
-5. **Judge and raise** (`roles/critic.md`). A new critic each round, who has seen neither the plan nor the reasons. One picture run per round serves everybody: builder, critic and you look at the same sheets. Hold the critic's one word per stop against the feelings in the plan; where they differ, the page is wrong. Gate: the fixed checks pass, and the new version beats the best one so far in a blind comparison, both pictured as they are. A version that does not win is dropped and noted so nobody tries it again.
+5. **Judge and raise** (`roles/critic.md`). A new critic each round, who has seen neither the plan nor the reasons. One picture run per round serves everybody: `tools/look.sh <work folder>/site --out <work folder>/studio/rounds/<n>` and `tools/check.sh <work folder>/site --facts <work folder>/studio/facts.json --json <work folder>/studio/rounds/<n>/check.json`. Builder, critic and you look at the same sheets. Hold the critic's one word per stop against the feelings in the plan; where they differ, the page is wrong. Gate: the fixed checks pass, and the new version beats the best one so far in a blind comparison, both pictured as they are. A version that does not win is dropped and noted so nobody tries it again.
 6. **Release.** Copy the best version to `site/`. Gate: exactly these files were pictured at every size, looked at, and passed the fixed checks and `node tools/assets.mjs <work folder>`. After that nothing changes any more, not even one line; a repair means checking again. A version joined from two others is a new version. Then write `report.md`.
 
 Rounds: at least two, at most four unless the run says otherwise. Stop early when two rounds in a row do not win. Ship the best version, not the last. Never lower a gate to be finished; say what is not reached.

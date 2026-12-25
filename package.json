@@ -1,8 +1,12 @@
 {
   "name": "@unternai/untold-studio",
+  "version": "0.1.0",
   "description": "A team of agents that turns one reference into a finished scroll-storytelling website",
   "private": true,
   "type": "module",
+  "bin": {
+    "untold": "bin/untold.mjs"
+  },
   "engines": {
     "node": ">=22"
   },
