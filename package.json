@@ -1,6 +1,6 @@
 {
   "name": "@unternai/untold-studio",
-  "version": "0.1.0",
+  "version": "0.1.0-preview.1",
   "description": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
   "author": {
     "name": "Untern",

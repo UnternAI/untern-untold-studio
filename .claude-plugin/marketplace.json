@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
-    "version": "0.1.0"
+    "version": "0.1.0-preview.1"
   },
   "plugins": [
     {
       "name": "untern-untold-studio",
       "source": "./",
       "description": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
-      "version": "0.1.0",
+      "version": "0.1.0-preview.1",
       "author": {
         "name": "Untern",
         "url": "https://github.com/UnternAI"
