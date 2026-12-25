@@ -80,7 +80,7 @@ export function gate(work, stage) {
   }
   if (stage === "plan") {
     need(words("plan.md"), "studio/plan.md is missing");
-    need(words("plan.md") < 1200, `studio/plan.md has ${words("plan.md")} words; the owner reads it in two minutes`);
+    need(words("plan.md") <= 1500, `studio/plan.md has ${words("plan.md")} words; at most 1500, so that the owner reads it`);
     const go = json(join(studio, "state.json"))?.go;
     need(
       ["owner", "without"].includes(go),

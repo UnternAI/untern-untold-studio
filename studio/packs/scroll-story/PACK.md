@@ -6,84 +6,59 @@ not_when: people come to look something up, compare or buy at once; give them a 
 
 # Scroll story
 
-The order of feelings, one peak, scenes that differ, and a pace we own. The guides below come from scroll-craft. In this file `SC/` stands for `third_party/nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/references/`.
+Eight decisions, in the order they come up. The lead makes 1 to 7 while `plan.md` is written, the builder makes 8 before the first markup. Two files are opened on the way, each for one part. Pace, peak and rest are in `craft/motion.md`.
+
+The example is a bakery at night.
 
 ## Does this story want it?
 
-Write the first and the last screen in one sentence each. If nothing has changed between them, there is no scroll story yet: go back to the ideas. If the change can be told in one picture, make that picture and stop.
-
-| Content | Usual shape (forms below) |
-|---|---|
-| a person | 5 with few chapters, or 1 along one ordinary day |
-| a hobby, a craft | 1 or 2: the hand does something |
-| a shop, a service | 3, or 4 for before and after; short, the action near from the first screen |
-| a product | 2 when it can really be worked, otherwise 1 |
-| a place | 1, one world without cuts |
-| a paper, an idea | 5, or 2 with the experiment in the visitor's hand |
-| an event, a sport, music | 6 |
+**1. Is there a way to go?** Write the first and the last screen in one sentence each. If something has changed between them, go on. If nothing has, go back to the ideas. If one picture can tell the change, make that picture and stop.
 
 ## What to make
 
-Pick one and keep to what it forbids. Details: `SC/uniqueness.md`, section 2.
+**2. Which shape?** Pick one.
 
-1. **One journey.** One world, fixed; the scroll travels through it. The visitor is carried. *Smallest:* five stops in one picture that never cuts. (2.1, 2.4)
-2. **Something you work.** The scroll moves the state of a real thing: a mechanism, an instrument, an experiment. The visitor operates it. *Smallest:* one object, four states, each true. (2.3)
-3. **A collection you walk through.** Same label for every piece, facts instead of praise. *Smallest:* four objects and an index that jumps. (2.6)
-4. **Two sides.** Both are there all the time, until one wins. *Smallest:* one dividing line that travels from the middle to the edge. (2.7)
-5. **Chapters, or type alone.** Each chapter has its own ground and its own thought. *Smallest:* three chapters, one picture or one huge word each. (2.2, 2.5)
-6. **Quick cuts.** Short scenes, no holding, one stop that is suddenly still. *Smallest:* eight cuts and one held picture. (2.8) It needs `hold` near zero, and the peak held in a layer that does not scroll.
+| Shape | Suits | Smallest complete version | Part |
+|---|---|---|---|
+| **One journey.** One world without cuts; the visitor is carried | a place, a product, a person along one day | five stops in one picture | 2.1, 2.4 |
+| **Something you work.** The scroll moves the state of a real thing | a craft, a product, an experiment | one object, four states, each true | 2.3 |
+| **A collection.** The same label for every piece, facts instead of praise | a shop, a hobby | four objects and an index that jumps | 2.6 |
+| **Two sides.** Both are there until one wins | a service, before and after | one dividing line that travels to the edge | 2.7 |
+| **Chapters, or type alone.** Each has its own ground and thought | a paper, an idea, a person | three chapters, one picture or one huge word each | 2.2, 2.5 |
+| **Quick cuts.** Short scenes, and one stop that is suddenly still | an event, a sport, music | eight cuts and one held picture | 2.8 |
+
+*Open now:* `third_party/nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/references/uniqueness.md`, only the part named in the last column. Take what the shape forbids and its line "Nav, hero, close"; the last screen itself is decided in `packs/ending`. Ignore "Leans on", "Bans" and what 2.4 says it requires: that is their engine. Here one world is one canvas behind the text.
 
 ## How
 
-1. **Feelings first.** Read `SC/feel.md`, sections 1 to 3, before `plan.md` is written. One line per scene: the feeling, then what on the screen causes it. Two neighbours with the same word: cut one. The worked curves show the form; do not copy their content.
-2. **Choose the shape.** Read `SC/uniqueness.md`: section 1 once, as a warning, then the one shape you chose in section 2, then section 3. Make one thing that only this page has. Section 4 applies when the run gave you a register of earlier pages: differ from each of them in four of the six points. Without a register, skip it.
-3. **Set the pace.** `SC/feel.md`, section 5. The peak gets the longest scene and a quiet one before it. Prices, dates and lists get little scroll.
-4. **How a scene moves.** `SC/devices.md` is a list of moves, not of parts to install. These parts hold without its engine:
-   - 2, "The cue contract": the first text is there from the start, a text has a plateau and not only a moment, only the last scene holds to the end.
-   - 3, "Measure the overflow" and "Reduced motion": a sideways row must be wider than the window, and reachable without motion.
-   - 4, last paragraph: a wipe cuts tight letters.
-   - 6, "Layered scenes": small differences of speed, solid ground below every layer.
-   - 7: only real numbers. Here that means a number with a fact id.
-   Skip 1 and 9. Use 5 only for lines, never for single letters.
-5. **Depth on the first screen**, when the story has a space. `SC/hero-depth.md`, "Plan the depth", "Choreograph restrained motion", "Art-direct mobile separately". Its photo cut-outs apply only to pictures the owner gave or that are openly licensed. In a drawn or built scene the layers already exist. Skip the approved examples.
-6. **Presence.** From `SC/feel.md`, section 4, take one thing at most, and one that works for a thumb: something arrives when the reader stops, or a trace of the way fills up. Leave out what needs a pointer, and speed that blurs the picture.
-7. **Floor for the page.** `SC/taste.md` before the first markup: "Spacing", "Text over media", "States and content". Type and colour are decided in the pack `look`.
-8. **Cold reading.** After each round do `SC/feel.md`, section 6. The critic writes one word per stop without having seen the curve; the lead compares it with the plan. Where they differ, the page is wrong and not the plan.
+**3. What does the visitor's hand do in this world?** One sentence, true only for this subject: "scrolling is …, standing still is …". *Scrolling is the night passing; standing still lets the dough rise.* It holds on the whole page. At the peak it may break, once: that is felt because it held until then. In the first run with the packs this rule was the best thing on the page.
 
-### Their words, our things
+**4. What does the first screen keep back?** Its words say what this is and what to do. Its picture shows what an outsider sees and leaves one question open, for this whole stop. Write down the question in the visitor's words, and the stop that answers it. *A dark street, one lit window: who is up at this hour? The third stop goes in.* The answer comes when the visitor scrolls on, or stays. If staying brings it, give it the seconds it needs and picture it twice, at once and with `tools/look.sh … --wait 4`.
 
-| In their files | Here |
-|---|---|
-| `data-sc-span` | the height of the scene in CSS |
-| `data-sc-dwell`, "the plateau" | `hold` in `kit/story.mjs` |
-| `--sc-p`, progress of an act, 0 to 1 | `at` and `local`; `local` is 0 at the stop and runs from about -0.5 to 0.5 |
-| `data-sc-cue`, `reveal`, `drift`, `parallax` | a function of `at` in your `draw`, eased with `kit/motion.mjs` |
-| other `--sc-…` values | your own CSS values from the look note |
-| BRIEF.md, FINGERPRINTS.md | `plan.md`, the register of the run |
-| `shoot.mjs`, "the harness", `sheet.png` | our picture tool and its contact sheet |
-| acts, 8 to 14 windows high | five to eight scenes; the length follows from the pace |
+**5. What does each scene do?** One line per scene in `plan.md`:
 
-### Leave out
+| Feeling | What on the screen causes it | Who or what the words name, and their mark | How the scroll moves | What is seen halfway to the next |
+|---|---|---|---|---|
 
-- Everything about clips, video generation and "worldflight". The sentence that a continuous world REQUIRES that mode is about their engine. Here it is one canvas behind the text.
-- Links to `assets.md`, `verify.md`, `worldflight.md`, `worlds.md` and `approved-collection.md`: not embedded.
-- The magnetic button, the pointer spotlight, tilting cards, grain laid over the text.
-- Questions to the owner beyond the three the lead may ask.
-- Typefaces named there whose licence you have not read. Some are free to use but not open.
+*Open now:* `third_party/nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/references/feel.md`, sections 1, 2 and 5. Take the order, feeling first and cause second, what the peak gets at the cost of the others, and what a length feels like. Ignore the `data-sc-` names, the page lengths and "worldflight"; five to eight scenes are enough. Two neighbours with the same feeling: cut one.
 
-### On a phone
+**6. Whom will the visitor know again?** Choose the person with the best line in the facts. When the words name them, they are in the picture, as far as the story lets them be seen: a face, a back, two hands. Give them one mark that nobody else has and that can be seen at 120 px, on the part that is in the picture. A difference inside a row is the strongest: one bare head among caps. *The apprentice has one blue sleeve. It shows when only hands and dough are in the picture.* The mark returns in every picture they are in, also in a group. A story without people does this with its main thing.
 
-Decide for each scene whether the scroll is needed there. Keep it when the change itself is the point: time passes, something turns, a distance is covered. When the steps are as clear side by side, stack them as finished pictures one below the other. This question comes from [Responsive scrollytelling best practices](https://pudding.cool/process/responsive-scrollytelling/) by The Pudding; we link it and do not embed it. Fewer stops than on a desktop is fine. A different story is not.
+**7. What is seen halfway?** Every way is planned like a stop and has its own picture. The next actor is already coming, as an outline or from the edge, while the last one leaves. If the idea wants the same means each time, such as steam, dark or a door, keep it and change what it carries, from where it comes and how much it covers. It fills the whole screen once, at the change that matters most. *Steam from the left with the tray in it; the oven door from below; at the peak all lamps out.*
+
+**8. How do words and scroll hold together?** In `kit/story.mjs`, `hold` is the share of the way around a stop where the picture stands still, the same for all scenes. The height of a scene in CSS is its length.
+- The first text is there from the start. Every text stands still for a while. Only the last one stays to the end of the page.
+- A row that moves sideways is at least half a window wider than the window. With less motion it can be scrolled by hand.
+- Quick cuts: `hold` near zero, and the peak held in a layer that does not scroll.
+- On a phone, ask for each scene whether the scroll is needed. Keep it when the change is the point: time passes, something turns. When the steps are as clear side by side, stack them as finished pictures. The question comes from [The Pudding](https://pudding.cool/process/responsive-scrollytelling/). Fewer stops are fine, another story is not.
 
 ## Finished means
 
-- The plan holds one feeling per scene and exactly one peak. A cold reader's words match in at least three of four scenes, and the peak is the one they name.
-- "It is the page where …" ends with something that happens to the visitor.
-- On the contact sheet the peak is the largest change and the longest scene, and the scene before it is quiet.
-- No two neighbouring scenes share feeling, composition and way of moving.
-- Every stop is a finished picture with its text. The picture halfway between two stops is good too: no empty ground, no half-faded words over each other.
+- Somebody who sees only the first screen says what this is and asks the question of decision 4. After the stop that answers it, they can answer it.
+- A cold reader's words match the plan in at least three of four scenes, and they name the peak.
+- The halfway pictures, marked `→` on the sheet, lie side by side with the words covered: each can be told from the others, none is empty, no half-faded words lie over each other.
+- The person of decision 6 is found by their mark in every picture they are in, at 375 px.
+- Two neighbouring scenes differ in feeling, composition and way of moving.
 - Backwards works as well as forwards. Nothing takes the scroll away or scrolls for the reader.
-- At 375 px with one thumb the story is the same, and no meaning needs a pointer.
 - By keyboard, links and headings come in the order of the story, and focus never lands in a scene that is out of sight.
-- With less motion there is one finished still per scene, and all words and all items of a row can be reached.
-- Left alone, the page comes to rest on a complete picture.
+- With less motion there is one finished still per scene, with all its words.

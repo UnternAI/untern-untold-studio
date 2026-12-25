@@ -4,7 +4,7 @@
 //   node scripts/third-party.mjs check          no network: nothing edited, nothing missing, every licence there
 // Our own changes never go into third_party/. They go into the pack, or into studio/process/, that uses the file.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,6 +47,9 @@ const plan = (list) =>
     [...new Set([...p.licences, ...p.files])].map((path) => ({ repo: p.repo, commit: p.commit, path, to: join(folder(p.repo), path) })),
   );
 
+const walk = (dir) =>
+  existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
+
 async function fetchAll(only) {
   const list = projects();
   const wanted = plan(only ? list.filter((p) => p.packs.includes(only)) : list);
@@ -65,6 +68,13 @@ async function fetchAll(only) {
     );
   }
   const keep = new Set(plan(list).map((f) => f.to));
+  // What nobody is sent to any more goes, and the folders it leaves empty.
+  for (const file of walk(home)) if (file !== sumsFile && !keep.has(relative(home, file))) rmSync(file);
+  const prune = (dir) => {
+    for (const f of readdirSync(dir)) if (statSync(join(dir, f)).isDirectory()) prune(join(dir, f));
+    if (dir !== home && !readdirSync(dir).length) rmdirSync(dir);
+  };
+  prune(home);
   const sorted = Object.fromEntries(
     Object.entries(sums)
       .filter(([k]) => keep.has(k))
@@ -108,8 +118,6 @@ export function problems() {
     if (!existsSync(file)) bad.push(`missing third_party/${to}`);
     else if (hash(readFileSync(file)) !== sums[to]) bad.push(`edited third_party/${to}: our changes belong in the pack`);
   }
-  const walk = (dir) =>
-    existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
   for (const file of walk(home))
     if (file !== sumsFile && !wanted.has(relative(home, file))) bad.push(`third_party/${relative(home, file)} is named in no sources.json`);
   if (readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8") !== notices(list))
