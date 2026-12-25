@@ -97,7 +97,12 @@ jobs:
           echo "notes_file=${NOTES_FILE}" >> "${GITHUB_OUTPUT}"
           rm -f "${TAGS_FILE}" "${HEAD_TAGS_FILE}" "${LOG_RECORDS_FILE}"
 
-      # Not in the org's copy: this repo is also a package. Every wrapper takes its version from VERSION.
+      # Not in the org's copy, these two steps: this repo is also a package. Every wrapper takes its version from VERSION.
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
       - name: Write the version into package.json and the plugin manifests, pack
         id: pack
         run: |

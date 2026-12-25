@@ -49,7 +49,6 @@ async function test() {
   n = drawn;
   await wait(250);
   ok("paused, no frames", drawn === n && "paused" in root.dataset && press.textContent === "Go on");
-  await wait(200);
   press.click();
   await wait(50);
   ok("goes on", !("paused" in root.dataset) && state.blows === 2);

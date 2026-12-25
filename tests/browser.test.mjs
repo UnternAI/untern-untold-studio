@@ -58,13 +58,15 @@ test("one control is pictured before and after a tap, and that is no proof for t
     '<!doctype html><title>One</title><div style="height:1500px"></div><button id="start" onclick="this.textContent=`Pressed`">Start</button>',
   );
   const look = (...more) => {
-    const args = [join(root, "tools/shoot.mjs"), site, "--out", join(work, "pressed"), "--sizes", "375", "--each", ...more];
+    const args = [join(root, "tools/shoot.mjs"), site, "--out", join(work, "pressed"), "--sizes", "375,1440", "--each", ...more];
     return spawnSync(process.execPath, args, { encoding: "utf8", timeout: 100000 });
   };
   const r = look("--press", "#start");
   assert.equal(r.status, 0, r.stderr);
-  const [before, after] = [0, 1].map((n) => readFileSync(join(work, `pressed/pressed-375-0${n}.png`)));
-  assert.ok(!before.equals(after), "the tap changed nothing");
+  for (const size of [375, 1440]) {
+    const [before, after] = [0, 1].map((n) => readFileSync(join(work, `pressed/pressed-${size}-0${n}.png`)));
+    assert.ok(!before.equals(after), `${size}: the tap changed nothing`);
+  }
   assert.ok(!existsSync(join(work, "pressed/shots.json")), "a picture of one button counts as a picture of the page");
   assert.match(look("--press", "#nothing").stderr, /nothing on the page fits/);
 });

@@ -42,7 +42,12 @@ The hard part of six packs is already built. Copy the file and `kit/motion.mjs` 
 | `kit/game.mjs` | start, thumb and keys, pause, without hurry, end, and playing it in Node | `tests/fixtures/kit/game/` |
 | `kit/sound.mjs` | struck, rung, dripping, blowing; beds without a seam; levels; the switch | `tests/fixtures/kit/sound/` |
 
-They are on trial: pictured on a stand and tested in code, used in no finished page yet. Say in the report whether one saved work, and what you had to change.
+They are on trial: pictured on a stand and tested in code, used in no finished page yet. Say in the report whether one saved work, and what you had to change. Weak, and known:
+
+- **People:** a group still looks a little like shop dummies, the walk is crouched, an apron stands out stiffly when somebody sits. Keep groups half in the dark and hands near.
+- **Water:** at a flat angle in wind the far part breaks into dark dashes. Choose a higher camera or less wind.
+- **Diagrams:** halfway between two views words cross the marks for a moment. Put the reader's stops at the finished views.
+- **Sounds:** nobody has listened to them.
 
 ## The shape of a pack
 

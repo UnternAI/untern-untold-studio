@@ -257,7 +257,7 @@ export function game(root, rule, { draw = () => {}, words = {}, on = () => {}, .
     listen(place, "pointerup pointercancel", (e) => {
       if (e.pointerId !== finger) return;
       finger = null;
-      played = e.timeStamp;
+      if (e.type === "pointerup") played = e.timeStamp; // no click follows a finger that went scrolling
       if (live()) put(e.type === "pointerup" ? "up" : "off", 0, e.timeStamp);
     });
   }
