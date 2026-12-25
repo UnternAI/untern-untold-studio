@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pictures of a site as a reader sees it, at the same moments every time.
-//   node tools/shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops 10] [--from 0 --to 1]
+//   node tools/shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops 10] [--from 0 --to 1] [--wait 4]
+// A picture is taken about one second after arriving. --wait adds seconds, for what happens later.
 // Moments: elements marked data-stop when the page has them (the kit marks them), else equal steps down the page.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -28,7 +29,7 @@ export async function moments(page, stops, from = 0, to = 1) {
   );
 }
 
-export async function shoot(browser, site, size, { stops = 0, from = 0, to = 1, reduced = false, script = true } = {}) {
+export async function shoot(browser, site, size, { stops = 0, from = 0, to = 1, reduced = false, script = true, wait = 0 } = {}) {
   const { url, root } = place(site);
   const page = await browser.page({ size, root, reduced, script });
   try {
@@ -40,7 +41,7 @@ export async function shoot(browser, site, size, { stops = 0, from = 0, to = 1, 
     const list = await moments(page, stops, from, to),
       shots = [];
     for (const m of list) {
-      if (script) await page.scrollTo(m.y);
+      if (script) await page.scrollTo(m.y, { settle: 60 + Math.round(wait * 62.5) });
       else await page.run((y) => scrollTo(0, y), m.y);
       shots.push({ ...m, picture: await page.shot() });
     }
@@ -53,7 +54,9 @@ export async function shoot(browser, site, size, { stops = 0, from = 0, to = 1, 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const { flags, rest } = options(process.argv.slice(2));
   if (!rest[0]) {
-    console.error("Usage: shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops n]");
+    console.error(
+      "Usage: shoot.mjs <folder or address> [--out shots] [--sizes 375,430,1440] [--stops n] [--from 0 --to 1] [--wait seconds]",
+    );
     process.exit(2);
   }
   const out = resolve(flags.out ?? "shots");
@@ -71,6 +74,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
           from: Number(flags.from ?? 0),
           to: Number(flags.to ?? 1),
           reduced: !!flags.reduced,
+          wait: Number(flags.wait ?? 0),
         });
         if (flags.each)
           for (const [i, s] of shots.entries()) writeFileSync(join(out, `${size.name}-${String(i).padStart(2, "0")}.png`), s.picture);

@@ -137,6 +137,55 @@ test("a gate stays closed until its evidence is there", () => {
   put("studio/plan.md", "The story in one sentence.");
   assert.match(gate(work, "plan").join(), /"go" must be/);
 });
+test("a chosen pack that no brief names keeps the build closed", () => {
+  const { work, put } = run();
+  put("studio/state.json", { go: "without", packs: ["look", "juggling"] });
+  assert.match(gate(work, "plan").join(), /there is no pack "juggling"/);
+  put("studio/state.json", { go: "without", packs: ["look", "sound"] });
+  put("studio/rounds/0/shots.json", { files: "x", sizes: ["375"], errors: [] });
+  assert.match(gate(work, "build").join(), /briefs\/ is empty/);
+  put("studio/briefs/builder.md", "Read studio/packs/look/PACK.md and third_party/obra__superpowers/nothing.md");
+  assert.deepEqual(gate(work, "build"), [
+    'pack "sound" was chosen, but no brief names packs/sound/PACK.md',
+    "studio/briefs/builder.md: third_party/obra__superpowers/nothing.md does not exist",
+  ]);
+  put("studio/briefs/builder.md", "Read studio/packs/look/PACK.md");
+  put("studio/briefs/maker-bell.md", "Read studio/packs/sound/PACK.md");
+  assert.deepEqual(gate(work, "build"), []);
+});
+test("a round counts only with a verdict, and a repair only when a later round saw that it is gone", () => {
+  const { work, put } = run();
+  const round = (n, critic) => {
+    put(`studio/rounds/${n}/shots.json`, { files: "x", sizes: ["375"], errors: [] });
+    put(`studio/rounds/${n}/check.json`, { files: "x", must: {} });
+    if (critic) put(`studio/rounds/${n}/critic.md`, critic);
+  };
+  round(0); // the riskiest part needs no critic
+  round(1, "NO VERDICT: one folder was empty.");
+  round(2, "disposition: recapture\nThe folder X is empty.");
+  assert.deepEqual(gate(work, "judge"), [
+    'round 1: critic.md must start with "disposition: " and one of ship, fix, rebuild, recapture',
+    "round 2: the critic had no usable pictures; take them again and ask a new critic",
+    'round 2: critic.md has no line "pick: X", "pick: Y" or "pick: no difference"',
+  ]);
+  round(1, "disposition: fix\nThe lid floats.");
+  round(2, "disposition: ship\npick: Y\nThe kettle is heavier now.");
+  assert.deepEqual(gate(work, "judge"), ["round 1: the critic asked for changes, but studio/findings.json holds none of them"]);
+  const lid = { id: "lid", round: 1, kind: "repair", what: "the lid floats", state: "open" };
+  put("studio/findings.json", [lid]);
+  assert.deepEqual(gate(work, "judge"), ['finding "lid": still open']);
+  put("studio/findings.json", [{ ...lid, state: "done", gone_in: 1 }]);
+  assert.match(gate(work, "judge")[0], /no later round saw/);
+  put("studio/findings.json", [{ ...lid, state: "parked" }]);
+  assert.match(gate(work, "judge")[0], /without a reason/);
+  put("studio/findings.json", [
+    { ...lid, state: "done", gone_in: 2 },
+    { id: "steam", round: 1, kind: "polish", state: "open" },
+  ]);
+  assert.deepEqual(gate(work, "judge"), []);
+  put("site/index.html", "<h1>one</h1>");
+  assert.match(gate(work, "release").join(), /finding "steam": still open/);
+});
 test("only files that were pictured and checked as they are may ship", () => {
   const { work, put, site } = run();
   put("site/index.html", "<h1>one</h1>");
@@ -164,6 +213,11 @@ test("an asset that changed after its stand must go back to it", () => {
   assert.deepEqual(gate(work, "assets"), []);
   put("site/kettle.mjs", "export const build = 2;");
   assert.deepEqual(gate(work, "assets"), ["kettle: changed since it was on its stand"]);
+  const pond = { id: "pond", route: "effect", stand: "page" };
+  put("studio/assets.json", { assets: [pond] });
+  assert.match(gate(work, "assets")[0], /must name the round/);
+  put("studio/assets.json", { assets: [{ ...pond, seen: "critic, round 1" }] });
+  assert.deepEqual(gate(work, "assets"), []);
 });
 test("the command installs, removes, starts a run and refuses to overwrite one", () => {
   const dir = mkdtempSync(join(tmpdir(), "untold-cli-"));
@@ -182,5 +236,6 @@ test("the command installs, removes, starts a run and refuses to overwrite one",
   assert.match(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).stdout, /Say this to your agent/);
   assert.equal(untold("status", join(dir, "run")).status, 1);
   assert.equal(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).status, 2);
+  assert.equal(untold("methods", "--n", "3").stdout.trim().split("\n").length, 5, "three methods, an empty line, the credit");
   assert.equal(untold("dance").status, 2);
 });

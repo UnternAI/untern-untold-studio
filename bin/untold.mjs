@@ -19,6 +19,7 @@ const HELP = `untold ${readFileSync(join(home, "VERSION"), "utf8").trim()}: one 
   untold new <folder> --from <file>      a work folder with your reference, and the sentence to say to your agent
   untold status <folder>                 which gates are open, and what is missing
   untold packs                           the skill packs, and when a story wants each
+  untold methods [--n 2]                 ways to come to an idea, drawn by chance, for a person who starts afresh
 
   untold look <site> [--sizes 375,430,1440] [--out shots]     pictures at every stop
   untold check <site> [--facts facts.json] [--json out.json]  fixed checks, exit code 1 when something must be fixed
@@ -72,6 +73,22 @@ const commands = {
     const at = join(home, "studio/packs");
     for (const name of readdirSync(at).filter((n) => existsSync(join(at, n, "PACK.md"))))
       console.log(`${name}\n    ${readFileSync(join(at, name, "PACK.md"), "utf8").match(/^use_when: (.+)$/m)[1]}\n`);
+  },
+
+  // A model asked to choose "at random" chooses the same few again. So chance chooses.
+  methods() {
+    const file = "third_party/bmad-code-org__bmad-method/skills/core-tools/bmad-brainstorming/assets/brain-methods.csv";
+    const rows = readFileSync(join(home, file), "utf8")
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] ?? m[2] ?? "").replaceAll('""', '"')))
+      .filter((row) => row[6] !== "group");
+    for (let n = Number(flags.n ?? 2); n > 0 && rows.length; n--) {
+      const [, name, how] = rows.splice(Math.floor(Math.random() * rows.length), 1)[0];
+      console.log(`${name}: ${how}`);
+    }
+    console.log("\nFrom the brainstorming methods of the BMAD-METHOD project, MIT, (c) BMad Code, LLC.");
   },
 
   new() {

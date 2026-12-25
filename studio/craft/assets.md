@@ -48,6 +48,7 @@ Before anything is made, the lead writes `studio/assets.json`. Three to seven as
 - `fact`: the fact it rests on. An asset without one needs a `why` that survives the question "would the page be poorer without it?".
 - `example`: the real thing its proportions come from.
 - `made`: `own`, `owner` (given by the owner), `licensed` (add `author`, `licence`, `source`), or `generated` (add `label`, the word the page uses for it, such as "illustration").
+- `stand`: only for the world itself, such as water, a stage or a sky, which cannot stand alone: `"stand": "page"`. It is looked at on the page, and `seen` names the round and who looked.
 - `rule`: for a game only, its one rule in one sentence.
 - `fallback`: what a reader gets without scripts, without 3D, with less motion, or without sound. Still pictures are taken by the builder from the finished scene; they must exist before the release.
 

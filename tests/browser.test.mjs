@@ -90,7 +90,7 @@ test("pictures and checks carry the fingerprint of the files they saw", { timeou
   const out = join(work, "shots");
   const r = spawnSync(
     process.execPath,
-    [join(root, "tools/shoot.mjs"), join(work, "good"), "--sizes", "375", "--stops", "2", "--out", out],
+    [join(root, "tools/shoot.mjs"), join(work, "good"), "--sizes", "375", "--stops", "2", "--wait", "1", "--out", out],
     {
       encoding: "utf8",
       timeout: 110000,
