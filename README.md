@@ -95,7 +95,7 @@ Six packs come with a starter in [`kit/`](kit): the hard part, already built, wi
 
 <img src="docs/assets/kit/game.jpg" width="620" alt="Four moments of a game with one button: the finished picture, iron in the fire, the blow, a crooked hook">
 
-**Games** of one minute, played with one thumb, by keyboard or without hurry, and tested by playing them in code. **Sounds** are made in code too. All of them were looked at on a stand; no page has used them yet.
+**Games** of one minute, played with one thumb, by keyboard or without hurry, and tested by playing them in code. **Sounds** are made in code too. All of them were looked at on a stand; no page has used them yet, and [some sides are still weak](studio/packs/README.md#starters).
 
 ## Built on the work of others
 
