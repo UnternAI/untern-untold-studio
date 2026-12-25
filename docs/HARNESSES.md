@@ -4,9 +4,10 @@
 
 | Harness | On 25 December 2026 | Not tried |
 |---|---|---|
-| Codex CLI | the package from its tarball, `untold install` in an empty project: for three requests it chose the right one of the three skills and opened the file each one names. In an empty configuration: marketplace from a folder, `codex plugin add`, all three skills there; given the path of an installed one, it found the studio beside it | a whole page; whether it picks a skill by itself when it came as a plugin; the marketplace from GitHub |
-| Claude Code | in an empty configuration: `claude plugin marketplace add <folder>`, `claude plugin install`, three skills, about 410 tokens in every session. `claude plugin validate` passes without a warning | starting one in a fresh session; the marketplace from GitHub |
+| Codex CLI | the package from its tarball, `untold install` in an empty project: for three requests it chose the right one of the three skills and opened the file each one names. In an empty configuration: marketplace from a folder, `codex plugin add`, all three skills there; given the path of an installed one, it found the studio beside it | a whole page; whether it picks a skill by itself when it came as a plugin |
+| Claude Code | in an empty configuration: `claude plugin marketplace add <folder>`, `claude plugin install`, three skills, about 410 tokens in every session. `claude plugin validate` passes without a warning | starting one in a fresh session |
 | npm | pack, install in an empty folder, from there `install`, `new`, `status`, `packs`, `methods`; `npm run test:package` does it again each time. `look`, `check` and `stand` are the same files, tested from the clone | the public registry: the package is marked private |
+| from GitHub | with the tag `preview-1`, into empty configurations: both marketplaces and plugins, and the package of the pre-release through npm; three skills each time | from `dev`, where the package is not yet |
 | the rest | nothing | everything |
 
 The two pages of [step 1](PLAN.md) were made by general helper agents in Claude Code that were given `studio/lead.md` directly.
