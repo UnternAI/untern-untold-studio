@@ -9,5 +9,14 @@
   "homepage": "https://github.com/UnternAI/untern-untold-studio",
   "repository": "https://github.com/UnternAI/untern-untold-studio",
   "license": "SEE LICENSE IN LICENSE",
-  "keywords": ["agent-skills", "scrollytelling", "storytelling", "website", "threejs", "claude-code", "codex", "design"]
+  "keywords": [
+    "agent-skills",
+    "scrollytelling",
+    "storytelling",
+    "website",
+    "threejs",
+    "claude-code",
+    "codex",
+    "design"
+  ]
 }

@@ -71,7 +71,7 @@ What was installed and tried, and what was only read in the documentation: [wher
 
 ## Skill packs
 
-The nature of the content decides what a page gets. Three packs are the base of every page; the lead adds one to three more, and writes down which one it turned down.
+The nature of the content decides what a page gets. Twelve packs: three are the base of every page; the lead adds one to three more, and writes down which one it turned down.
 
 | Base | | On top, when the story wants it | |
 |---|---|---|---|
@@ -79,9 +79,23 @@ The nature of the content decides what a page gets. Three packs are the base of 
 | [Look](studio/packs/look/PACK.md) | type, colour, layout from the subject | [Character](studio/packs/character/PACK.md) | a mascot or a person who acts |
 | [Ending](studio/packs/ending/PACK.md) | arrives, stays alive, one thing to do | [Mini game](studio/packs/mini-game/PACK.md) | one rule that belongs to the story |
 | | | [Effects](studio/packs/effects/PACK.md) · [Motion](studio/packs/motion/PACK.md) | water, light, weather, cloth; weight and timing |
+| | | [Drawing](studio/packs/drawing/PACK.md) · [Diagram](studio/packs/diagram/PACK.md) | a flat world in one hand; one figure that carries several facts |
 | | | [Sound](studio/packs/sound/PACK.md) · [Painted](studio/packs/painted/PACK.md) | what it sounds like; pictures from an image model, if you allow it |
 
 A pack does not rewrite what others already do well. It says which part of their work to use, when, and what "finished" means.
+
+Six packs come with a starter in [`kit/`](kit): the hard part, already built, without a look of its own. A maker copies it and gives it this story's people, light and rule.
+
+| | |
+|---|---|
+| ![A sweeper takes hold of a broom, walks, sits down; a group waits](docs/assets/kit/figure.jpg) | ![The same water from above, at a flat angle, through a cut, stirred, and from below](docs/assets/kit/water.jpg) |
+| **People** who stand on their feet, close their fingers round a handle, and differ from each other | **Water** with a sky in it, a ground under it, and silt that rises and sinks |
+| ![A plant and a watering can in ink, in ink and colour, in cut paper; a map](docs/assets/kit/draw.jpg) | ![One figure in six views: bars, single pieces, parts, before and after, times of day](docs/assets/kit/diagram.jpg) |
+| **Drawings** in one hand and one light, that appear line by line | **Diagrams** that refuse a number without a source |
+
+![Four moments of a game: the finished picture, iron in the fire, the blow, a crooked hook](docs/assets/kit/game.jpg)
+
+**Games** of one minute, played with one thumb, by keyboard or without hurry, and tested by playing them in code. **Sounds** are made in code too. All of them were looked at on a stand; no page has used them yet.
 
 ## Built on the work of others
 
@@ -126,7 +140,7 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 | Costs | 87 to 90 minutes and 1.4 to 3.3 million new tokens per page; the dearest is the one with the skill packs. One good prompt: 80 minutes, 0.7 to 0.8 million |
 | Not good enough yet | the first page made with the packs got 6.5 of 10 from a critic who knew nothing of it; [we had asked for 7](evals/packs1/results.md) |
 | Not known yet | whether people prefer the result to that of one good prompt: the [blind test](docs/PLAN.md) waits for its judge. Whether the borrowed procedures make a page better: no run has used them yet |
-| Not possible yet | press Start in a game or listen to a sound in a check; run for a day without a person |
+| Not possible yet | listen to a sound in a check; run for a day without a person |
 
 [All tests and their results](evals/README.md).
 

@@ -41,6 +41,7 @@
     "shelf/",
     "skills/",
     "studio/",
+    "tests/fixtures/kit/",
     "third_party/",
     "tools/",
     "CHANGELOG.md",
@@ -50,9 +51,9 @@
   ],
   "scripts": {
     "lint": "npx --yes @biomejs/biome@2.6.12 ci .",
-    "check": "node scripts/check-repo.mjs && node --test tests/unit.test.mjs",
+    "check": "node scripts/check-repo.mjs && node --test tests/unit.test.mjs tests/starters.test.mjs",
     "test:package": "node --test tests/package.test.mjs",
-    "test:browser": "node --test tests/browser.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 tests/browser.test.mjs tests/kit.test.mjs",
     "manifests": "node scripts/manifests.mjs write"
   }
 }

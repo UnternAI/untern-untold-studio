@@ -2,7 +2,7 @@
 
 A pack is one craft, ready to use: when a story wants it, what to make, how, and when it is finished. Most of the how comes from people who are better at it than we are. Their guides and code are embedded in `third_party/`, unchanged and with their licences. The pack says which part to read at which step.
 
-Paths: `third_party/…`, `tools/…`, `kit/…` and `shelf/…` start at the root of this repo, `roles/…`, `craft/…` and `packs/…` in its folder `studio/`.
+Paths: `third_party/…`, `tools/…`, `kit/…`, `shelf/…` and `tests/…` start at the root of this repo, `roles/…`, `craft/…` and `packs/…` in its folder `studio/`.
 
 ## Choosing
 
@@ -20,12 +20,29 @@ The lead chooses after the story is found and before the plan is written. Read o
 | [look](look/PACK.md) | type, colour, layout that do not look made by a machine |
 | [object-3d](object-3d/PACK.md) | a real thing, rebuilt in code, that can be turned, opened, taken apart |
 | [character](character/PACK.md) | a mascot or a person who acts |
+| [drawing](drawing/PACK.md) | a flat world in one hand: tools, plants, clothes, maps, plans, drawn in code |
+| [diagram](diagram/PACK.md) | one figure that carries several facts: how much, how many, what became of it |
 | [mini-game](mini-game/PACK.md) | a small game with one rule that belongs to the story |
 | [effects](effects/PACK.md) | water, light, weather, cloth, crowds |
 | [motion](motion/PACK.md) | timing, easing, how things arrive, rest and answer |
 | [sound](sound/PACK.md) | what the subject sounds like |
 | [painted](painted/PACK.md) | pictures from an image model, in one style |
 | [ending](ending/PACK.md) | the last screen: arrives, stays alive, gives one thing to do |
+
+## Starters
+
+The hard part of six packs is already built. Copy the file and `kit/motion.mjs` into the site, open the worked example, change what makes it yours. A starter has no look: a page that shows its default colours, faces or shapes is not finished.
+
+| File | Gives | Worked example |
+|---|---|---|
+| `kit/figure.mjs`, `kit/figure/` | people in 3D: stand, sit, bow, walk, take hold; groups of different people | `tests/fixtures/kit/figure/` |
+| `kit/water.mjs` | water seen from above, at a flat angle, through a cut, from below; rings, silt | `tests/fixtures/kit/water/` |
+| `kit/draw.mjs` | ink, colour, cut paper, maps, appearing line by line | `tests/fixtures/kit/draw/` |
+| `kit/diagram.mjs` | six forms of one figure, every number with its fact | `tests/fixtures/kit/diagram/` |
+| `kit/game.mjs` | start, thumb and keys, pause, without hurry, end, and playing it in Node | `tests/fixtures/kit/game/` |
+| `kit/sound.mjs` | struck, rung, dripping, blowing; beds without a seam; levels; the switch | `tests/fixtures/kit/sound/` |
+
+They are on trial: pictured on a stand and tested in code, used in no finished page yet. Say in the report whether one saved work, and what you had to change.
 
 ## The shape of a pack
 

@@ -9,7 +9,16 @@
   "homepage": "https://github.com/UnternAI/untern-untold-studio",
   "repository": "https://github.com/UnternAI/untern-untold-studio",
   "license": "SEE LICENSE IN LICENSE",
-  "keywords": ["agent-skills", "scrollytelling", "storytelling", "website", "threejs", "claude-code", "codex", "design"],
+  "keywords": [
+    "agent-skills",
+    "scrollytelling",
+    "storytelling",
+    "website",
+    "threejs",
+    "claude-code",
+    "codex",
+    "design"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Untold studio",
@@ -17,7 +26,11 @@
     "longDescription": "A team of agents that turns one reference into a finished scroll-storytelling website: finds the story, plans, builds, judges blind and improves.",
     "developerName": "Untern",
     "category": "Design",
-    "capabilities": ["Interactive", "Read", "Write"],
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
     "defaultPrompt": [
       "Make a story site from note.md",
       "Is this landing page good? Look at it like a stranger",

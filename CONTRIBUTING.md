@@ -21,6 +21,7 @@ There is nothing to install: no packages, no build.
 | a pack | see below |
 | a check in `tools/check.mjs`, `stand.mjs`, `gate.mjs` or `assets.mjs` | a fixture in `tests/` that must fail it, and the good page that still passes |
 | motion code in `kit/` | a unit test at several frame rates |
+| a starter in `kit/` | what it promises, tested in `tests/starters.test.mjs`; a worked example with every state in `tests/fixtures/kit/`, which `npm run test:browser` puts on a stand; a picture somebody else has looked at |
 | wording only | nothing, but keep it short |
 
 Prompts name no harness, no model and no path of one machine. An example in a prompt must not be the subject of a test in `evals/`; `npm run check` looks for it.

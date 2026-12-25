@@ -46,7 +46,7 @@ test("the package holds the whole studio, every licence, and nothing of ours tha
   );
   const files = list(home).map((f) => f.slice(home.length + 1));
   assert.deepEqual(
-    files.filter((f) => /^(evals|tests|scripts|\.github)\/|^AGENTS\.md$|look-lock|\.DS_Store/.test(f)),
+    files.filter((f) => /^(evals|tests(?!\/fixtures\/kit)|scripts|\.github)\/|^AGENTS\.md$|look-lock|\.DS_Store/.test(f)),
     [],
   );
 });
@@ -54,7 +54,9 @@ test("the package holds the whole studio, every licence, and nothing of ours tha
 test("every file its prompts send an agent to is in the package", () => {
   const dead = [];
   for (const f of list(home).filter((f) => f.endsWith(".md") && !f.includes("third_party")))
-    for (const [, to] of readFileSync(f, "utf8").matchAll(/`((?:\.\.\/)*(?:studio|kit|tools|shelf|third_party)\/[\w./@-]+\.\w+)`/g))
+    for (const [, to] of readFileSync(f, "utf8").matchAll(
+      /`((?:\.\.\/)*(?:studio|kit|tools|shelf|tests|third_party)\/[\w./@-]+(?:\.\w+|\/))`/g,
+    ))
       if (
         !existsSync(join(home, to)) &&
         !existsSync(join(home, "studio", to)) &&

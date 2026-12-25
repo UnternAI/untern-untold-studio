@@ -29,7 +29,7 @@ export function manifests() {
   };
   const { skills, ...claude } = plugin; // Claude Code finds skills/ and assets/icon.png by itself
   return {
-    "package.json": text({ ...pack, version }),
+    "package.json": read("package.json").replace(/^( {2}"version": )"[^"]*"/m, `$1"${version}"`),
     ".claude-plugin/plugin.json": text(claude),
     ".claude-plugin/marketplace.json": text({
       name,
@@ -73,7 +73,7 @@ export function manifests() {
 
 export const drift = () =>
   Object.entries(manifests())
-    .filter(([f, wanted]) => !existsSync(join(root, f)) || text(JSON.parse(read(f))) !== wanted)
+    .filter(([f, wanted]) => !existsSync(join(root, f)) || read(f) !== wanted)
     .map(([f]) => `${f}: does not follow package.json and VERSION: run node scripts/manifests.mjs write`);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
