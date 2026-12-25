@@ -20,6 +20,8 @@ One lead with eight helpers, 90 minutes, 3.3 million new tokens and 62 million r
 
 **What the critic found.** The reveal shows eleven mannequins where the page promises people. The hand lies open beside the pole it should hold: the lead knew it and shipped it with a line in the report. The secret is visible one second in, before anybody has wondered.
 
+**What nobody had seen.** Three to four seconds after arriving at the last act all eleven bow, one after another. We pictured it afterwards with `--wait 3`: heads down, hands in the water, it is the best picture of the group. The builder's rounds, the blind comparisons and the critic all judged the second before it. The mark stays 6.5; it was given on what the tools showed.
+
 **What the run showed about the system, and what changed**
 
 | It showed | Change |
