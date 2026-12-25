@@ -25,6 +25,12 @@ There is nothing to install: no packages, no build.
 
 Prompts name no harness, no model and no path of one machine. An example in a prompt must not be the subject of a test in `evals/`; `npm run check` looks for it.
 
+How to grade a run, find out why it went that way, and choose the wording of a change: [studio/process, "Improving the studio itself"](studio/process/README.md#improving-the-studio-itself).
+
+## Use somebody else's way of working
+
+`studio/process/` holds procedures of other projects. The rules for a pack below hold there too. A new row says when the file is opened, which part counts and what to leave out. If it answers a fault that code can see, it goes into `tools/gate.mjs` as well.
+
 ## Add or change a pack
 
 1. Look first whether somebody already does it well under an open licence (MIT, Apache-2.0, BSD, ISC, CC0, OFL, Unlicense, Zlib). Open the licence file itself.

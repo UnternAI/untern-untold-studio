@@ -12,6 +12,16 @@
 [First page](docs/GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Skill packs](studio/packs/README.md) · [Proof](evals/README.md) · [Thanks](THIRD_PARTY_NOTICES.md)
 
 <table><tr>
+<td><img src="docs/assets/made/pond-start.jpg" alt="A lacquered water puppet stands in a muddy pond in front of a bamboo curtain" width="400"></td>
+<td><img src="docs/assets/made/pond-clears.jpg" alt="The mud has settled: behind the puppet a pole leads to hands and legs in the water" width="400"></td>
+</tr><tr>
+<td><img src="docs/assets/made/pond-dragon.jpg" alt="A carved dragon rises out of the pond" width="400"></td>
+<td><img src="docs/assets/made/pond-legs.jpg" alt="Under the curtain a row of rubber waders and one pair of bare feet" width="400"></td>
+</tr></table>
+
+<sub>From <a href="evals/packs1/reference.md">one page about a village puppet troupe</a>: when you scroll, the mud rises; when you stop, the water clears and shows who holds the puppets. A whole page, made in 90 minutes without help. <a href="evals/packs1/results.md">What is weak in it</a>.</sub>
+
+<table><tr>
 <td><img src="docs/assets/made/waits.jpg" alt="A ferryman in an ochre coat sits on a stool by a river, one hand on his pole" width="200"></td>
 <td><img src="docs/assets/made/poles.jpg" alt="He leans on the pole and walks the boat across" width="200"></td>
 <td><img src="docs/assets/made/rings.jpg" alt="In the fog he rings the bell at the bow" width="200"></td>
@@ -78,7 +88,23 @@ The nature of the content decides what a page gets. Three packs are the base of 
 | | | [Effects](studio/packs/effects/PACK.md) · [Motion](studio/packs/motion/PACK.md) | water, light, weather, cloth; weight and timing |
 | | | [Sound](studio/packs/sound/PACK.md) · [Painted](studio/packs/painted/PACK.md) | what it sounds like; pictures from an image model, if you allow it |
 
-A pack does not rewrite what others already do well. It says which part of their work to use, when, and what "finished" means. The work of 30 open source projects is embedded unchanged, at fixed commits, with licences. **[Thank you](THIRD_PARTY_NOTICES.md).**
+A pack does not rewrite what others already do well. It says which part of their work to use, when, and what "finished" means.
+
+## Built on the work of others
+
+37 open source projects are embedded, unchanged, at fixed commits, with their licences: their craft, their code and their way of working. **[Thank you, all of you](THIRD_PARTY_NOTICES.md).**
+
+| We learned | From |
+|---|---|
+| to brief a helper, close a finding, and claim nothing without evidence | [superpowers](https://github.com/obra/superpowers) |
+| to check the evidence before judging, and to end a review in one of four words | [impeccable](https://github.com/pbakaus/impeccable), [Anthropic's long-running agents](https://github.com/anthropics/cwc-long-running-agents) |
+| to think in feelings, one peak, and a register against repeating ourselves | [scroll-craft](https://github.com/nateherkai/scroll-craft) |
+| to look at a real thing, list its parts, and build it in code | [img2threejs](https://github.com/img2threejs/img2threejs) |
+| to hunt for gaps in a plan before building | [spec-kit](https://github.com/github/spec-kit) |
+| to let chance choose the way to an idea | [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) |
+| to grade, compare blind, look back, and delete what does not beat a plain prompt | [skill-creator](https://github.com/anthropics/skills), [Matt Pocock's skills](https://github.com/mattpocock/skills), [gstack](https://github.com/garrytan/gstack) |
+
+Which of their files is opened at which moment, and what we leave out: [studio/process](studio/process/README.md). What we do differently: [prior art](docs/PRIOR-ART.md).
 
 ## Gates, not promises
 
@@ -103,9 +129,10 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 
 | | |
 |---|---|
-| Works | two whole pages and one set of assets, made without help; no page errors at 375 and 1440 px |
-| Costs | 87 and 89 minutes, 1.4 and 2.0 million new tokens per page, measured before the skill packs. One good prompt: 80 minutes, 0.7 to 0.8 million |
-| Not known yet | whether people prefer the result to that of one good prompt. The [blind test](docs/PLAN.md) is built and waits for its judge |
+| Works | three whole pages and one set of assets, made without help; no page errors at 375 and 1440 px |
+| Costs | 87 to 90 minutes and 1.4 to 3.3 million new tokens per page; the dearest is the one with the skill packs. One good prompt: 80 minutes, 0.7 to 0.8 million |
+| Not good enough yet | the first page made with the packs got 6.5 of 10 from a critic who knew nothing of it; [we had asked for 7](evals/packs1/results.md) |
+| Not known yet | whether people prefer the result to that of one good prompt: the [blind test](docs/PLAN.md) waits for its judge. Whether the borrowed procedures make a page better: no run has used them yet |
 | Not possible yet | press Start in a game or listen to a sound in a check; run for a day without a person |
 
 [All tests and their results](evals/README.md).
@@ -117,6 +144,7 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 | | |
 |---|---|
 | `doctor` · `install` · `new` · `packs` | set up, start a run |
+| `methods` | two ways to come to an idea, drawn by chance |
 | `status <folder>` · `gate <folder> <stage>` | what is open, what is missing |
 | `look <site>` · `check <site>` | pictures at every stop; fixed checks. Useful for any scroll page, not only ours |
 | `stand <folder>` · `assets <folder>` | single assets in all their states; the asset list against the site |
