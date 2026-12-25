@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Work of other projects, embedded unchanged at a fixed commit with its licence.
-//   node scripts/third-party.mjs fetch [pack]   download what studio/packs/*/sources.json names
+//   node scripts/third-party.mjs fetch [name]   download what studio/packs/*/sources.json and studio/process/sources.json name
 //   node scripts/third-party.mjs check          no network: nothing edited, nothing missing, every licence there
-// Our own changes never go into third_party/. They go into the pack that uses the file.
+// Our own changes never go into third_party/. They go into the pack, or into studio/process/, that uses the file.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -16,11 +16,14 @@ const OPEN = ["MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "CC0-1
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const folder = (repo) => repo.replace("/", "__").toLowerCase();
 
-// One entry per project, joined from all packs that use it.
+// Who embeds something: every pack, and the way we work.
+const users = () => [...readdirSync(packs).map((pack) => [pack, join(packs, pack)]), ["process", join(root, "studio", "process")]];
+
+// One entry per project, joined from all that use it.
 export function projects() {
   const all = new Map();
-  for (const pack of readdirSync(packs).sort()) {
-    const file = join(packs, pack, "sources.json");
+  for (const [pack, at] of users().sort()) {
+    const file = join(at, "sources.json");
     if (!existsSync(file)) continue;
     for (const s of JSON.parse(readFileSync(file, "utf8"))) {
       for (const key of ["repo", "commit", "licence", "licence_file", "files", "why"])
@@ -28,7 +31,7 @@ export function projects() {
       if (!/^[0-9a-f]{40}$/.test(s.commit)) throw new Error(`${pack}: ${s.repo} needs a full commit id`);
       if (!OPEN.includes(s.licence)) throw new Error(`${pack}: ${s.repo} is under ${s.licence}, which is not on the list`);
       const p = all.get(s.repo) ?? { ...s, files: [], licences: [], packs: [], whys: [] };
-      if (p.commit !== s.commit) throw new Error(`${s.repo}: two packs ask for different commits`);
+      if (p.commit !== s.commit) throw new Error(`${s.repo}: two of our folders ask for different commits`);
       p.files = [...new Set([...p.files, ...s.files])].sort();
       p.licences = [...new Set([...p.licences, s.licence_file, s.notice_file].filter(Boolean))].sort();
       p.packs.push(pack);
@@ -79,7 +82,9 @@ function notices(list) {
   );
   return `# Thanks, and third-party notices
 
-This studio stands on the work of other people. Their files are in \`third_party/\`, unchanged, at the commit in the link, each with its licence. What we do with them is written in the pack that uses them. Thank you.
+This studio stands on the work of other people: their craft, their code, and their way of working. Their files are in \`third_party/\`, unchanged, at the commit in the link, each with its licence. "Used in" names the [pack](studio/packs/README.md) that says what we do with them; \`process\` is [the page about our way of working](studio/process/README.md), which says what we learned from whom and at which moment we use it. Thank you.
+
+None of these projects had a part in this studio or endorses it. Names and marks belong to their owners.
 
 | Project | By | Licence | Used in | For |
 |---|---|---|---|---|
@@ -106,7 +111,7 @@ export function problems() {
   const walk = (dir) =>
     existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
   for (const file of walk(home))
-    if (file !== sumsFile && !wanted.has(relative(home, file))) bad.push(`third_party/${relative(home, file)} belongs to no pack`);
+    if (file !== sumsFile && !wanted.has(relative(home, file))) bad.push(`third_party/${relative(home, file)} is named in no sources.json`);
   if (readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8") !== notices(list))
     bad.push("THIRD_PARTY_NOTICES.md is not up to date: run node scripts/third-party.mjs fetch");
   return bad;

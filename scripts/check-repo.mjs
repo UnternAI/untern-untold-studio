@@ -59,7 +59,7 @@ for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
   if (Buffer.byteLength(s) > 8192) bad.push(`${f}: more than 8 KB, Codex cuts it`);
 }
 // The prompts must not know the stories they are tested on, or the test measures memory.
-const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring/i;
+const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring|puppet/i;
 for (const f of files)
   if (/^studio\/.*\.md$/.test(f) && TESTED.test(read(f)))
     bad.push(`${f}: "${read(f).match(TESTED)[0]}" is the subject of a test in evals/; use another example`);
@@ -83,10 +83,18 @@ for (const name of packs) {
     continue;
   }
   const s = read(`${at}/PACK.md`);
-  if (s.trimEnd().split("\n").length > 110) bad.push(`${at}/PACK.md: longer than 110 lines`);
   for (const key of ["name", "use_when", "not_when"]) if (!new RegExp(`^${key}: .+`, "m").test(s)) bad.push(`${at}/PACK.md: no ${key}`);
-  const named = new Set([...s.matchAll(/third_party\/([\w./-]+\w)/g)].map((m) => m[1]));
-  for (const to of named) if (!existsSync(join(root, "third_party", to))) bad.push(`${at}/PACK.md: third_party/${to} does not exist`);
+  embeds(at, "PACK.md");
+}
+embeds("studio/process", "README.md");
+
+// Whoever embeds a file says in its guide who opens it and when. In studio/process the paths start in third_party/.
+function embeds(at, guide) {
+  const s = read(`${at}/${guide}`);
+  if (s.trimEnd().split("\n").length > 110) bad.push(`${at}/${guide}: longer than 110 lines`);
+  const named = [...s.matchAll(/third_party\/([\w./-]+\w)|`([\w.-]+__[\w.-]+\/[\w./-]+\w)`/g)].map((m) => m[1] ?? m[2]);
+  for (const to of new Set(named))
+    if (!existsSync(join(root, "third_party", to))) bad.push(`${at}/${guide}: third_party/${to} does not exist`);
   const sources = existsSync(join(root, at, "sources.json")) ? JSON.parse(read(`${at}/sources.json`)) : [];
   for (const source of sources)
     for (const file of source.files) {
@@ -94,7 +102,7 @@ for (const name of packs) {
       const parts = file.split("/");
       const tail = /^(SKILL|README|index)\./.test(parts.at(-1)) ? parts.slice(-2).join("/") : parts.at(-1);
       if (!s.includes(tail) && !/^LICEN[SC]E/.test(parts.at(-1)))
-        bad.push(`${at}: embeds ${source.repo}/${file}, but PACK.md never sends anybody there`);
+        bad.push(`${at}: embeds ${source.repo}/${file}, but ${guide} never sends anybody there`);
     }
 }
 bad.push(...problems());
