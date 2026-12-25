@@ -16,6 +16,7 @@ This skill only starts the studio. The studio is in the folder two levels above 
 Tools (Node 22 and an installed Chrome, no packages):
 - `<studio>/tools/look.sh <site> --sizes 375,430,1440 --out <folder>` takes pictures at every stop
 - `<studio>/tools/check.sh <site> --facts <facts.json>` runs the fixed checks
+- `node <studio>/tools/gate.mjs <work folder> <stage>` says whether a stage may end, and what is missing
 - `<studio>/tools/stand.sh <work folder>` looks at single assets in all their states; `node <studio>/tools/assets.mjs <work folder>` checks the asset list
 
 Publishing, spending money and deleting are the user's decision, each time.

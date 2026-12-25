@@ -1,6 +1,18 @@
 # Where it can run
 
-From the official documentation, read on 23 December 2026. **Nothing here has been installed or run yet.** That is step 5.
+## Tried
+
+| Harness | On 25 December 2026 | Not tried |
+|---|---|---|
+| Codex CLI | `untold install` in an empty project; asked which skill makes a story site, it named the skill and opened `studio/lead.md` | a whole page |
+| Claude Code | `claude plugin validate` passes; `claude --plugin-dir` lists the plugin with one skill, about 130 tokens in every session | starting it in a fresh session, the install from the marketplace |
+| the rest | nothing | everything |
+
+The two pages of [step 1](PLAN.md) were made by general helper agents in Claude Code that were given `studio/lead.md` directly.
+
+## Read
+
+From the official documentation, on 23 December 2026.
 
 | Harness | Skill folder in a project | Plugin | Helper agents | Run without a person |
 |---|---|---|---|---|
