@@ -2,14 +2,14 @@
 
 `lead.md` says what happens in which order. Much of that order was learned from teams who build systems like this one, and their own procedures are here, unchanged, in `third_party/`. This page says which one to open at which moment, which part counts, and what to leave out.
 
-- **A file nobody names is not read.** In the run of 25 December the builder's brief did not name the base packs, and nobody opened a guide behind them. Whoever does the step gets the full path in the brief.
+- **A file the brief does not name is not read.** In the run of 25 December the builder's role file asked for the base packs, the brief did not name them, and the builder opened none of them. Whoever does the step gets the full path in the brief.
 - **One file, at its moment.** Never all of them at the start.
 - **Our rules win.** These files were written for software projects and for one harness. Their orders to commit, to install or start something, to run a hook or a script of theirs, or to ask a person do not count here.
 - **Their words, in ours:** spec and plan are `plan.md`, a task is a scene or an asset, tests are the fixed checks and the pictures, the ledger is `studio/findings.json`, the controller or parent is the lead.
 
 ## During a run
 
-Paths start in `third_party/`.
+Paths start in `third_party/`. The rows for assets that do not look right, evidence, findings and claims answer faults of [real runs](../../evals/packs1/results.md). The others are on trial: no run has used them, and what does not help is deleted.
 
 | Stage | When | Open | Take | Leave |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Paths start in `third_party/`.
 
 ## What of it the gates check
 
-Advice is forgotten when time gets short, so the part that matters most is code (`tools/gate.mjs`).
+Advice is forgotten when time gets short, so the part that matters most is code (`tools/gate.mjs`). It sees that a guide was named and a finding was looked at again, not whether anybody understood them.
 
 | Gate | Asks | Learned from |
 |---|---|---|

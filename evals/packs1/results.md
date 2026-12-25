@@ -24,11 +24,14 @@ One lead with eight helpers, 90 minutes, 3.3 million new tokens and 62 million r
 
 | It showed | Change |
 |---|---|
-| the builder's brief did not name the base packs, and nobody opened a guide behind them | briefs are files; the build gate stays closed until every chosen pack is named in one |
+| the role file told the builder to read the base packs, the brief did not name them, and the builder opened none of them; nobody who built the page opened a guide behind them | briefs are files; the build gate stays closed until every chosen pack is named in one |
 | one blind comparison was void: its pictures were being taken again while the critic looked. It still counted as a round until somebody read the text | the critic checks the evidence first; the first line is one of four verdicts, and the gate reads it |
 | known faults shipped as "weak points" without a decision | `findings.json`: a repair is seen to be gone in a later round, or parked with a reason |
 | pictures are taken one second after arriving, and no file said so; the bow of the eleven was judged by nobody | written down, and `tools/look.sh --wait 4` |
 | a stand makes no sense for a pond or a stage | `"stand": "page"` in the asset list |
 | no pack says how to show a group of people | one paragraph in `character` |
+| two idea people, alone, came to the same idea, a pole of three metres under water | in that case one more person, with two methods drawn by chance |
+
+**On trial, without a fault of this run behind it:** how questions are asked, the hunt for gaps in the plan, the table of clashes, the four words a report starts with, the place for the register. They come from projects we trust. If the next run does not use them or is not better for them, they go.
 
 Not solved: whether the guides are worth their tokens when they are read. The next run must show it, on another story.

@@ -80,7 +80,7 @@ const commands = {
     const file = "third_party/bmad-code-org__bmad-method/skills/core-tools/bmad-brainstorming/assets/brain-methods.csv";
     const rows = readFileSync(join(home, file), "utf8")
       .trim()
-      .split("\n")
+      .split(/\r?\n/)
       .slice(1)
       .map((line) => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] ?? m[2] ?? "").replaceAll('""', '"')))
       .filter((row) => row[6] !== "group");

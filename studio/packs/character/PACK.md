@@ -34,7 +34,7 @@ It is childish or in the way when one of these is true. Then leave it out and sa
 | **Worker**: does one job again and again; the scroll shows its steps | craft, product, how something works | rest, its own act in three clear moments, think |
 | **Measure**: small, shows how big or how far | building, landscape, paper | rest, walk, look |
 
-One character for a page. A second only if the story is about the two of them. A group is a crowd with two or three faces in good light and close; the others stand in half dark, turned away, of different age, height and weight. Eleven equal faces in full light read as mannequins.
+One character for a page. A second only if the story is about the two of them. A group is a crowd with two or three faces in good light and close; the others stand in half dark, turned away, of different age, height and weight. A dozen equal faces in full light read as mannequins.
 
 **Actions.** The full set, and how each reads at 120 pixels. Make only those with a scene in `assets.json`; add the one verb that only this character has. That verb is worth more than any other.
 

@@ -237,5 +237,8 @@ test("the command installs, removes, starts a run and refuses to overwrite one",
   assert.equal(untold("status", join(dir, "run")).status, 1);
   assert.equal(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).status, 2);
   assert.equal(untold("methods", "--n", "3").stdout.trim().split("\n").length, 5, "three methods, an empty line, the credit");
+  const all = untold("methods", "--n", "500").stdout;
+  assert.match(all, /^Assumption Reversal: /m);
+  assert.doesNotMatch(all, /^Idea Hot Potato: /m, "methods that need a group are left out");
   assert.equal(untold("dance").status, 2);
 });
