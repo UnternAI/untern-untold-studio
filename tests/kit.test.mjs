@@ -19,11 +19,14 @@ before(() => {
   mkdirSync(join(work, "studio"), { recursive: true });
   cpSync(stands, join(work, "studio/stands"), { recursive: true });
   cpSync(join(root, "kit/stand.mjs"), join(work, "studio/stands/stand.mjs"));
+  cpSync(join(root, "tests/fixtures/game-input.html"), join(work, "studio/stands/input/index.html"));
 });
 after(() => rmSync(work, { recursive: true, force: true }));
 
+const stand = (id) => {
+  const r = spawnSync(process.execPath, [join(root, "tools/stand.mjs"), work, "--id", id], { encoding: "utf8", timeout: 160000 });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+};
 for (const id of ids)
-  test(`${id}: every state can be seen and told apart, loops close, sounds are safe`, { timeout: 170000 }, () => {
-    const r = spawnSync(process.execPath, [join(root, "tools/stand.mjs"), work, "--id", id], { encoding: "utf8", timeout: 160000 });
-    assert.equal(r.status, 0, r.stdout + r.stderr);
-  });
+  test(`${id}: every state can be seen and told apart, loops close, sounds are safe`, { timeout: 170000 }, () => stand(id));
+test("the game hears thumb, keys and clicks, and is quiet when it should be", { timeout: 170000 }, () => stand("input"));

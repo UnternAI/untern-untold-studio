@@ -88,12 +88,12 @@ Six packs come with a starter in [`kit/`](kit): the hard part, already built, wi
 
 | | |
 |---|---|
-| ![A sweeper takes hold of a broom, walks, sits down; a group waits](docs/assets/kit/figure.jpg) | ![The same water from above, at a flat angle, through a cut, stirred, and from below](docs/assets/kit/water.jpg) |
+| ![Fingers close round a broomstick; a sweeper with a broom, then sitting; a group waits](docs/assets/kit/figure.jpg) | ![The same water from above, through a cut, stirred, and from below](docs/assets/kit/water.jpg) |
 | **People** who stand on their feet, close their fingers round a handle, and differ from each other | **Water** with a sky in it, a ground under it, and silt that rises and sinks |
-| ![A plant and a watering can in ink, in ink and colour, in cut paper; a map](docs/assets/kit/draw.jpg) | ![One figure in six views: bars, single pieces, parts, before and after, times of day](docs/assets/kit/diagram.jpg) |
+| ![A plant and a watering can in ink, in ink and colour, in cut paper; a map](docs/assets/kit/draw.jpg) | ![One figure: bars, on the way to single pieces, single pieces, before and after, times of day, what is lost on the way](docs/assets/kit/diagram.jpg) |
 | **Drawings** in one hand and one light, that appear line by line | **Diagrams** that refuse a number without a source |
 
-![Four moments of a game: the finished picture, iron in the fire, the blow, a crooked hook](docs/assets/kit/game.jpg)
+<img src="docs/assets/kit/game.jpg" width="620" alt="Four moments of a game with one button: the finished picture, iron in the fire, the blow, a crooked hook">
 
 **Games** of one minute, played with one thumb, by keyboard or without hurry, and tested by playing them in code. **Sounds** are made in code too. All of them were looked at on a stand; no page has used them yet.
 

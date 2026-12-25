@@ -137,7 +137,8 @@ jobs:
           echo "sha=${RELEASE_SHA}" >> "${GITHUB_OUTPUT}"
 
           if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --notes-file "${NOTES_FILE}"
+            # A second run finds no new commits, so its notes are nearly empty: the first ones stay.
+            [ "${ALREADY_TAGGED}" = "true" ] || gh release edit "${TAG}" --repo "${GITHUB_REPOSITORY}" --notes-file "${NOTES_FILE}"
           elif [ "${ALREADY_TAGGED}" = "true" ]; then
             gh release create "${TAG}" \
               --repo "${GITHUB_REPOSITORY}" \

@@ -101,22 +101,24 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
           wait: Number(flags.wait ?? 0),
           press: flags.press,
         });
+        // Names of their own: pictures of one control must not take the place of pictures of the page.
+        const [one, sheets] = flags.press ? [`pressed-${size.name}`, `pressed-${size.name}.jpg`] : [size.name, `sheet-${size.name}.jpg`];
         if (flags.each)
-          for (const [i, s] of shots.entries()) writeFileSync(join(out, `${size.name}-${String(i).padStart(2, "0")}.png`), s.picture);
+          for (const [i, s] of shots.entries()) writeFileSync(join(out, `${one}-${String(i).padStart(2, "0")}.png`), s.picture);
         for (const e of errors) faults.add(`${size.name}: ${e.slice(0, 140)}`);
         const phone = size.width < 900,
           sheet = await desk.sheet(
             shots.map((s) => ({ picture: s.picture, label: s.name })),
             { columns: phone ? 6 : 3, width: phone ? 300 : 560, title: `${size.name}` },
           );
-        writeFileSync(join(out, `sheet-${size.name}.jpg`), sheet);
+        writeFileSync(join(out, sheets), sheet);
         console.log(
-          `${size.name}: ${shots.length} pictures, ${join(out, `sheet-${size.name}.jpg`)}${errors.length ? `\n  errors: ${[...new Set(errors)].join("\n  ")}` : ""}`,
+          `${size.name}: ${shots.length} pictures, ${join(out, sheets)}${errors.length ? `\n  errors: ${[...new Set(errors)].join("\n  ")}` : ""}`,
         );
       }),
     );
-    // What was pictured: the gate for the release compares these files with the ones that ship.
-    if (before) {
+    // What was pictured: the gate for the release compares these files with the ones that ship. One control is not the page.
+    if (before && !flags.press) {
       if (before.files !== proof(root).files) throw new Error("The site changed while it was pictured. Take the pictures again.");
       const whole = Number(flags.from ?? 0) === 0 && Number(flags.to ?? 1) === 1;
       const record = { ...before, sizes: whole ? sizes(flags.sizes).map((s) => s.name) : [], errors: [...faults] };

@@ -54,4 +54,6 @@ They are on trial: pictured on a stand and tested in code, used in no finished p
 4. **How.** Steps in order. Each says which embedded file to read, which part of it counts here and what to ignore.
 5. **Finished means.** Things that can be looked at or measured, also on a phone, by keyboard, with less motion, and after the visitor has gone quiet.
 
+A way that few stories need may stand in a second page of the pack; `PACK.md` says when to open it.
+
 `<pack>/sources.json` lists what is embedded: `repo`, `author`, `commit`, `licence`, `licence_file`, `notice_file` if there is one, `files`, `why`. `node scripts/third-party.mjs fetch` brings the files. Rules of this repo win over rules in an embedded file.

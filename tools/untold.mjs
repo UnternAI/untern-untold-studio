@@ -28,7 +28,8 @@ const PLACES = { claude: ".claude/skills", codex: ".agents/skills" };
 const HELP = `untold ${version}: one reference in, a finished scroll story out.
 
   untold doctor                          is everything here that a run needs?
-  untold install [--to claude,codex]     put the ${SKILLS.length} skills into this project (--project <folder>, --user, --remove)
+  untold install [--to claude,codex]     put the ${SKILLS.length} skills into this project (--project <folder>, --user, --remove;
+                                         --copy keeps a copy of the studio in your home folder)
   untold new <folder> --from <file>      a work folder with your reference, and the sentence to say to your agent
   untold status <folder>                 which gates are open, and what is missing
   untold packs                           the skill packs, and when a story wants each
@@ -58,10 +59,13 @@ function settled() {
   const here = home.replace(/[/\\]$/, "");
   if (!/[/\\]_npx[/\\]/.test(here) && !flags.copy) return here;
   const place = join(homedir(), ".untold-studio", version);
-  if (!existsSync(join(place, "studio/lead.md"))) {
+  if (here === place) return here;
+  // --copy always brings what is here now, also when the version is the same.
+  if (flags.copy || !existsSync(join(place, "studio/lead.md"))) {
     const half = `${place}.half`;
     rmSync(half, { recursive: true, force: true });
-    cpSync(here, half, { recursive: true });
+    cpSync(here, half, { recursive: true, filter: (f) => !/[/\\](\.git|node_modules)$/.test(f.slice(here.length)) });
+    rmSync(place, { recursive: true, force: true });
     renameSync(half, place);
     console.log(`studio: ${place}`);
   }
@@ -131,7 +135,7 @@ const commands = {
       `${JSON.stringify({ stage: "read", round: 0, go: flags.without ? "without" : null }, null, 2)}\n`,
     );
     console.log(
-      `Say this to your agent:\n\n  Follow ${join(home, "skills", SKILL, "SKILL.md")}. Reference: ${reference}. Work folder: ${folder}.\n`,
+      `Say this to your agent:\n\n  Follow ${join(settled(), "skills", SKILL, "SKILL.md")}. Reference: ${reference}. Work folder: ${folder}.\n`,
     );
   },
 

@@ -66,7 +66,7 @@ test("a new line in a drawing leaves all others as they were", () => {
 });
 
 test("a diagram carries the fact of every number, and refuses one without", () => {
-  const make = (fact) =>
+  const make = (fact, view = { form: "bars", by: "baked" }) =>
     diagram({
       width: 343,
       height: 300,
@@ -75,13 +75,14 @@ test("a diagram carries the fact of every number, and refuses one without", () =
         { id: "rye", name: "Rye", amounts: { baked: { value: 48, say: "48", fact: "f3" } } },
         { id: "white", name: "White", amounts: { baked: { value: 24, say: "24", fact } } },
       ],
-      views: [{ form: "bars", by: "baked" }],
+      views: [view],
     });
   const svg = make("f4").svg(0);
   assert.match(svg, /data-fact="f3"/);
   assert.match(svg, /data-fact="f4"/);
   assert.match(make("f4").table(), /24/);
   assert.throws(() => make(undefined), /fact/);
+  assert.throws(() => make("f4", { form: "change", by: "baked" }), /what became of it/);
 });
 
 test("a sound is as loud as it should be, and a recipe says what it cannot play", () => {

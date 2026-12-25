@@ -190,6 +190,8 @@ function block(THREE, data, sides, format, wrap) {
   return t;
 }
 
+const calm = (breath) => mix(0.3, 1, breath); // how high the waves stay when nobody is there
+
 export function water(THREE, stage, options = {}) {
   const set = {
     colour: 0x3f716c, // what a deep place looks like
@@ -352,8 +354,10 @@ export function water(THREE, stage, options = {}) {
     settle(steps) {
       for (let i = 0; i < steps; i++) tick();
     },
-    // How high the water stands at a point, for things that float. Close enough: gusts and rings are left out.
-    height: (px, pz, life) => waves.reduce((h, w) => h + w.high * Math.sin(w.kx * px + w.kz * pz + w.start - w.speed * life), 0),
+    // How high the water stands at a point, for things that float. Give it the same breath as draw(), so that a boat calms with
+    // the water. Close enough: gusts and rings are left out.
+    height: (px, pz, life, breath = 1) =>
+      calm(breath) * waves.reduce((h, w) => h + w.high * Math.sin(w.kx * px + w.kz * pz + w.start - w.speed * life), 0),
     // True when no ring runs and nothing hangs in the water any more: the page may stop drawing.
     get resting() {
       return asleep && rings.every((r) => !r.force || clock() - r.born > 5);
@@ -367,7 +371,7 @@ export function water(THREE, stage, options = {}) {
         tSilt.needsUpdate = grains.geometry.attributes.position.needsUpdate = true;
         changed = false;
       }
-      for (const [i, w] of waves.entries()) u.wave[i].set(w.kx, w.kz, w.high * mix(0.3, 1, breath), (w.start - w.speed * life) % TAU);
+      for (const [i, w] of waves.entries()) u.wave[i].set(w.kx, w.kz, w.high * calm(breath), (w.start - w.speed * life) % TAU);
       for (const [i, r] of rings.entries()) u.ring[i].set(r.x, r.z, clock() - r.born, r.force);
       camera.updateMatrixWorld();
       const e = camera.projectionMatrix.elements;

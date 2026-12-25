@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dice, Follower, path, span } from "../kit/motion.mjs";
 import { problems, projects } from "../scripts/third-party.mjs";
-import { checkAssets } from "../tools/assets.mjs";
+import { checkAssets, ROUTES } from "../tools/assets.mjs";
 import { options, sizes } from "../tools/browser.mjs";
 import { gate } from "../tools/gate.mjs";
 import { fingerprint } from "../tools/proof.mjs";
@@ -218,6 +218,13 @@ test("an asset that changed after its stand must go back to it", () => {
   assert.match(gate(work, "assets")[0], /must name the round/);
   put("studio/assets.json", { assets: [{ ...pond, seen: "critic, round 1" }] });
   assert.deepEqual(gate(work, "assets"), []);
+});
+test("every route whose result somebody makes ends on a stand", () => {
+  const { work, put } = run();
+  for (const route of ROUTES.filter((r) => !["photo", "type"].includes(r))) {
+    put("studio/assets.json", { assets: [{ id: "one", route, files: ["one.mjs"], seen: "critic, round 1" }] });
+    assert.match(gate(work, "assets").join(), /never on its stand/, route);
+  }
 });
 test("the command installs, removes, starts a run and refuses to overwrite one", () => {
   const dir = mkdtempSync(join(tmpdir(), "untold-cli-"));

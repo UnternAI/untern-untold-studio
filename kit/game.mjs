@@ -213,9 +213,16 @@ export function game(root, rule, { draw = () => {}, words = {}, on = () => {}, .
     show();
     wake();
   }
+  // The frame that was already asked for must not come: it would play on for one step.
+  function halt() {
+    cancelAnimationFrame(frame);
+    frame = last = spare = 0;
+    queue = [];
+  }
   function pause() {
     if (!live()) return;
     m.pause();
+    halt();
     finger = null;
     key = false;
     show();
@@ -224,7 +231,7 @@ export function game(root, rule, { draw = () => {}, words = {}, on = () => {}, .
     const had = root.contains(document.activeElement);
     m = match(rule, { ...options, calm });
     open = false;
-    queue = [];
+    halt();
     if (had) press.focus({ preventScroll: true });
     show();
   }

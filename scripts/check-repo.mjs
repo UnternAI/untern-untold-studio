@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Rules of this repo that need no model: nothing private, no dead links, one version, prompts that point at files that exist.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drift } from "./manifests.mjs";
@@ -88,8 +88,12 @@ embeds("studio/process", "README.md");
 
 // Whoever embeds a file says in its guide who opens it and when. In studio/process the paths start in third_party/.
 function embeds(at, guide) {
-  const s = read(`${at}/${guide}`);
-  if (s.trimEnd().split("\n").length > 110) bad.push(`${at}/${guide}: longer than 110 lines`);
+  // A pack may keep a rare way in a page of its own; the guide says when to open it.
+  const pages = readdirSync(join(root, at)).filter((f) => f.endsWith(".md") && f !== guide);
+  for (const page of pages) if (!read(`${at}/${guide}`).includes(page)) bad.push(`${at}/${page}: ${guide} never sends anybody there`);
+  for (const page of [guide, ...pages])
+    if (read(`${at}/${page}`).trimEnd().split("\n").length > 110) bad.push(`${at}/${page}: longer than 110 lines`);
+  const s = [guide, ...pages].map((page) => read(`${at}/${page}`)).join("\n");
   const named = [...s.matchAll(/third_party\/([\w./-]+\w)|`([\w.-]+__[\w.-]+\/[\w./-]+\w)`/g)].map((m) => m[1] ?? m[2]);
   for (const to of new Set(named))
     if (!existsSync(join(root, "third_party", to))) bad.push(`${at}/${guide}: third_party/${to} does not exist`);

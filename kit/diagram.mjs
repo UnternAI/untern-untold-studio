@@ -20,11 +20,14 @@ const safe = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").repla
 const r1 = (v) => Math.round(v * 10) / 10;
 const UNSEEN = "position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 
-// Widths of words: measured in a browser, estimated (a little too wide) without one.
+// Widths of words: measured in a browser. Without one they are estimated from groups of letters, a little too wide.
+const NARROW = /[iljtfrI.,:;'’|!()\s-]/;
+const WIDE = /[mwMWÆŒ—%@]/;
+const letter = (c) => (NARROW.test(c) ? 0.31 : WIDE.test(c) ? 0.88 : c !== c.toLowerCase() ? 0.7 : 0.57);
 export function ruler(family = "system-ui, sans-serif") {
   const g = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
   return (text, size, bold = false) => {
-    if (!g) return String(text).length * size * 0.6;
+    if (!g) return [...String(text)].reduce((sum, c) => sum + letter(c), 0) * size * (bold ? 1.06 : 1);
     g.font = `${bold ? 700 : 400} ${size}px ${family}`;
     return g.measureText(text).width;
   };
@@ -156,7 +159,10 @@ export function diagram({
         rules: list.map((_, i) => [0, i * step + line - 3, 0, i * step + line + thick + 3]),
       };
     },
-    change: (view) => forms.bars(view),
+    change(view) {
+      if (!view.to) throw new Error("change: say what became of it, with `to`");
+      return forms.bars(view);
+    },
     units(view) {
       const list = having(view),
         one = view.one ?? 1,
