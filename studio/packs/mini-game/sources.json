@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "abagames/one-button-game-builder",
+    "author": "ABA Games",
+    "commit": "082e5c92d44433fa0287b210ad23b7466699d503",
+    "licence": "MIT",
+    "licence_file": "LICENSE.txt",
+    "why": "what a single button can do, from someone who has made a great many tiny games",
+    "files": ["knowledge/one_button.md"]
+  },
+  {
+    "repo": "sanghuynhxuan/webgl-game-skills",
+    "author": "webgl-game-skills contributors",
+    "commit": "e50a7e20ba7b2e5e43b0f3ffbad65f085f1238a1",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "game feel with numbers, and how clumsy real hands are",
+    "files": ["skills/game-feel/SKILL.md", "skills/game-feel/references/recipes.md", "skills/headless-game-testing/references/bots.md"]
+  }
+]

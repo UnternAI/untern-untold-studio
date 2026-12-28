@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Stand: figure</title>
+<style>html,body{margin:0;height:100%;background:#2b2f30;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas>
+<script type="importmap">{"imports":{"three":"../../../site/three.min.js"}}</script>
+<script type="module">
+// A sweeper before the morning shift, and the others who wait. The clothes, the colours and the light belong to this page, not to the starter.
+import * as THREE from "three";
+import { stand } from "../stand.mjs";
+import { stage } from "../../../site/kit/stage.mjs";
+import { figure, group } from "../../../site/kit/figure.mjs";
+
+const s = stage(THREE, document.querySelector("canvas"), { exposure: 1.05, most: 1.5 });
+s.scene.background = new THREE.Color(0x33393b);
+s.scene.fog = new THREE.Fog(0x33393b, 5, 11);
+s.renderer.shadowMap.enabled = true;
+const lamp = (hex, power, x, y, z) => { const l = new THREE.DirectionalLight(hex, power); l.position.set(x, y, z); s.scene.add(l, l.target); return l; };
+const key = lamp(0xffe2bd, 3.3, -2.4, 3.6, 3);
+lamp(0x9fc4d8, 1.5, 3, 2.4, -3.2);
+s.scene.add(new THREE.HemisphereLight(0xaebfc6, 0x5a4c3e, 1.05));
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 2.4, bottom: -2, near: 0.5, far: 10 });
+key.shadow.normalBias = 0.012;
+key.shadow.bias = -0.0005;
+
+const flat = (hex, rough = 0.95) => new THREE.MeshStandardMaterial({ color: hex, roughness: rough });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), flat(0x6d675e));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+s.scene.add(ground);
+const joints = new THREE.Group(); // the gaps between the paving stones: they show whether a foot slides
+s.scene.add(joints);
+
+const sweeper = figure(THREE, {
+  height: 1.62, build: 0.3, form: 1, age: 57, seed: 4, skin: 0xa86f48, smile: 0.35, arms: "hip", hair: { style: "bun" },
+  clothes: { top: { colour: 0x7d989c, sleeve: 0.62, trim: 0xd8cdb4 }, bottom: { colour: 0x3d4652 }, apron: { colour: 0x8f4630 }, shoes: { colour: 0x2c2420 } },
+});
+const soaked = figure(THREE, {
+  height: 1.76, build: -0.35, form: 0.1, age: 31, seed: 12, skin: 0xc48f66, hair: { style: "short", length: 1.2 },
+  clothes: { top: { colour: 0x9a8f78, sleeve: 0.95 }, bottom: { colour: 0x55606b }, wet: (y) => Math.min(1, Math.max(0.1, (y - 0.45) * 4)) }, // rain comes from above
+});
+const crowd = group(THREE, { seed: 3, count: 8, near: 3, look: [0.1, 1.5, 4], half: 0.32 });
+const all = [sweeper, soaked, crowd];
+for (const p of all) s.scene.add(p.object);
+
+const broom = new THREE.Group(), R = 0.0135, shaft = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.06, 1.35, 16), flat(0xa98350, 0.6)), head = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.12, 0.3, 18, 1), flat(0x8c6f3c));
+shaft.position.y = 0.95;
+head.position.y = 0.15;
+head.scale.z = 0.4;
+broom.add(shaft, head);
+broom.traverse((o) => (o.castShadow = true));
+const bench = new THREE.Mesh(new THREE.BoxGeometry(1, 0.06, 0.36), flat(0x7a5a3c, 0.7));
+bench.position.set(0, 0.42, -0.36);
+bench.castShadow = bench.receiveShadow = true;
+s.scene.add(broom, bench);
+
+const V = (...a) => new THREE.Vector3(...a), up = V(0, 1, 0);
+function view(who, eye, to, fov, { tool = false, seat = false, lines = 0.72, off = 0 } = {}) {
+  for (const p of all) p.object.visible = p === who;
+  broom.visible = tool;
+  bench.visible = seat;
+  joints.clear();
+  for (let i = -5; i < 6; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 0.012), flat(0x3f3a35)); m.rotation.x = -Math.PI / 2; m.position.set(0, 0.002, i * lines - off); joints.add(m); }
+  s.fit();
+  s.camera.fov = fov;
+  s.camera.position.set(...eye);
+  s.camera.lookAt(...to);
+  s.camera.updateProjectionMatrix();
+  s.render();
+}
+// The broom stands where it stands; the hands go to it.
+const foot = V(-0.03, 0, 0.43), lean = V(-0.1, 1, -0.16).normalize(), on = (far) => foot.clone().addScaledVector(lean, far);
+function hold(close = 1) {
+  broom.position.copy(foot);
+  broom.quaternion.setFromUnitVectors(up, lean);
+  sweeper.pose("stand", 0);
+  sweeper.grip("right", on(1.2), lean, { radius: R, close });
+  sweeper.grip("left", on(0.95), lean, { radius: R, close });
+}
+stand({
+  states: {
+    rest(t) { sweeper.pose("stand", t); sweeper.look([-0.5, 1.5, 3]); view(sweeper, [-0.75, 1.25, 3.7], [0, 0.82, 0], 28); },
+    face() { sweeper.pose("stand", 0); sweeper.look([-0.62, 1.5, 1.5]); view(sweeper, [-0.42, 1.56, 1.2], [0, 1.47, 0.02], 18); },
+    "takes hold"(t) { hold(t); sweeper.look(on(1.2)); view(sweeper, [-0.62, 1.38, 1.15], [-0.1, 1.05, 0.33], 23, { tool: true }); },
+    holds() { hold(); sweeper.look([0.9, 0.9, 2.4]); view(sweeper, [-1.5, 1.35, 3.2], [0, 0.82, 0.15], 30, { tool: true }); },
+    walk(t) { const way = t * 2 * sweeper.step; sweeper.object.position.z = -way; sweeper.pose("walk", way); view(sweeper, [2.9, 1.1, 1.7], [0, 0.8, 0], 32, { lines: 2 * sweeper.step, off: way }); sweeper.object.position.z = 0; },
+    sits(t) { sweeper.pose("sit", t, { seat: 0.45 }); sweeper.look([-0.8, 1.1, 3], t); view(sweeper, [-2, 1.2, 2.8], [0, 0.72, 0], 32, { seat: true }); },
+    bows(t) { soaked.pose("bow", t); if (t < 1) soaked.look([-0.6, 1.5, 3], 1 - t); view(soaked, [-1.7, 1.3, 3.3], [0, 0.85, 0.05], 31); },
+    group() { crowd.pose(0); view(crowd, [0.1, 1.5, 4], [0, 1.02, 0], 37); },
+    "group near"() { crowd.pose(0.1); view(crowd, [0.1, 1.55, 3.4], [0, 1.3, 0], 31); },
+    "group bows"(t) { crowd.pose(0, { bow: t }); view(crowd, [0.1, 1.5, 4], [0, 1.02, 0], 37); },
+  },
+  loops: ["rest", "walk"],
+  changes: ["takes hold", "sits", "bows", "group bows"],
+  moments: { rest: [0, 0.5], "takes hold": [0, 0.5, 1], sits: [0, 0.4, 1], bows: [0, 0.5, 1], "group bows": [0.5, 1] },
+});
+</script></html>

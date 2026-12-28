@@ -1,0 +1,14 @@
+[
+  {
+    "repo": "nateherkai/scroll-craft",
+    "author": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "plugins/nateherk-design/skills/scroll-craft/references/feel.md",
+      "plugins/nateherk-design/skills/scroll-craft/references/uniqueness.md"
+    ],
+    "why": "the curve of feelings, the one peak, what a length feels like, and page shapes that forbid things"
+  }
+]

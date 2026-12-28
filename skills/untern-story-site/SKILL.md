@@ -13,8 +13,12 @@ This skill only starts the studio. The studio is in the folder two levels above 
 4. **Limits.** Default: 90 minutes, two helpers at the same moment, four rounds, no paid service. Use the user's limits when given.
 5. **Start.** Read `<studio>/studio/lead.md` and become the lead. Give helpers the full path of `<studio>`.
 
-Tools (Node 22 and an installed Chrome, no packages):
-- `<studio>/tools/look.sh <site> --sizes 375,430,1440 --out <folder>` takes pictures at every stop
-- `<studio>/tools/check.sh <site> --facts <facts.json>` runs the fixed checks
+Tools (Node 22 and an installed Chrome, no packages): `node <studio>/tools/untold.mjs` followed by
+- `look <site> --sizes 375,430,1440 --out <folder>`: pictures at every stop
+- `check <site> --facts <facts.json>`: the fixed checks
+- `gate <work folder> <stage>`: whether a stage may end, and what is missing
+- `stand <work folder>`: single assets in all their states; `assets <work folder>`: the asset list against the site
+
+One piece for a page that exists is the skill `untern-story-asset`; judging a page that exists is `untern-story-review`.
 
 Publishing, spending money and deleting are the user's decision, each time.

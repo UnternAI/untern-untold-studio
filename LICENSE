@@ -1,4 +1,36 @@
+Untold Studio Website Use License 1.0
 Copyright (c) 2026 UnternAI. All rights reserved.
 
-UNLICENSED: proprietary. This repository is not licensed for use, copying or distribution outside UnternAI.
-Parts by other authors keep their own licences: see THIRD_PARTY_NOTICES.md.
+1. Scope
+This license covers the parts of Untold Studio owned by UnternAI, including
+the skills, prompts, tools and packaging (the "Studio").
+
+2. Permitted use
+UnternAI grants you a non-exclusive, worldwide, royalty-free,
+non-transferable license to download, install and run the Studio solely to
+create, test, review and maintain websites. You may make the copies needed
+for installation and use, including use through your coding agent.
+
+You may publish, host and deliver the websites you create, including websites
+for clients. This includes the runtime code and assets that the Studio is
+designed to embed in those websites. You retain your rights in your own
+content. This license grants no rights in other people's content.
+
+3. No redistribution of the Studio
+You may not redistribute, republish, sell, sublicense, bundle or otherwise
+provide the Studio or any part of it to others, including modified copies,
+plugins, mirrors or a hosted service that provides the Studio itself.
+You may share a link to the official repository. Section 2 permits delivery
+of website output, not delivery of the Studio as part of that output.
+
+4. Other rights
+Third-party materials remain subject to their own licenses. See
+THIRD_PARTY_NOTICES.md and the accompanying license and notice files.
+Nothing here limits rights granted by those licenses, applicable law or
+the GitHub Terms of Service for repository activity on GitHub, including
+viewing and forking a public repository there. No other rights are granted.
+
+5. Warranty
+The Studio is provided "as is", without warranties of any kind. To the
+extent permitted by law, UnternAI is not liable for damages arising from
+its use.

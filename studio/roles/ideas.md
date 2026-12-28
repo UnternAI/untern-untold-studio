@@ -5,7 +5,7 @@ You get the fact sheet and two or three starting points. Work alone. Write three
 Starting points: a law of physics · how the thing is made, backwards · one ordinary day · a sound you can see · the tool in the hand · a change of scale · weather and time of day · a mistake and its repair · what is hidden inside · the route something travels · a game with one rule · a record or list that fills up · the seat of somebody else (a customer, a part, an animal) · the thing that is missing · type that behaves like the subject.
 
 For each idea:
-1. Name it in five words, and finish: "it is the page where …". The blank must be something that happens to the visitor.
+1. Name it in five words, and finish: "it is the page where …". The blank must be something that happens to the visitor (`third_party/nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/references/feel.md`, section 3, only that).
 2. Whose story, what is wanted or wrong, what changes, how it ends.
 3. The carrier: one object, sign or motion that is there from the first screen to the last and is different at the end.
 4. What scrolling *is* in this page. Not "scenes appear": the scroll is a hand, a fall, a day, a breath, a crank.
