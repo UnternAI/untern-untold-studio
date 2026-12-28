@@ -9,11 +9,14 @@ Upper layers call lower ones, never the other way.
 ```
  Wrappers       Claude Code · Codex · Cursor · OpenCode · Grok …      install, start, show progress, ask. No prompts here.
     │ start, stop, resume
- Runner         stages, gates, limits, versions                       plain code, no model. Knows no harness by name. (step 4)
+ Runner         stages, limits, versions                              plain code, no model. Knows no harness by name. (step 4)
+                gates                                                 in code since 25 December: tools/gate.mjs
     │ hands out one job at a time
  Team           lead · digger · idea people · chooser · builder · critic · makers     changes with the content
     │ uses
- Tools & craft  pictures, fixed checks, motion kit, 3D, characters, diagrams, licensed assets
+ Packs          3D · character · game · effects · motion · sound · painted · ending · …     a base for every page, one to three more by the nature of the content
+    │ point to
+ Tools & craft  pictures, fixed checks, motion kit, guides and code of other projects
     │ reads and writes
  State on disk  facts · ideas and scores · plan · evidence · licences · versions     the only memory
 ```
@@ -24,7 +27,7 @@ Upper layers call lower ones, never the other way.
 |---|---|---|
 | Read | 1 to 3 diggers | every fact has a source; at most three questions |
 | Find the story | 2 to 4 idea people alone, then a chooser | three really different stories, scored, a written choice |
-| Plan | the lead | the owner says yes, or "go on without me"; the asset list covers every state the story shows |
+| Plan | the lead, who chooses the packs | the owner says yes, or "go on without me"; the asset list covers every state the story shows |
 | Build | one builder | riskiest part works on a phone first |
 | Assets | a maker for each, the hero first | measured on its stand, looked at by somebody else, one world with the others |
 | Judge and raise | a new critic each round | fixed checks pass; the new version wins blind, or it is dropped |
@@ -38,11 +41,13 @@ Many agents read, think and judge. One agent writes the page. Parallel writers m
 
 | Folder | Holds | Rule |
 |---|---|---|
-| `studio/` | the prompts: `lead.md`, `roles/`, `craft/` | the system. Plain files, no harness named, no path of one machine |
-| `tools/` | pictures, fixed checks, asset list check, stands for single assets, image lab | Node only, no packages, no open port |
-| `kit/` | motion code that pages copy, the stand for single assets | works without the rest of the repo |
+| `studio/` | the prompts: `lead.md`, `roles/`, `craft/`, `packs/`, and `process/`: whose procedure to open at which moment | the system. Plain files, no harness named, no path of one machine |
+| `tools/` | the command `untold` (thin calls, no method), pictures, fixed checks, gates, asset list check, stands for single assets, image lab | Node only, no packages, no open port |
+| `kit/` | code that pages copy: motion, stage, story, and the starters of six packs; the stand for single assets | works without the rest of the repo; no starter has a look of its own |
 | `shelf/` | libraries ready to copy, each with its licence | nothing edited |
-| `skills/`, `.claude-plugin/` | the wrapper people install | starts the studio, holds no method |
+| `third_party/` | guides and code of other projects, at a fixed commit, with their licences | never edited: our changes go into the pack or into `studio/process/`. Written by `scripts/third-party.mjs`, checked by checksum |
+| `skills/` | three doors: a whole page, one asset, a review of a page | they start the studio and hold no method |
+| `package.json`, `.claude-plugin/`, `.codex-plugin/`, `.cursor-plugin/`, `.agents/`, `assets/` | the package | everything but `package.json` is written by `scripts/manifests.mjs` |
 | `evals/` | what proves that a change is better | frozen once a run has started |
 | `tests/` | good and bad pages for the checks, unit tests | every new check gets a page that must fail it |
 | `docs/` | plan, architecture, prior art, harnesses | |
@@ -52,7 +57,9 @@ Runs do not live here. A run has its own work folder, with the site and the `stu
 ## Rules that must not break
 
 - A gate is passed by evidence that was opened, never by a claim.
+- What must not be forgotten is code, not advice. A guide counts only when a brief names it.
 - The maker never judges. The judge never sees the maker's reasons.
-- The version that ships is the version that was pictured and checked, file for file.
+- The version that ships is the version that was pictured and checked, file for file. `tools/gate.mjs` compares fingerprints.
+- Work of others is used as it is and thanked by name. We write our own only where nothing good and open exists. Our rules win over rules in an embedded file.
 - State on disk is enough to continue. No role depends on what another one remembers.
 - Everything works without helper agents, slower.

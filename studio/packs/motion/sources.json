@@ -1,0 +1,25 @@
+[
+  {
+    "repo": "emilkowalski/skills",
+    "author": "Emil Kowalski",
+    "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "order between moving parts, and gestures that follow the finger",
+    "files": ["skills/choreograph/SKILL.md", "skills/gestures/SKILL.md"]
+  },
+  {
+    "repo": "LottieFiles/motion-design-skill",
+    "author": "LottieFiles",
+    "commit": "d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "feeling and weight turned into paths and timing",
+    "files": [
+      "skills/motion-design/director/disney-principles.md",
+      "skills/motion-design/director/emotion-mapping.md",
+      "skills/motion-design/patterns/ambient-continuous.md",
+      "skills/motion-design/reference/troubleshooting.md"
+    ]
+  }
+]

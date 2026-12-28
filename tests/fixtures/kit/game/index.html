@@ -1,0 +1,176 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stand: a game</title>
+<style>
+body{margin:0;background:#1d1b1b;color:#f3e9dc;font:17px/1.4 Georgia,serif}
+section{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:auto}
+canvas{display:block;width:100%;flex:1;min-height:0;max-height:70dvh}
+.rule{margin:0;padding:12px 16px 0;font-size:19px}
+.said{margin:0;padding:2px 16px 0;min-height:2.9em;color:#d8c3a5}
+.hands{display:flex;gap:12px;align-items:center;padding:4px 16px 20px}
+button{font:inherit;color:inherit;min-height:64px;border:1px solid #8d7b68;border-radius:8px;background:none;padding:0 18px}
+[data-part=press]{flex:1;background:#f3e9dc;color:#1d1b1b;border-color:#f3e9dc;touch-action:pan-y}
+[data-game=done] [data-part=press]{flex:none;min-height:48px;background:none;color:inherit;border-color:#8d7b68}
+[data-part=calm][aria-pressed=true]{background:#6d4a2a}
+button:focus-visible{outline:3px solid #ffc53a;outline-offset:3px}
+</style>
+<section data-game="waiting">
+<canvas data-part="picture" role="img" aria-label="A smithy. Three hooks on a board, a coat on the third one."></canvas>
+<p class="rule">Strike while the iron is yellow.</p>
+<p class="said" data-part="said" role="status"></p>
+<div class="hands"><button data-part="press" hidden>Start</button><button data-part="calm" hidden>Without hurry</button></div>
+</section>
+<script type="module">
+import { game } from "../../../site/game.mjs";
+import { clamp, dice, mix, smooth } from "../../../site/motion.mjs";
+import { stand } from "../stand.mjs";
+import { right, rule, wrong } from "./play.mjs";
+
+const canvas = document.querySelector("canvas"), g = canvas.getContext("2d");
+const path = (points, close = true) => { g.beginPath(); for (const [x, y] of points) g.lineTo(x, y); if (close) g.closePath(); };
+const fill = (colour) => { g.fillStyle = colour; g.fill(); };
+const line = (colour, width) => { g.strokeStyle = colour; g.lineWidth = width; g.lineCap = g.lineJoin = "round"; g.stroke(); };
+
+// The colours of iron. Every step is also darker or lighter than the last, for eyes that see no red.
+const GLOW = [[0, 58, 57, 60], [0.22, 74, 44, 40], [0.36, 124, 30, 18], [0.5, 178, 40, 15], [0.62, 222, 84, 16], [0.72, 240, 120, 20], [0.75, 255, 186, 40], [0.9, 255, 226, 110], [1, 255, 251, 232]];
+function iron(heat) {
+  const i = clamp(GLOW.findIndex(([h]) => h >= heat), 1, GLOW.length - 1), a = GLOW[heat > 1 ? GLOW.length - 1 : i - 1], b = GLOW[heat > 1 ? GLOW.length - 1 : i];
+  const t = clamp((heat - a[0]) / (b[0] - a[0] || 1));
+  return `rgb(${[1, 2, 3].map((k) => Math.round(mix(a[k], b[k], t))).join()})`;
+}
+// The bar: straight at the tongs, then bent down round the horn, a sixth of the way with every blow. Cold blows leave a kink.
+function bar({ bend, marks }, length = 150) {
+  const points = [[0, 0]], n = 48;
+  for (let i = 1, a = 0, [x, y] = [0, 0]; i <= n; i++) {
+    if (i / n > 0.5) a += ((bend / 6) * 3.6) / (n / 2);
+    for (const [k, f] of marks.entries()) if (i === Math.round(f * 0.9 * n)) a += k % 2 ? 0.45 : -0.45;
+    points.push([(x -= (Math.cos(a) * length) / n), (y += (Math.sin(a) * length) / n)]);
+  }
+  return points;
+}
+function drawBar(s) {
+  const p = bar(s);
+  for (const [grow, dark] of [[2.5, true], [0, false]])
+    for (let i = 1; i < p.length; i++) {
+      const f = i / (p.length - 1);
+      path([p[i - 1], p[i]], false);
+      line(dark ? "#141111" : iron(s.glow * smooth((f - 0.1) / 0.4)), mix(19, 12, f) + grow);
+    }
+  for (const f of s.marks) { // where cold blows left a dent
+    const [x, y] = p[Math.round(f * 0.9 * 48)];
+    g.beginPath(); g.ellipse(x, y, 6, 4, 0.6, 0, 7); fill("#0b0909c0");
+  }
+}
+function light(x, y, r, rgb, strength) {
+  const c = g.createRadialGradient(x, y, 0, x, y, r);
+  c.addColorStop(0, `rgba(${rgb},${strength})`); c.addColorStop(0.4, `rgba(${rgb},${strength * 0.35})`); c.addColorStop(1, `rgba(${rgb},0)`);
+  g.globalCompositeOperation = "lighter"; g.fillStyle = c; g.fillRect(x - r, y - r, 2 * r, 2 * r); g.globalCompositeOperation = "source-over";
+}
+const stones = Array.from({ length: 34 }, ((d) => () => [d() * 128 - 2, d() * 20, 7 + d() * 8, d()])(dice(4)));
+
+function draw(s, { is, paused, still, seconds }) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * r) || canvas.height !== Math.round(h * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+  const u = Math.min(w / 375, h / 430), time = still ? 0 : seconds;
+  g.setTransform(r * u, 0, 0, r * u, (r * (w - 375 * u)) / 2, (r * (h - 430 * u)) / 2);
+  const waiting = is === "waiting", ended = is === "done" || s.over, home = waiting ? 1 : ended ? smooth((s.since - 0.35) / 0.8) : 0;
+  const place = still ? (s.fire ? 0 : 1) : s.place;
+
+  // The room: a wall of rough stones, the floor, the light of the fire on both.
+  g.fillStyle = "#39332f"; g.fillRect(-400, -200, 1200, 900);
+  const d = dice(9);
+  for (let y = -10; y < 330; y += 26) for (let x = -390 + (y % 52 ? 0 : 24); x < 780; x += 50) { g.fillStyle = `rgba(${d() > 0.5 ? "255,225,190" : "0,0,0"},${0.02 + d() * 0.05})`; g.beginPath(); g.roundRect(x + d() * 3, y + d() * 3, 44, 21, 5); g.fill(); }
+  g.fillStyle = "#211d1b"; g.fillRect(-400, 372, 1200, 400);
+  light(64, 300, 340, "255,120,40", waiting ? 0.34 : 0.42 + 0.03 * Math.sin(time * 5.3) + 0.02 * Math.sin(time * 8.9));
+
+  // The board with three places.
+  g.fillStyle = "#17120f"; g.fillRect(28, 58, 322, 34); g.fillStyle = "#6b4a30"; g.fillRect(26, 52, 322, 34);
+  for (let i = 0; i < 7; i++) { path([[28, 56 + i * 4.4], [150, 57.5 + i * 4.2], [346, 55.5 + i * 4.5]], false); line(`rgba(30,16,8,${0.18 + 0.12 * (i % 3)})`, 1); }
+  for (const x of [78, 178, 290]) for (const y of [62, 76]) { g.beginPath(); g.arc(x, y, 2.2, 0, 7); fill("#1a1009"); }
+  const hook = (x, y, turn, scale, what) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(scale, scale); drawBar(what); g.restore(); };
+  const old = { bend: 6, glow: 0, marks: [] };
+  hook(78, 58, -Math.PI / 2, 0.55, old); hook(178, 58, -Math.PI / 2, 0.55, old);
+  // On the first an apron, on the second a horseshoe.
+  g.save(); g.translate(4, 10);
+  path([[86, 104], [66, 124], [70, 152], [52, 164], [50, 240], [118, 240], [118, 164], [102, 152], [106, 124]]); fill("#7d5433"); line("#4e321d", 2);
+  path([[60, 190], [108, 190], [106, 216], [62, 216]]); line("#4e321d", 2);
+  g.restore();
+  g.beginPath(); g.arc(189, 136, 18, Math.PI * 0.8, Math.PI * 2.2); line("#17161a", 13); line("#6d696b", 9);
+  for (let i = 0; i < 6; i++) { const a = Math.PI * (0.95 + i * 0.22); g.beginPath(); g.arc(189 + 18 * Math.cos(a), 136 + 18 * Math.sin(a), 1.5, 0, 7); fill("#17161a"); }
+
+  // The hearth.
+  g.fillStyle = "#574a42"; g.fillRect(-400, 322, 540, 130);
+  for (let y = 324; y < 450; y += 18) for (let x = -390 + (y % 36 ? 0 : 18); x < 128; x += 37) { g.fillStyle = `rgba(${d() > 0.4 ? "120,60,40" : "20,14,12"},${0.25 + d() * 0.25})`; g.fillRect(x, y, Math.min(34, 138 - x), 15); }
+  const flames = waiting ? 0.35 : 1;
+  for (let i = 0; i < 6; i++) {
+    const x = 18 + i * 18, tall = flames * (24 + 14 * Math.sin(i * 2.1 + 1) + 8 * Math.sin(time * (6 + i) + i * 3)), lean = 5 * Math.sin(time * 3 + i);
+    g.beginPath(); g.moveTo(x - 11, 312); g.quadraticCurveTo(x - 9, 312 - tall * 0.6, x + lean, 312 - tall); g.quadraticCurveTo(x + 10, 312 - tall * 0.5, x + 11, 312); fill(i % 2 ? "#ff9d2ecc" : "#e2560fcc");
+  }
+  const coals = (from, to) => { for (const [x, y, size, hot] of stones.slice(from, to)) { path([[x - size, 312 + y], [x - size * 0.4, 304 + y - size * 0.4], [x + size * 0.7, 306 + y - size * 0.2], [x + size, 316 + y], [x, 322 + y]]); fill(hot > 0.62 ? "#f58a17" : hot > 0.3 ? "#a52a10" : "#2a1c1a"); } };
+  coals(0, 20);
+
+  // The anvil on its block, the horn towards the fire.
+  g.fillStyle = "#4c3626"; g.fillRect(214, 380, 112, 90); for (let x = 220; x < 326; x += 13) { path([[x, 384], [x + 2, 460]], false); line("#2c1d13", 1.5); }
+  path([[166, 322], [206, 316], [212, 313], [336, 313], [336, 334], [304, 342], [292, 360], [312, 384], [226, 384], [246, 360], [236, 344], [208, 338]]); fill("#4b4b50"); line("#17161a", 2.5);
+  path([[212, 315], [334, 315]], false); line("#a7a3a0", 3); path([[172, 322], [206, 318]], false); line("#8d8987", 2);
+
+  // The iron: in the coals, on the horn, at last on the wall.
+  if (!waiting) {
+    const x = mix(mix(206, 300, place), 290, home), y = mix(mix(286, 303, place), 58, home), turn = mix(mix(-0.1, 0, place), -Math.PI / 2, home), size = mix(1.15, 0.8, home), over = mix(-1, 1, place);
+    const tip = bar(s)[36];
+    if (home < 1) { g.save(); g.globalAlpha = 1 - home; for (const k of [-3, 3]) { path([[x - 14, y + k], [x + 24, y + k * 0.4], [x + 60, y + k * 3 - 6], [x + 190, y + k * 5 - 26]], false); line("#17161a", 7); line("#6b6765", 3.5); } g.restore(); }
+    light(x + tip[0] * size, y + tip[1] * size * over, 40 + 95 * s.glow, "255,130,40", clamp(s.glow - 0.3) * 0.8);
+    g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size * over); drawBar(s); g.restore(); // in the fire the bend looks up
+  } else hook(290, 58, -Math.PI / 2, 0.8, old);
+  coals(20, 34);
+
+  // The coat is what it was made for.
+  const coat = waiting ? 1 : smooth((home - 0.85) / 0.15);
+  if (coat) {
+    g.save(); g.globalAlpha = coat; g.translate(307, 140);
+    path([[-9, 0], [-30, 12], [-44, 104], [-29, 107], [-25, 60], [-27, 158], [27, 158], [25, 60], [29, 107], [44, 104], [30, 12], [9, 0]]); fill("#2f5d62"); line("#173033", 2.5);
+    path([[-9, 0], [0, 44], [9, 0], [0, -6]]); fill("#1c3b3f"); path([[0, 44], [0, 156]], false); line("#173033", 2);
+    for (const y of [62, 88, 114]) { g.beginPath(); g.arc(6, y, 2.6, 0, 7); fill("#d9b36a"); }
+    path([[-6, 0], [0, -12], [6, 0]], false); line("#173033", 2.5);
+    g.restore();
+  }
+
+  // The hammer is on the iron in the first picture after letting go, and rises again.
+  if (!waiting && home < 1) {
+    const up = still ? 1 : smooth(s.since / 0.4);
+    g.save(); g.globalAlpha = (1 - home) * 1; g.translate(392, 262); g.rotate(mix(-0.09, 0.36, up));
+    g.fillStyle = "#7b5636"; g.fillRect(-206, -5, 230, 10); g.fillStyle = "#17161a"; g.fillRect(-222, -30, 34, 64); g.fillStyle = "#77757a"; g.fillRect(-220, -28, 30, 60); g.fillStyle = "#a9a6a8"; g.fillRect(-220, 26, 30, 6);
+    g.restore();
+    if (s.since < 0.28 && !still) {
+      const q = dice(s.blows * 7 + s.misses), much = s.last === "cold" ? 4 : s.last === "white" ? 26 : 14, t = s.since / 0.28;
+      for (let i = 0; i < much; i++) { const a = -Math.PI * q(), far = 20 + 70 * q(), a0 = far * (0.3 + t * 0.7), x = 182 + Math.cos(a) * a0, y = 300 + Math.sin(a) * a0 * 0.7 + 30 * t * t; path([[x, y], [x + Math.cos(a) * 9 * (1 - t), y + Math.sin(a) * 7 * (1 - t)]], false); line(s.last === "cold" ? "#b9b4b0" : "#ffe27a", 2.4); }
+    }
+  }
+  if (paused) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#1d1b1ba0"; g.fillRect(0, 0, canvas.width, canvas.height); }
+}
+
+const smith = game(document.querySelector("section"), rule, { draw, settle: 1.4, words: { playing: "Hold in the fire", done: "Once more" } });
+addEventListener("resize", smith.show);
+const at = (seconds, player = right, more = {}) => smith.play(player.inputs, { seconds, calm: false, ...more });
+// A player as a function: sees the iron, lets go too early twice, then learns.
+function clumsy() {
+  let next = 0.5;
+  return (s, seconds) => {
+    if (!s.fire) return seconds > next && ["down"];
+    if (s.heat < (s.misses < 2 ? 0.45 : 0.82)) return;
+    next = seconds + 0.7;
+    return ["up"];
+  };
+}
+stand({
+  states: {
+    waiting: () => { at(0); smith.leave(); },
+    "playing": (t) => at(t * 23),
+    "the blow": (t) => at(14.1 + t),
+    "too cold": () => at(3.05, wrong),
+    paused: () => { at(8.1); smith.pause(); },
+    "without hurry": () => smith.play([[1, "tap"]], { calm: true, seconds: 9 }),
+    "done, crooked": () => smith.play(clumsy(), { calm: false }),
+  },
+  changes: ["playing", "the blow"],
+  moments: { playing: [0, 0.18, 0.6, 1], "the blow": [0, 0.06, 0.2, 1] },
+});
+</script></html>

@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sound</title>
+<script type="module">
+// Two worked sounds. One stroke: a glass marble let go above a floor tile. One bed: a pan of water that comes to the boil.
+import { stand } from "../stand.mjs";
+import { band, bubble, endless, even, finish, knock, mixer, silence, swells } from "../../../site/kit/sound.mjs";
+import { dice, mix } from "../../../site/kit/motion.mjs";
+
+// The marble is far too small to be heard itself: what rings is the tile. Every bounce keeps about 0.74 of the speed,
+// so the gaps shrink by the same share, and the blows get softer and duller together.
+const TILE = [[1, 0.03, 1], [1.83, 0.02, 0.55], [2.94, 0.012, 0.5], [4.4, 0.007, 0.3]];
+function marble(rate, seed) {
+  const roll = dice(seed * 41);
+  const out = silence(rate, 2.1);
+  const f = 1240 * (1 + 0.04 * (roll() - 0.5));
+  for (let at = 0.002, gap = 0.42, force = 1; at < 1.95 && force > 0.03; at += gap, gap *= 0.74, force *= 0.74) {
+    knock(out, rate, { at, f, modes: TILE, force, click: 0.5, roll });
+    gap *= 0.97 + 0.06 * roll();
+  }
+  return finish(out, rate, -9);
+}
+
+// A pan sings before it boils: tiny bubbles are born on the hot floor and collapse at once, high and dense. Then large ones rise.
+function singing(rate, seed) {
+  const s = 13;
+  const roll = dice(seed + 300);
+  const out = endless(rate, s, (x) => {
+    band(x, rate, { long: s + 1, f: 3100, q: 0.6, gain: 0.5, env: swells(s, 1.9, 0.35, roll), roll });
+    band(x, rate, { long: s + 1, f: 760, q: 2.2, gain: 0.35, env: swells(s, 2.7, 0.2, roll), roll });
+  });
+  for (let k = 0; k < 900; k++) bubble(out, rate, { at: roll() * s, f: mix(1700, 5200, roll()), fall: 0.0035, rise: 20, gain: 0.05 + 0.3 * roll() ** 3, wrap: true });
+  return even(out);
+}
+function rolling(rate, seed) {
+  const s = 17;
+  const roll = dice(seed + 700);
+  const push = swells(s, 0.9, 0.35, roll);
+  const out = endless(rate, s, (x) => {
+    band(x, rate, { long: s + 1, f: 420, q: 0.7, gain: 0.5, env: push, roll });
+    band(x, rate, { long: s + 1, f: 1500, q: 0.6, gain: 0.3, env: (t) => push(t) ** 2, roll });
+  });
+  for (let at = 0; at < s; at += -Math.log(1 - roll() * 0.999) / (14 + 22 * push(at))) {
+    const f = mix(240, 1300, roll() ** 1.6);
+    bubble(out, rate, { at, f, rise: 2 + 5 * roll(), gain: (0.12 + 0.75 * roll() ** 3) * (0.4 + push(at)), wrap: true });
+  }
+  return even(out);
+}
+const SOUNDS = { marble: { make: marble, takes: 4 }, singing: { make: singing, bed: true }, rolling: { make: rolling, bed: true } };
+
+// The mixer is measured, not the bare samples: this is what a reader hears.
+const heard = (seconds, act) => ({ seconds, make: (context) => act(mixer(context, SOUNDS)) });
+// The scroll as the page would send it, one position every 0.6 s: cold water, singing, a rolling boil, the flame off.
+const heat = (m) => {
+  for (let k = 0; k <= 10; k++) {
+    const hot = k > 8 ? 0 : Math.min(1, (k + 2) / 8);
+    const when = { at: k * 0.6, slow: k ? undefined : 0.01 }; // the scene is open already when the sound begins
+    m.bed("singing", hot * (1 - 1.5 * Math.max(0, hot - 0.5)), when);
+    m.bed("rolling", Math.max(0, hot - 0.4) / 0.6, when);
+  }
+};
+// The bare bed, to hear and measure whether its end runs on into its start.
+const seam = (context) => {
+  const samples = rolling(context.sampleRate / 2, 1);
+  const buffer = context.createBuffer(1, samples.length, context.sampleRate / 2);
+  buffer.copyToChannel(samples, 0);
+  const source = new AudioBufferSourceNode(context, { buffer });
+  source.connect(context.destination);
+  source.start();
+};
+stand({
+  sounds: {
+    marble: heard(2.2, (m) => m.hit("marble")),
+    "marble, softly": heard(2.2, (m) => m.hit("marble", { force: 0.35 })),
+    "the pan comes to the boil": heard(9, heat),
+    "rolling boil, bare": { seconds: 17, loop: true, make: seam },
+  },
+});
+</script></html>

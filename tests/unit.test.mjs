@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dice, Follower, path, span } from "../kit/motion.mjs";
-import { checkAssets } from "../tools/assets.mjs";
+import { problems, projects } from "../scripts/third-party.mjs";
+import { checkAssets, ROUTES } from "../tools/assets.mjs";
 import { options, sizes } from "../tools/browser.mjs";
+import { gate } from "../tools/gate.mjs";
+import { fingerprint } from "../tools/proof.mjs";
 
 test("the follower arrives without passing its target, at any frame rate", () => {
   for (const dt of [1 / 120, 1 / 60, 1 / 20, 0.1]) {
@@ -71,6 +75,11 @@ test("gaps in the asset list are named", () => {
     [(l) => (l.assets[1].states = ["stand"]), /walker: a character needs more than one action/],
     [(l) => delete l.assets[2].fallback, /bell: has no fallback/],
     [(l) => delete l.assets[1].example, /walker: names no real example/],
+    [(l) => Object.assign(l.assets[1], { route: "game", fact: "f1", states: ["waiting", "done"] }), /walker: a game needs its rule/],
+    [
+      (l) => Object.assign(l.assets[1], { route: "game", fact: "f1", rule: "Catch it.", states: ["playing"] }),
+      /walker: a game needs the state "waiting"/,
+    ],
     [(l) => (l.shared = { files: ["lamp.mjs"], budget_kb: 5 }), /lamp.mjs is shared; list it only there/],
     [(l) => (l.shared = { files: ["look.mjs"], budget_kb: 5 }), /shared: look.mjs does not exist/],
     [(l) => delete l.assets[0].seen, /lamp: nobody but the maker/],
@@ -94,3 +103,150 @@ test("a made picture of something real under an open licence is fine", () =>
     ),
     "",
   ));
+
+test("work of other projects is whole, unchanged, licensed and thanked", () => {
+  assert.deepEqual(problems(), []);
+  const notices = readFileSync("THIRD_PARTY_NOTICES.md", "utf8");
+  for (const p of projects()) assert.ok(p.licences.length && notices.includes(`github.com/${p.repo}/tree/${p.commit}`), p.repo);
+});
+
+// The gates: evidence must exist and belong to the files that ship.
+const run = () => {
+  const work = mkdtempSync(join(tmpdir(), "untold-gate-"));
+  const put = (name, value) => {
+    mkdirSync(join(work, name, ".."), { recursive: true });
+    writeFileSync(join(work, name), typeof value === "string" ? value : JSON.stringify(value));
+  };
+  return { work, put, site: () => fingerprint(join(work, "site")) };
+};
+test("a gate stays closed until its evidence is there", () => {
+  const { work, put } = run();
+  assert.match(gate(work, "read")[0], /facts.json is missing/);
+  put("studio/facts.json", [
+    { id: "a", fact: "It rains.", source: "line 1" },
+    { id: "a", fact: "It stops." },
+  ]);
+  assert.deepEqual(gate(work, "read"), ['fact "a": id is missing or used twice', 'fact "a": has no source']);
+  put("studio/facts.json", { facts: [{ id: "a", fact: "It rains.", source: "line 1" }] });
+  assert.deepEqual(gate(work, "read"), []);
+  put("studio/ideas/one.md", "an idea");
+  assert.equal(gate(work, "story").length, 2);
+  put("studio/ideas/two.md", "another");
+  put("studio/ideas/choice.md", "the second, because …");
+  assert.deepEqual(gate(work, "story"), []);
+  put("studio/plan.md", "The story in one sentence.");
+  assert.match(gate(work, "plan").join(), /"go" must be/);
+});
+test("a chosen pack that no brief names keeps the build closed", () => {
+  const { work, put } = run();
+  put("studio/state.json", { go: "without", packs: ["look", "juggling"] });
+  assert.match(gate(work, "plan").join(), /there is no pack "juggling"/);
+  put("studio/state.json", { go: "without", packs: ["look", "sound"] });
+  put("studio/rounds/0/shots.json", { files: "x", sizes: ["375"], errors: [] });
+  assert.match(gate(work, "build").join(), /briefs\/ is empty/);
+  put("studio/briefs/builder.md", "Read studio/packs/look/PACK.md and third_party/obra__superpowers/nothing.md");
+  assert.deepEqual(gate(work, "build"), [
+    'pack "sound" was chosen, but no brief names packs/sound/PACK.md',
+    "studio/briefs/builder.md: third_party/obra__superpowers/nothing.md does not exist",
+  ]);
+  put("studio/briefs/builder.md", "Read studio/packs/look/PACK.md");
+  put("studio/briefs/maker-bell.md", "Read studio/packs/sound/PACK.md");
+  assert.deepEqual(gate(work, "build"), []);
+});
+test("a round counts only with a verdict, and a repair only when a later round saw that it is gone", () => {
+  const { work, put } = run();
+  const round = (n, critic) => {
+    put(`studio/rounds/${n}/shots.json`, { files: "x", sizes: ["375"], errors: [] });
+    put(`studio/rounds/${n}/check.json`, { files: "x", must: {} });
+    if (critic) put(`studio/rounds/${n}/critic.md`, critic);
+  };
+  round(0); // the riskiest part needs no critic
+  round(1, "NO VERDICT: one folder was empty.");
+  round(2, "disposition: recapture\nThe folder X is empty.");
+  assert.deepEqual(gate(work, "judge"), [
+    'round 1: critic.md must start with "disposition: " and one of ship, fix, rebuild, recapture',
+    "round 2: the critic had no usable pictures; take them again and ask a new critic",
+    'round 2: critic.md has no line "pick: X", "pick: Y" or "pick: no difference"',
+  ]);
+  round(1, "disposition: fix\nThe lid floats.");
+  round(2, "disposition: ship\npick: Y\nThe kettle is heavier now.");
+  assert.deepEqual(gate(work, "judge"), ["round 1: the critic asked for changes, but studio/findings.json holds none of them"]);
+  const lid = { id: "lid", round: 1, kind: "repair", what: "the lid floats", state: "open" };
+  put("studio/findings.json", [lid]);
+  assert.deepEqual(gate(work, "judge"), ['finding "lid": still open']);
+  put("studio/findings.json", [{ ...lid, state: "done", gone_in: 1 }]);
+  assert.match(gate(work, "judge")[0], /no later round saw/);
+  put("studio/findings.json", [{ ...lid, state: "parked" }]);
+  assert.match(gate(work, "judge")[0], /without a reason/);
+  put("studio/findings.json", [
+    { ...lid, state: "done", gone_in: 2 },
+    { id: "steam", round: 1, kind: "polish", state: "open" },
+  ]);
+  assert.deepEqual(gate(work, "judge"), []);
+  put("site/index.html", "<h1>one</h1>");
+  assert.match(gate(work, "release").join(), /finding "steam": still open/);
+});
+test("only files that were pictured and checked as they are may ship", () => {
+  const { work, put, site } = run();
+  put("site/index.html", "<h1>one</h1>");
+  put("studio/report.md", "Done.");
+  const evidence = () => {
+    put("studio/rounds/1/shots.json", { files: site(), sizes: ["375", "430", "1440"], errors: [] });
+    put("studio/rounds/1/check.json", { files: site(), must: {} });
+  };
+  assert.equal(gate(work, "release").length, 4);
+  evidence();
+  assert.deepEqual(gate(work, "release"), []);
+  put("site/index.html", "<h1>one!</h1>");
+  assert.equal(gate(work, "release").length, 4, "one changed letter closes the gate");
+  evidence();
+  put("studio/rounds/1/check.json", { files: site(), must: { "text covered": ["x"] } });
+  assert.deepEqual(gate(work, "release"), ["the fixed checks found: text covered"]);
+});
+test("an asset that changed after its stand must go back to it", () => {
+  const { work, put } = run();
+  put("site/kettle.mjs", "export const build = 1;");
+  put("studio/assets.json", { assets: [{ id: "kettle", route: "model", files: ["kettle.mjs"], seen: "critic, round 1" }] });
+  assert.match(gate(work, "assets")[0], /never on its stand/);
+  const files = fingerprint(join(work, "site"), [join(work, "site/kettle.mjs")]);
+  put("studio/stands/kettle/stand.json", { files, must: [] });
+  assert.deepEqual(gate(work, "assets"), []);
+  put("site/kettle.mjs", "export const build = 2;");
+  assert.deepEqual(gate(work, "assets"), ["kettle: changed since it was on its stand"]);
+  const pond = { id: "pond", route: "effect", stand: "page" };
+  put("studio/assets.json", { assets: [pond] });
+  assert.match(gate(work, "assets")[0], /must name the round/);
+  put("studio/assets.json", { assets: [{ ...pond, seen: "critic, round 1" }] });
+  assert.deepEqual(gate(work, "assets"), []);
+});
+test("every route whose result somebody makes ends on a stand", () => {
+  const { work, put } = run();
+  for (const route of ROUTES.filter((r) => !["photo", "type"].includes(r))) {
+    put("studio/assets.json", { assets: [{ id: "one", route, files: ["one.mjs"], seen: "critic, round 1" }] });
+    assert.match(gate(work, "assets").join(), /never on its stand/, route);
+  }
+});
+test("the command installs, removes, starts a run and refuses to overwrite one", () => {
+  const dir = mkdtempSync(join(tmpdir(), "untold-cli-"));
+  const untold = (...args) => spawnSync(process.execPath, ["tools/untold.mjs", ...args], { encoding: "utf8" });
+  assert.equal(untold("--version").stdout.trim(), readFileSync("VERSION", "utf8").trim());
+  assert.equal(untold("install", "--project", dir).status, 0);
+  const skills = ["untern-story-site", "untern-story-asset", "untern-story-review"];
+  for (const place of [".claude/skills", ".agents/skills"].flatMap((p) => skills.map((s) => join(p, s)))) {
+    const skill = readFileSync(join(dir, place, "SKILL.md"), "utf8");
+    const studio = skill.match(/The studio is in `([^`]+)`/)[1];
+    assert.ok(existsSync(join(studio, "studio/lead.md")), "the installed skill finds the studio");
+  }
+  assert.equal(untold("install", "--project", dir, "--to", "nothing").status, 2);
+  untold("install", "--project", dir, "--remove");
+  assert.ok(!existsSync(join(dir, ".claude/skills/untern-story-site")));
+  writeFileSync(join(dir, "note.md"), "I mend umbrellas.");
+  assert.match(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).stdout, /Say this to your agent/);
+  assert.equal(untold("status", join(dir, "run")).status, 1);
+  assert.equal(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).status, 2);
+  assert.equal(untold("methods", "--n", "3").stdout.trim().split("\n").length, 5, "three methods, an empty line, the credit");
+  const all = untold("methods", "--n", "500").stdout;
+  assert.match(all, /^Assumption Reversal: /m);
+  assert.doesNotMatch(all, /^Idea Hot Potato: /m, "methods that need a group are left out");
+  assert.equal(untold("dance").status, 2);
+});

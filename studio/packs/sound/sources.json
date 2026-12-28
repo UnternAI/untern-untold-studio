@@ -1,0 +1,31 @@
+[
+  {
+    "repo": "owoevan-dev/sfx-skill",
+    "author": "sfx-skill contributors",
+    "commit": "c28bc08c4242a95b73c959f5f8fca47b953f7ab7",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "notice_file": "THIRD_PARTY_NOTICES.md",
+    "why": "how a sound is built from layers, and how material, size and force are heard, with the research behind it",
+    "files": ["skills/sound-effects/references/sound-design.md"]
+  },
+  {
+    "repo": "maximilianfeix/plinkfx",
+    "author": "Maximilian Feix",
+    "commit": "0ddad9d12aefa6a892c9089eeb1c3d7325c3fdf3",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "notice_file": "LICENSE-SOUNDS",
+    "why": "recipes for doors, glass, wood, water and weather (CC0), which recipe() in kit/sound.mjs plays; that function is a shorter version of its synthesizer",
+    "files": ["src/core/types.ts", "library/mechanic.ts", "library/nature.ts", "library/world.ts"]
+  },
+  {
+    "repo": "taikiishii/nature_sound",
+    "author": "Taiki Ishii",
+    "commit": "dc608fc4cc9378f899443215e7d5e3799a817932",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "sea, wind, rain, crickets, fire and a brook, made in the browser from noise and small bubbles",
+    "files": ["index.html"]
+  }
+]

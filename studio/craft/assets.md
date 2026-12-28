@@ -4,18 +4,21 @@ An asset is anything that has to be made or found before the page can show it: a
 
 ## Choose the route by what the story asks
 
-| The story needs | Route | Notes |
-|---|---|---|
-| a thing seen from several sides, opened, or taken apart | `model`: 3D built in code | see `space.md`; true size, real parts |
-| a flat world: figures, clothes, signs, maps, plants | `drawing`: SVG or canvas in code | one line weight, one way of shading |
-| something you could touch: paper, wood, cloth, skin of a wall | `surface`: texture drawn in code from a seed | breaks up every plain area |
-| weather, light, water, smoke, a crowd | `effect`: shader or many small copies | must rest and must have a still picture |
-| somebody who acts: walks, waits, waves, is startled | `character`: a jointed figure in 2D or 3D, or a sheet of frames | every action the story uses, not only standing |
-| this very person, place, building or old object | `photo`: the owner's own, or openly licensed | never generated, never "something like it" |
-| a mood or a scene no camera saw and code cannot draw well | `painted`: made with an image model | only if there is one and the owner allows it; see below |
-| an amount, a comparison, how something works | `diagram`: drawn from the fact sheet | every number has a fact id |
-| a thing you know by its sound | `sound`: made in code, or an openly licensed recording | off until asked for; the story works without it |
-| a voice in the words | `type`: open typefaces | check every letter and accent of the language |
+| The story needs | Route | Pack | Notes |
+|---|---|---|---|
+| a thing seen from several sides, opened, or taken apart | `model`: 3D built in code | `object-3d` | true size, real parts; light and phone budget in `space.md` |
+| a flat world: figures, clothes, signs, maps, plants | `drawing`: SVG or canvas in code | `drawing` | one hand: two line weights, one way of shading, one light |
+| something you could touch: paper, wood, cloth, skin of a wall | `surface`: texture drawn in code from a seed |  | breaks up every plain area |
+| weather, light, water, smoke, a crowd | `effect`: shader or many small copies | `effects` | must rest and must have a still picture |
+| somebody who acts: walks, waits, waves, is startled | `character`: a jointed figure in 2D or 3D, or a sheet of frames | `character` | every action the story uses, not only standing |
+| this very person, place, building or old object | `photo`: the owner's own, or openly licensed |  | never generated, never "something like it" |
+| a mood or a scene no camera saw and code cannot draw well | `painted`: made with an image model | `painted` | only if there is one and the owner allows it; see below |
+| an amount, a comparison, how something works | `diagram`: drawn from the fact sheet | `diagram` | every number has a fact id |
+| a thing you know by its sound | `sound`: made in code, or an openly licensed recording | `sound` | off until asked for; the story works without it |
+| something the visitor should try with their own hand | `game`: one rule from the subject, 20 to 60 seconds | `mini-game` | nobody has to play it; the scene is complete without |
+| a voice in the words | `type`: open typefaces | `look` | check every letter and accent of the language |
+
+The pack (`packs/<pack>/PACK.md`) says how to make it, with guides and code from people who do this well.
 
 When two routes would do: take the true one before the pretty one, then the one with the fewest files, then the one that can change with the scroll.
 
@@ -31,9 +34,9 @@ Before anything is made, the lead writes `studio/assets.json`. Three to seven as
   "shared": { "files": ["look.mjs"], "budget_kb": 30 },
   "assets": [
     {
-      "id": "watch", "hero": true, "route": "model", "scenes": ["night", "peak"], "fact": "f3", "example": "a hand-wound watch of the 1950s, 34 mm",
-      "why": "the hair lies on its wheel", "states": ["face", "back", "wheel swinging"],
-      "files": ["watch.mjs"], "budget_kb": 60, "fallback": "still/night.jpg",
+      "id": "kettle", "hero": true, "route": "model", "scenes": ["night", "peak"], "fact": "f3", "example": "an enamel stove kettle of the 1930s, 21 cm",
+      "why": "it is the first thing awake in the house", "states": ["cold", "singing", "lid off"],
+      "files": ["kettle.mjs"], "budget_kb": 60, "fallback": "still/night.jpg",
       "made": "own", "status": "planned"
     }
   ]
@@ -45,6 +48,8 @@ Before anything is made, the lead writes `studio/assets.json`. Three to seven as
 - `fact`: the fact it rests on. An asset without one needs a `why` that survives the question "would the page be poorer without it?".
 - `example`: the real thing its proportions come from.
 - `made`: `own`, `owner` (given by the owner), `licensed` (add `author`, `licence`, `source`), or `generated` (add `label`, the word the page uses for it, such as "illustration").
+- `stand`: only for the world itself, such as water, a stage or a sky, which cannot stand alone: `"stand": "page"`. It is looked at on the page, and `seen` names the round and who looked.
+- `rule`: for a game only, its one rule in one sentence.
 - `fallback`: what a reader gets without scripts, without 3D, with less motion, or without sound. Still pictures are taken by the builder from the finished scene; they must exist before the release.
 
 ## One world

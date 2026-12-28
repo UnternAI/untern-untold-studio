@@ -1,0 +1,28 @@
+name: A page came out weak
+description: The run worked, but the result is not good. The most useful report there is.
+title: "page: "
+labels: [page]
+body:
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: What you handed in. Remove private things, or describe it.
+    validations: { required: true }
+  - type: textarea
+    id: weak
+    attributes:
+      label: What is weak, and where
+      description: The scene and the size, such as "third stop at 375 px". Drag the contact sheet in here.
+    validations: { required: true }
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `untold status <folder>`
+      render: text
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and model
+      placeholder: Claude Code, and the model you used
+    validations: { required: true }
