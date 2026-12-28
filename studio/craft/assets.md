@@ -7,13 +7,13 @@ An asset is anything that has to be made or found before the page can show it: a
 | The story needs | Route | Pack | Notes |
 |---|---|---|---|
 | a thing seen from several sides, opened, or taken apart | `model`: 3D built in code | `object-3d` | true size, real parts; light and phone budget in `space.md` |
-| a flat world: figures, clothes, signs, maps, plants | `drawing`: SVG or canvas in code |  | one line weight, one way of shading |
+| a flat world: figures, clothes, signs, maps, plants | `drawing`: SVG or canvas in code | `drawing` | one hand: two line weights, one way of shading, one light |
 | something you could touch: paper, wood, cloth, skin of a wall | `surface`: texture drawn in code from a seed |  | breaks up every plain area |
 | weather, light, water, smoke, a crowd | `effect`: shader or many small copies | `effects` | must rest and must have a still picture |
 | somebody who acts: walks, waits, waves, is startled | `character`: a jointed figure in 2D or 3D, or a sheet of frames | `character` | every action the story uses, not only standing |
 | this very person, place, building or old object | `photo`: the owner's own, or openly licensed |  | never generated, never "something like it" |
 | a mood or a scene no camera saw and code cannot draw well | `painted`: made with an image model | `painted` | only if there is one and the owner allows it; see below |
-| an amount, a comparison, how something works | `diagram`: drawn from the fact sheet |  | every number has a fact id |
+| an amount, a comparison, how something works | `diagram`: drawn from the fact sheet | `diagram` | every number has a fact id |
 | a thing you know by its sound | `sound`: made in code, or an openly licensed recording | `sound` | off until asked for; the story works without it |
 | something the visitor should try with their own hand | `game`: one rule from the subject, 20 to 60 seconds | `mini-game` | nobody has to play it; the scene is complete without |
 | a voice in the words | `type`: open typefaces | `look` | check every letter and accent of the language |

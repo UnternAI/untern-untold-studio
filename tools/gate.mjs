@@ -13,7 +13,7 @@ import { fingerprint } from "./proof.mjs";
 export const STAGES = ["read", "story", "plan", "build", "assets", "judge", "release"];
 const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SIZES = ["375", "430", "1440"];
-const PICTURED = ["model", "drawing", "surface", "effect", "character", "painted", "game"];
+const PICTURED = ["model", "drawing", "diagram", "surface", "effect", "character", "painted", "game"];
 
 // A finding is closed when a critic saw in a later round that it is gone, or when the lead parked it and says why.
 function open(findings, which) {
@@ -80,7 +80,7 @@ export function gate(work, stage) {
   }
   if (stage === "plan") {
     need(words("plan.md"), "studio/plan.md is missing");
-    need(words("plan.md") < 1200, `studio/plan.md has ${words("plan.md")} words; the owner reads it in two minutes`);
+    need(words("plan.md") <= 1500, `studio/plan.md has ${words("plan.md")} words; at most 1500, so that the owner reads it`);
     const go = json(join(studio, "state.json"))?.go;
     need(
       ["owner", "without"].includes(go),

@@ -38,7 +38,7 @@ A CV, a hobby, a shop with its prices, a product, a paper, a place: hand in what
 
 1. **reads** it and writes down the facts, each with its source
 2. **finds the story**: two to four people think alone, a chooser who wrote none of the ideas picks one
-3. **shows you a plan** you can read in two minutes, and waits for your yes
+3. **shows you a plan** you can read in a few minutes, and waits for your yes
 4. **builds** the page, the riskiest part first, on a phone first
 5. **makes what the story needs**: models, characters, drawings, sound, a small game, each on a stand of its own
 6. **judges** it without knowing which version is new, and drops a version that does not win
@@ -48,37 +48,32 @@ It is not for dashboards, web apps or small edits.
 
 ## Start
 
+You may use the studio to make websites. Share the repository link with others. Redistribution of the studio is restricted by the [licence](LICENSE).
+
 Needs Node 22 and an installed Chrome, Edge or Chromium. No packages, no build, no open port.
 
-```bash
-git clone https://github.com/UnternAI/untern-untold-studio
-cd <your project>
-node <clone>/bin/untold.mjs install
-```
+| With | Install |
+|---|---|
+| Claude Code | `claude plugin marketplace add UnternAI/untern-untold-studio`, then `claude plugin install untern-untold-studio@untern-untold-studio` |
+| Codex | `codex plugin marketplace add UnternAI/untern-untold-studio`, then `codex plugin add untern-untold-studio@untern-untold-studio` |
+| any agent, from a clone | `node <clone>/tools/untold.mjs install` in your project; it writes `.claude/skills` and `.agents/skills` |
+| as a package | `npm install -g <tarball of a release>`, then `untold install` |
 
-Then tell your agent:
+Open a new agent session in your project. Put your source material in `note.md` and try one of these requests.
 
-> Make a story site from `note.md`.
+| Say | Skill |
+|---|---|
+| Make a story site from `note.md`. | [untern-story-site](skills/untern-story-site/SKILL.md): a whole page |
+| Make me a lamp in 3D for this page, it has to open. | [untern-story-asset](skills/untern-story-asset/SKILL.md): one finished piece, on a stand of its own |
+| Is this landing page good? | [untern-story-review](skills/untern-story-review/SKILL.md): pictures, fixed checks, a cold critic; changes nothing |
 
 The whole way, with steering, costs and cures: **[your first page](docs/GUIDE.md)**.
 
-<details><summary>As a Claude Code plugin, or with another agent</summary>
-
-```
-/plugin install untern-untold-studio --marketplace UnternAI/untern-untold-studio
-```
-
-With any other coding agent, from a clone:
-
-> Follow `<clone>/skills/untern-story-site/SKILL.md`. Reference: `<file>`. Work folder: `<empty folder>`.
-
-What was tried and what was only read in the documentation: [docs/HARNESSES.md](docs/HARNESSES.md).
-
-</details>
+What was installed and tried, and what was only read in the documentation: [where it can run](docs/HARNESSES.md).
 
 ## Skill packs
 
-The nature of the content decides what a page gets. Three packs are the base of every page; the lead adds one to three more, and writes down which one it turned down.
+The nature of the content decides what a page gets. Twelve packs: three are the base of every page; the lead adds one to three more, and writes down which one it turned down.
 
 | Base | | On top, when the story wants it | |
 |---|---|---|---|
@@ -86,9 +81,23 @@ The nature of the content decides what a page gets. Three packs are the base of 
 | [Look](studio/packs/look/PACK.md) | type, colour, layout from the subject | [Character](studio/packs/character/PACK.md) | a mascot or a person who acts |
 | [Ending](studio/packs/ending/PACK.md) | arrives, stays alive, one thing to do | [Mini game](studio/packs/mini-game/PACK.md) | one rule that belongs to the story |
 | | | [Effects](studio/packs/effects/PACK.md) · [Motion](studio/packs/motion/PACK.md) | water, light, weather, cloth; weight and timing |
+| | | [Drawing](studio/packs/drawing/PACK.md) · [Diagram](studio/packs/diagram/PACK.md) | a flat world in one hand; one figure that carries several facts |
 | | | [Sound](studio/packs/sound/PACK.md) · [Painted](studio/packs/painted/PACK.md) | what it sounds like; pictures from an image model, if you allow it |
 
 A pack does not rewrite what others already do well. It says which part of their work to use, when, and what "finished" means.
+
+Six packs come with a starter in [`kit/`](kit): the hard part, already built, without a look of its own. A maker copies it and gives it this story's people, light and rule.
+
+| | |
+|---|---|
+| ![Fingers close round a broomstick; a sweeper with a broom, then sitting; a group waits](docs/assets/kit/figure.jpg) | ![The same water from above, through a cut, stirred, and from below](docs/assets/kit/water.jpg) |
+| **People** who stand on their feet, close their fingers round a handle, and differ from each other | **Water** with a sky in it, a ground under it, and silt that rises and sinks |
+| ![A plant and a watering can in ink, in ink and colour, in cut paper; a map](docs/assets/kit/draw.jpg) | ![One figure: bars, on the way to single pieces, single pieces, before and after, times of day, what is lost on the way](docs/assets/kit/diagram.jpg) |
+| **Drawings** in one hand and one light, that appear line by line | **Diagrams** that refuse a number without a source |
+
+<img src="docs/assets/kit/game.jpg" width="620" alt="Four moments of a game with one button: the finished picture, iron in the fire, the blow, a crooked hook">
+
+**Games** of one minute, played with one thumb, by keyboard or without hurry, and tested by playing them in code. **Sounds** are made in code too. All of them were looked at on a stand; no page has used them yet, and [some sides are still weak](studio/packs/README.md#starters).
 
 ## Built on the work of others
 
@@ -133,13 +142,13 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 | Costs | 87 to 90 minutes and 1.4 to 3.3 million new tokens per page; the dearest is the one with the skill packs. One good prompt: 80 minutes, 0.7 to 0.8 million |
 | Not good enough yet | the first page made with the packs got 6.5 of 10 from a critic who knew nothing of it; [we had asked for 7](evals/packs1/results.md) |
 | Not known yet | whether people prefer the result to that of one good prompt: the [blind test](docs/PLAN.md) waits for its judge. Whether the borrowed procedures make a page better: no run has used them yet |
-| Not possible yet | press Start in a game or listen to a sound in a check; run for a day without a person |
+| Not possible yet | listen to a sound in a check; run for a day without a person |
 
 [All tests and their results](evals/README.md).
 
 ## Commands
 
-`node bin/untold.mjs`, short `untold`:
+`node tools/untold.mjs`, short `untold`:
 
 | | |
 |---|---|
@@ -153,4 +162,4 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 
 [Contributing](CONTRIBUTING.md) says what proves a change. [Security](SECURITY.md) says what the tools do on your machine. The most useful issue is "a page came out weak", with its picture.
 
-© UnternAI, [not licensed for use outside UnternAI yet](LICENSE). Parts by others keep their own licences.
+© UnternAI. The [Website Use License](LICENSE) lets you install the studio to build and maintain websites, including sites for clients. You can deliver those sites. You may not redistribute the studio itself. [Third-party materials](THIRD_PARTY_NOTICES.md) keep their own licences.

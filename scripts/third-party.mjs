@@ -4,7 +4,7 @@
 //   node scripts/third-party.mjs check          no network: nothing edited, nothing missing, every licence there
 // Our own changes never go into third_party/. They go into the pack, or into studio/process/, that uses the file.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -47,8 +47,12 @@ const plan = (list) =>
     [...new Set([...p.licences, ...p.files])].map((path) => ({ repo: p.repo, commit: p.commit, path, to: join(folder(p.repo), path) })),
   );
 
+const walk = (dir) =>
+  existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
+
 async function fetchAll(only) {
   const list = projects();
+  if (only && !list.some((p) => p.packs.includes(only))) throw new Error(`no pack is called ${only}`);
   const wanted = plan(only ? list.filter((p) => p.packs.includes(only)) : list);
   const sums = existsSync(sumsFile) ? JSON.parse(readFileSync(sumsFile, "utf8")) : {};
   for (let i = 0; i < wanted.length; i += 12) {
@@ -60,11 +64,21 @@ async function fetchAll(only) {
         const bytes = Buffer.from(await answer.arrayBuffer());
         mkdirSync(dirname(join(home, to)), { recursive: true });
         writeFileSync(join(home, to), bytes);
-        sums[to] = hash(bytes);
+        sums[to] = `${commit} ${hash(bytes)}`;
       }),
     );
   }
   const keep = new Set(plan(list).map((f) => f.to));
+  // What nobody is sent to any more goes, and the folders it leaves empty.
+  for (const file of walk(home).filter((f) => f !== sumsFile && !keep.has(relative(home, f)))) {
+    rmSync(file);
+    console.log(`removed third_party/${relative(home, file)}: named in no sources.json`);
+  }
+  const prune = (dir) => {
+    for (const f of readdirSync(dir)) if (statSync(join(dir, f)).isDirectory()) prune(join(dir, f));
+    if (dir !== home && !readdirSync(dir).length) rmdirSync(dir);
+  };
+  prune(home);
   const sorted = Object.fromEntries(
     Object.entries(sums)
       .filter(([k]) => keep.has(k))
@@ -102,14 +116,15 @@ export function problems() {
   if (!list.length) return [];
   const bad = [];
   const sums = existsSync(sumsFile) ? JSON.parse(readFileSync(sumsFile, "utf8")) : {};
-  const wanted = new Set(plan(list).map((f) => f.to));
-  for (const to of wanted) {
+  const files = plan(list);
+  const wanted = new Set(files.map((f) => f.to));
+  for (const { to, commit } of files) {
     const file = join(home, to);
+    const [from, sum] = (sums[to] ?? "").split(" ");
     if (!existsSync(file)) bad.push(`missing third_party/${to}`);
-    else if (hash(readFileSync(file)) !== sums[to]) bad.push(`edited third_party/${to}: our changes belong in the pack`);
+    else if (from !== commit) bad.push(`third_party/${to} is not from the commit in sources.json: run node scripts/third-party.mjs fetch`);
+    else if (hash(readFileSync(file)) !== sum) bad.push(`edited third_party/${to}: our changes belong in the pack`);
   }
-  const walk = (dir) =>
-    existsSync(dir) ? readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)])) : [];
   for (const file of walk(home))
     if (file !== sumsFile && !wanted.has(relative(home, file))) bad.push(`third_party/${relative(home, file)} is named in no sources.json`);
   if (readFileSync(join(root, "THIRD_PARTY_NOTICES.md"), "utf8") !== notices(list))

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Rules of this repo that need no model: nothing private, no dead links, one version, prompts that point at files that exist.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { drift } from "./manifests.mjs";
 import { problems } from "./third-party.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."),
@@ -43,13 +44,9 @@ for (const f of text.filter((f) => f.endsWith(".md"))) {
     for (const [, to] of s.matchAll(/`((?:roles|craft|kit|tools)\/[\w./-]+\.\w+)`/g))
       if (!existsSync(join(root, "studio", to)) && !existsSync(join(root, to))) bad.push(`${f}: names ${to}, which does not exist`);
 }
-// One version everywhere, and a skill every harness can load.
-const v = read("VERSION").trim();
-for (const [f, get] of [
-  [".claude-plugin/plugin.json", (j) => j.version],
-  [".claude-plugin/marketplace.json", (j) => j.metadata.version],
-])
-  if (get(JSON.parse(read(f))) !== v) bad.push(`${f}: version is not ${v}`);
+// One version and one description everywhere, and skills every harness can load.
+bad.push(...drift());
+const HERE = "The studio is in the folder two levels above this file, called `<studio>` below.";
 for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
   const s = read(f),
     name = s.match(/^name: (.+)$/m)?.[1],
@@ -57,6 +54,7 @@ for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
   if (name !== f.split("/")[1]) bad.push(`${f}: name must equal the folder`);
   if (!d || d.length > 1024) bad.push(`${f}: description must have 1 to 1024 letters`);
   if (Buffer.byteLength(s) > 8192) bad.push(`${f}: more than 8 KB, Codex cuts it`);
+  if (!s.includes(HERE)) bad.push(`${f}: must say "${HERE}", the installer replaces this sentence`);
 }
 // The prompts must not know the stories they are tested on, or the test measures memory.
 const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring|puppet/i;
@@ -90,8 +88,12 @@ embeds("studio/process", "README.md");
 
 // Whoever embeds a file says in its guide who opens it and when. In studio/process the paths start in third_party/.
 function embeds(at, guide) {
-  const s = read(`${at}/${guide}`);
-  if (s.trimEnd().split("\n").length > 110) bad.push(`${at}/${guide}: longer than 110 lines`);
+  // A pack may keep a rare way in a page of its own; the guide says when to open it.
+  const pages = readdirSync(join(root, at)).filter((f) => f.endsWith(".md") && f !== guide);
+  for (const page of pages) if (!read(`${at}/${guide}`).includes(page)) bad.push(`${at}/${page}: ${guide} never sends anybody there`);
+  for (const page of [guide, ...pages])
+    if (read(`${at}/${page}`).trimEnd().split("\n").length > 110) bad.push(`${at}/${page}: longer than 110 lines`);
+  const s = [guide, ...pages].map((page) => read(`${at}/${page}`)).join("\n");
   const named = [...s.matchAll(/third_party\/([\w./-]+\w)|`([\w.-]+__[\w.-]+\/[\w./-]+\w)`/g)].map((m) => m[1] ?? m[2]);
   for (const to of new Set(named))
     if (!existsSync(join(root, "third_party", to))) bad.push(`${at}/${guide}: third_party/${to} does not exist`);

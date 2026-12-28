@@ -4,7 +4,7 @@
       "path": ".github/workflows/release.yml",
       "marker": "or-true",
       "match": "git merge --abort || true",
-      "reason": "release.yml is the org release workflow copied unchanged from untern-linear; the abort runs only after a failed main-to-dev sync merge, which the next line reports as a warning"
+      "reason": "release.yml is the org release workflow from untern-linear with two steps added for the package; the abort, unchanged, runs only after a failed main-to-dev sync merge, which the next line reports as a warning"
     }
   ]
 }

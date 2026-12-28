@@ -45,4 +45,6 @@ These have good exceptions, so they do not stop a release.
 
 `untold gate` compares fingerprints: pictures and checks carry one of the files they saw. If one letter changes afterwards, the release is closed.
 
-What no tool here can do yet: press Start in a game, listen, or notice that a page looks like the last one.
+`untold look <page> --press "<css selector>"` taps one control and pictures it before, just after, and some seconds later (`--wait`). A game built on `kit/game.mjs` can also be played by a list of inputs, in Node and on the page.
+
+What no tool here can do yet: listen, or notice that a page looks like the last one.

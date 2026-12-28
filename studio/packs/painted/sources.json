@@ -5,12 +5,8 @@
     "commit": "49f948faa9258a0c61caceaf225e179651397431",
     "licence": "Apache-2.0",
     "licence_file": "skills/.system/imagegen/LICENSE.txt",
-    "why": "how to write a request for a picture, line by line, and how to change one thing at a time",
-    "files": [
-      "skills/.system/imagegen/LICENSE.txt",
-      "skills/.system/imagegen/references/prompting.md",
-      "skills/.system/imagegen/references/sample-prompts.md"
-    ]
+    "why": "how to write a request for a picture, and how to change one thing at a time",
+    "files": ["skills/.system/imagegen/LICENSE.txt", "skills/.system/imagegen/references/prompting.md"]
   },
   {
     "repo": "Emily2040/nano-banana-image-skill",
@@ -18,15 +14,12 @@
     "commit": "1f1360cc267ac31013a9dfa59eb07aac81b0f9cf",
     "licence": "Apache-2.0",
     "licence_file": "LICENSE",
-    "why": "keeping a figure the same from picture to picture, finding out why a picture failed, and a list of words that direct nothing",
+    "why": "keeping a figure the same from picture to picture, finding out why a picture failed, words that direct nothing, and what must never pass for real",
     "files": [
-      "registry/forbidden-slop.json",
       "skills/core/slop-scrubber.md",
       "skills/core/continuity.md",
-      "skills/core/edit-delta.md",
       "skills/core/risk-validation.md",
-      "packages/model-aware-image-prompt-engineer/references/evaluation-and-iteration.md",
-      "packages/model-aware-image-prompt-engineer/references/model-cards-commercial.md"
+      "packages/model-aware-image-prompt-engineer/references/evaluation-and-iteration.md"
     ]
   },
   {
@@ -35,10 +28,7 @@
     "commit": "6c446ea06b777fab51578966789a706278d7482c",
     "licence": "MIT",
     "licence_file": "LICENSE",
-    "why": "clean cut-outs from a flat ground, with a check of the result",
-    "files": [
-      "skills/transparent-visual-assets/references/prompt-and-cleanup.md",
-      "skills/transparent-visual-assets/scripts/prepare_transparent_asset.py"
-    ]
+    "why": "clean cut-outs from a flat ground",
+    "files": ["skills/transparent-visual-assets/scripts/prepare_transparent_asset.py"]
   }
 ]

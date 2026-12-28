@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stand: diagram</title><style>body{margin:0;background:#f6f1e7;color:#1d2327;font:15px/1.4 system-ui}main{position:relative;box-sizing:border-box;width:375px;height:688px;padding:24px 16px;margin:16px auto 0;outline:1px solid #cfc6b4}p{margin:0 0 18px;font-size:20px;line-height:1.3;min-height:52px}</style><main><p></p><figure style="margin:0"></figure></main><script type="module">
+import { stand } from "../stand.mjs";
+import { mount } from "../../../site/diagram.mjs";
+// An invented bakery. In a page every fact id is one from facts.json.
+const loaf = (id, name, baked, left, [gone, hour]) => ({ id, name, amounts: { baked: { value: baked, fact: `${id}-baked` }, left: { value: left, fact: `${id}-left` }, gone: { value: gone, say: hour, fact: `${id}-gone` } } });
+const day = {
+  height: 560, ground: "#f6f1e7", caption: "One Saturday in the bakery", heads: { baked: "Baked", left: "Left at closing", gone: "Hour" },
+  colours: { rye: "#7b4426", white: "#b57f22", seed: "#5f7544", buns: "#a8453c" },
+  marks: [loaf("buns", "Currant buns", 64, 0, [10, "10:00"]), loaf("rye", "Rye", 48, 0, [9.5, "9:30"]), loaf("white", "White tin loaf", 36, 7, [12.5, "12:30"]), loaf("seed", "Pumpkin seed", 20, 2, [12, "12:00"])],
+  views: [
+    { form: "bars", by: "baked", says: "On Saturday the oven gives more buns than bread." },
+    { form: "units", by: "baked", says: "Every one of them was shaped by hand." },
+    { form: "whole", by: "baked", of: { value: 168, say: "168 pieces", fact: "all" }, says: "That is one night’s work for two people." },
+    { form: "change", by: "baked", to: "left", says: "By closing time almost nothing is left." },
+    { form: "spots", by: "gone", from: 7, max: 13, focus: ["rye"], says: "The rye goes first. Come before half past nine.", why: "The line starts at 7:00, when the shop opens." },
+  ],
+};
+const loss = {
+  height: 560, ground: "#f6f1e7", caption: "What a rye loaf weighs on its way", heads: { grams: "Weight" },
+  colours: { dough: "#b57f22", oven: "#a8653a", day: "#7b4426" },
+  marks: [["dough", "Dough on the scales", 1150], ["oven", "Out of the oven", 1000], ["day", "The next morning", 960]].map(([id, name, value]) => ({ id, name, amounts: { grams: { value, say: `${value} g`, fact: `${id}-g` } } })),
+  views: [{ form: "flow", by: "grams", says: "The oven takes water, not bread." }],
+};
+const [says, home] = [document.querySelector("p"), document.querySelector("figure")];
+let on = null, draw;
+const show = (figure, x) => { if (on !== figure) { on = figure; draw = mount(home, figure); } draw(x); says.textContent = figure.views[Math.round(x)].says; };
+stand({
+  states: { amounts: () => show(day, 0), counted: () => show(day, 1), together: () => show(day, 2), "at closing": () => show(day, 3), "by the hour": () => show(day, 4), "what is lost": () => show(loss, 0), "comes apart": (t) => show(day, t), "closes up": (t) => show(day, 1 + t), "sells out": (t) => show(day, 2 + t), "becomes a time": (t) => show(day, 3 + t) },
+  changes: ["comes apart", "closes up", "sells out", "becomes a time"],
+  moments: { "comes apart": [0.35, 0.6], "closes up": [0.35, 0.6], "sells out": [0.35, 0.6], "becomes a time": [0.35, 0.6] },
+});
+</script></html>

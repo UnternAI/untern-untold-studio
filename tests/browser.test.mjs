@@ -1,7 +1,7 @@
 // The fixed checks must pass a good page and catch every fault of a bad one. Needs an installed Chrome, Edge or Chromium.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -48,6 +48,27 @@ test("a bad page is caught on every count", { timeout: 180000 }, () => {
   ])
     assert.ok(r.must[k], `not caught: ${k}\n${r.text}`);
   for (const k of ["one h1", "page data", "never rests"]) assert.ok(r.should[k], `not noted: ${k}\n${r.text}`);
+});
+
+test("one control is pictured before and after a tap, and that is no proof for the whole page", { timeout: 110000 }, () => {
+  const site = join(work, "press");
+  mkdirSync(site);
+  writeFileSync(
+    join(site, "index.html"),
+    '<!doctype html><title>One</title><div style="height:1500px"></div><button id="start" onclick="this.textContent=`Pressed`">Start</button>',
+  );
+  const look = (...more) => {
+    const args = [join(root, "tools/shoot.mjs"), site, "--out", join(work, "pressed"), "--sizes", "375,1440", "--each", ...more];
+    return spawnSync(process.execPath, args, { encoding: "utf8", timeout: 100000 });
+  };
+  const r = look("--press", "#start");
+  assert.equal(r.status, 0, r.stderr);
+  for (const size of [375, 1440]) {
+    const [before, after] = [0, 1].map((n) => readFileSync(join(work, `pressed/pressed-${size}-0${n}.png`)));
+    assert.ok(!before.equals(after), `${size}: the tap changed nothing`);
+  }
+  assert.ok(!existsSync(join(work, "pressed/shots.json")), "a picture of one button counts as a picture of the page");
+  assert.match(look("--press", "#nothing").stderr, /nothing on the page fits/);
 });
 
 // Single assets on their stands.
