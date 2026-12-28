@@ -48,6 +48,8 @@ It is not for dashboards, web apps or small edits.
 
 ## Start
 
+You may use the studio to make websites. Share the repository link with others. Redistribution of the studio is restricted by the [licence](LICENSE).
+
 Needs Node 22 and an installed Chrome, Edge or Chromium. No packages, no build, no open port.
 
 | With | Install |
@@ -57,7 +59,7 @@ Needs Node 22 and an installed Chrome, Edge or Chromium. No packages, no build, 
 | any agent, from a clone | `node <clone>/tools/untold.mjs install` in your project; it writes `.claude/skills` and `.agents/skills` |
 | as a package | `npm install -g <tarball of a release>`, then `untold install` |
 
-The repo is private, so your GitHub account needs access to it. Then tell your agent one of these:
+Open a new agent session in your project. Put your source material in `note.md` and try one of these requests.
 
 | Say | Skill |
 |---|---|
@@ -160,4 +162,4 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 
 [Contributing](CONTRIBUTING.md) says what proves a change. [Security](SECURITY.md) says what the tools do on your machine. The most useful issue is "a page came out weak", with its picture.
 
-© UnternAI, [not licensed for use outside UnternAI yet](LICENSE). Parts by others keep their own licences.
+© UnternAI. The [Website Use License](LICENSE) lets you install the studio to build and maintain websites, including sites for clients. You can deliver those sites. You may not redistribute the studio itself. [Third-party materials](THIRD_PARTY_NOTICES.md) keep their own licences.

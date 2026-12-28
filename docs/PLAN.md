@@ -55,6 +55,6 @@ What the two runs of our system showed about the system itself, whoever wins:
 
 ## Repos
 
-1. The system: this repo. Private; it may become public later, so nothing private enters it.
+1. The system: this repo. Keep private data out of this public repository and its history.
 2. Launch material: a private repo of its own, when there is something to launch.
 3. The shared part (state, gates, runner): its own repo once step 4 works and a second project needs it. A public system cannot depend on `untern-skills`, which is private and holds company rules.
