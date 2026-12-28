@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stand</title><style>body{margin:0;background:#dfe5e0}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module">
+import { stand } from "../stand.mjs";
+const g = document.querySelector("canvas").getContext("2d");
+stand({ sprite: { src: "../../../site/walker.svg", columns: 4, rows: 2, lanes: [["walk", 4], ["wait", 2]] } });
+</script></html>

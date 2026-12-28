@@ -1,0 +1,15 @@
+name: A pack, or a project worth embedding
+description: A craft the studio lacks, or open work that does it better than what we have.
+title: "pack: "
+labels: [pack]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Which stories want it, and which do not
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Project, licence, and the files a maker would really open
+    validations: { required: true }

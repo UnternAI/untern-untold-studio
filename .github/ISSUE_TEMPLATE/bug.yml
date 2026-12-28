@@ -1,0 +1,22 @@
+name: Something broke
+description: A tool stops, a check is wrong, the skill is not found.
+title: "bug: "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you ran, what you expected, what happened
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `untold doctor`
+      render: text
+    validations: { required: true }
+  - type: input
+    id: system
+    attributes:
+      label: System and agent
+      placeholder: macOS 27, Claude Code
+    validations: { required: true }

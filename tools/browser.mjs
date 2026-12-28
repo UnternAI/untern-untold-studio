@@ -6,12 +6,30 @@ import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 
 const TYPES = {
-  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png",
-  ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".gif": "image/gif",
-  ".woff2": "font/woff2", ".glb": "model/gltf-binary", ".mp3": "audio/mpeg", ".wav": "audio/wav", ".mp4": "video/mp4",
-  ".webm": "video/webm", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".pdf": "application/pdf",
-  ".ico": "image/x-icon", ".wasm": "application/wasm", ".bin": "application/octet-stream",
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
+  ".woff2": "font/woff2",
+  ".glb": "model/gltf-binary",
+  ".mp3": "audio/mpeg",
+  ".wav": "audio/wav",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/plain; charset=utf-8",
+  ".pdf": "application/pdf",
+  ".ico": "image/x-icon",
+  ".wasm": "application/wasm",
+  ".bin": "application/octet-stream",
 };
 
 export const SIZES = {
@@ -26,7 +44,11 @@ export function findBrowser() {
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
-    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/microsoft-edge",
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/microsoft-edge",
     process.env.PROGRAMFILES && join(process.env.PROGRAMFILES, "Google/Chrome/Application/chrome.exe"),
     process.env["PROGRAMFILES(X86)"] && join(process.env["PROGRAMFILES(X86)"], "Microsoft/Edge/Application/msedge.exe"),
   ].filter(Boolean);
@@ -57,23 +79,52 @@ export class Browser {
     const b = new Browser();
     b.dir = mkdtempSync(join(tmpdir(), "untold-browser-"));
     const gpu = process.platform === "darwin" ? ["--use-angle=metal"] : ["--enable-unsafe-swiftshader"];
-    b.proc = spawn(findBrowser(), [
-      "--headless=new", "--remote-debugging-pipe", `--user-data-dir=${b.dir}`, "--no-first-run", "--no-default-browser-check",
-      "--hide-scrollbars", "--mute-audio", "--disable-extensions", "--disable-background-networking", "--disable-sync",
-      "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--force-color-profile=srgb", ...gpu, ...extra, "about:blank",
-    ], { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
-    b.next = 0; b.waiting = new Map(); b.sessions = new Map(); b.stderr = "";
-    b.proc.stderr.on("data", (d) => { b.stderr = (b.stderr + d).slice(-4000); });
-    b.gone = new Promise((done) => b.proc.once("exit", (code, signal) => {
-      const e = new Error(`The browser stopped (code ${code}, signal ${signal}). ${b.stderr.trim().split("\n").at(-1) ?? ""}`);
-      for (const w of b.waiting.values()) w.reject(e);
-      b.waiting.clear(); b.closed = e; done();
-    }));
+    b.proc = spawn(
+      findBrowser(),
+      [
+        "--headless=new",
+        "--remote-debugging-pipe",
+        `--user-data-dir=${b.dir}`,
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--hide-scrollbars",
+        "--mute-audio",
+        "--disable-extensions",
+        "--disable-background-networking",
+        "--disable-sync",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
+        "--force-color-profile=srgb",
+        ...gpu,
+        ...extra,
+        "about:blank",
+      ],
+      { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] },
+    );
+    b.next = 0;
+    b.waiting = new Map();
+    b.sessions = new Map();
+    b.stderr = "";
+    b.proc.stderr.on("data", (d) => {
+      b.stderr = (b.stderr + d).slice(-4000);
+    });
+    b.gone = new Promise((done) =>
+      b.proc.once("exit", (code, signal) => {
+        const e = new Error(`The browser stopped (code ${code}, signal ${signal}). ${b.stderr.trim().split("\n").at(-1) ?? ""}`);
+        for (const w of b.waiting.values()) w.reject(e);
+        b.waiting.clear();
+        b.closed = e;
+        done();
+      }),
+    );
     b.proc.stdio[3].on("error", () => {});
     let rest = Buffer.alloc(0);
     b.proc.stdio[4].on("data", (d) => {
       rest = Buffer.concat([rest, d]);
-      for (let i = rest.indexOf(0); i >= 0; i = rest.indexOf(0)) { b.receive(JSON.parse(rest.subarray(0, i).toString("utf8"))); rest = rest.subarray(i + 1); }
+      for (let i = rest.indexOf(0); i >= 0; i = rest.indexOf(0)) {
+        b.receive(JSON.parse(rest.subarray(0, i).toString("utf8")));
+        rest = rest.subarray(i + 1);
+      }
     });
     await b.send("Browser.getVersion", {}, undefined, 30000);
     return b;
@@ -81,7 +132,8 @@ export class Browser {
 
   receive(m) {
     if (m.id) {
-      const w = this.waiting.get(m.id); this.waiting.delete(m.id);
+      const w = this.waiting.get(m.id);
+      this.waiting.delete(m.id);
       if (w) m.error ? w.reject(new Error(`${w.method}: ${m.error.message}`)) : w.resolve(m.result);
     } else this.sessions.get(m.sessionId)?.event(m.method, m.params);
   }
@@ -90,28 +142,52 @@ export class Browser {
     if (this.closed) return Promise.reject(this.closed);
     const id = ++this.next;
     return new Promise((ok, no) => {
-      const timer = setTimeout(() => { this.waiting.delete(id); no(new Error(`${method} took longer than ${limit / 1000} s`)); }, limit);
-      const end = (f) => (v) => { clearTimeout(timer); f(v); };
+      const timer = setTimeout(() => {
+        this.waiting.delete(id);
+        no(new Error(`${method} took longer than ${limit / 1000} s`));
+      }, limit);
+      const end = (f) => (v) => {
+        clearTimeout(timer);
+        f(v);
+      };
       this.waiting.set(id, { method, resolve: end(ok), reject: end(no) });
       this.proc.stdio[3].write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
     });
   }
 
-  async page(options = {}) { const p = new Page(this); await p.start(options); return p; }
+  async page(options = {}) {
+    const p = new Page(this);
+    await p.start(options);
+    return p;
+  }
 
   async close() {
     await this.send("Browser.close").catch(() => {});
     const timer = setTimeout(() => this.proc.kill("SIGKILL"), 4000);
-    await this.gone; clearTimeout(timer);
+    await this.gone;
+    clearTimeout(timer);
     for (const s of this.proc.stdio) s?.destroy(); // a helper process may still hold the other end
     this.proc.unref();
     // Helpers may write for a moment longer, so the folder is removed with patience and never fails the job.
-    for (let i = 0; i < 12; i++) { try { rmSync(this.dir, { recursive: true, force: true }); break; } catch { await wait(250); } }
+    for (let i = 0; i < 12; i++) {
+      try {
+        rmSync(this.dir, { recursive: true, force: true });
+        break;
+      } catch {
+        await wait(250);
+      }
+    }
   }
 }
 
 export class Page {
-  constructor(browser) { this.browser = browser; this.errors = []; this.requests = new Map(); this.listeners = []; this.busy = 0; }
+  constructor(browser) {
+    this.browser = browser;
+    this.errors = [];
+    this.requests = new Map();
+    this.listeners = [];
+    this.busy = 0;
+  }
 
   async start({ size = SIZES[1440], root, script = true, reduced = false, hand = true, dark = false } = {}) {
     const { targetId } = await this.browser.send("Target.createTarget", { url: "about:blank" });
@@ -120,31 +196,65 @@ export class Page {
     this.browser.sessions.set(this.session, this);
     this.size = size;
     await Promise.all([this.send("Page.enable"), this.send("Runtime.enable"), this.send("Network.enable"), this.send("Log.enable")]);
-    await this.send("Emulation.setDeviceMetricsOverride", { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: !!size.touch });
+    await this.send("Emulation.setDeviceMetricsOverride", {
+      width: size.width,
+      height: size.height,
+      deviceScaleFactor: size.scale,
+      mobile: !!size.touch,
+    });
     if (size.touch) await this.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-    await this.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" }, { name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
+    await this.send("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-reduced-motion", value: reduced ? "reduce" : "no-preference" },
+        { name: "prefers-color-scheme", value: dark ? "dark" : "light" },
+      ],
+    });
     if (!script) await this.send("Emulation.setScriptExecutionDisabled", { value: true });
     if (hand && script) await this.send("Page.addScriptToEvaluateOnNewDocument", { source: HAND_CLOCK });
-    if (root) { this.root = resolve(root); await this.send("Fetch.enable", { patterns: [{ urlPattern: "http://localhost/*" }] }); }
+    if (root) {
+      this.root = resolve(root);
+      await this.send("Fetch.enable", { patterns: [{ urlPattern: "http://localhost/*" }] });
+    }
   }
 
-  send(method, params, limit) { return this.browser.send(method, params, this.session, limit); }
+  send(method, params, limit) {
+    return this.browser.send(method, params, this.session, limit);
+  }
 
   event(method, p) {
     if (method === "Fetch.requestPaused") return void this.answer(p).catch(() => {});
-    if (method === "Runtime.exceptionThrown") this.errors.push(p.exceptionDetails.exception?.description?.split("\n").slice(0, 2).join(" ") ?? p.exceptionDetails.text);
-    if (method === "Runtime.consoleAPICalled" && p.type === "error") this.errors.push(`console: ${p.args.map((a) => a.value ?? a.description ?? "").join(" ")}`);
+    if (method === "Runtime.exceptionThrown")
+      this.errors.push(p.exceptionDetails.exception?.description?.split("\n").slice(0, 2).join(" ") ?? p.exceptionDetails.text);
+    if (method === "Runtime.consoleAPICalled" && p.type === "error")
+      this.errors.push(`console: ${p.args.map((a) => a.value ?? a.description ?? "").join(" ")}`);
     if (method === "Log.entryAdded" && p.entry.level === "error") this.errors.push(`${p.entry.text} ${p.entry.url ?? ""}`.trim());
-    if (method === "Network.requestWillBeSent") { this.requests.set(p.requestId, { url: p.request.url, type: p.type, bytes: 0 }); this.busy++; }
-    if (method === "Network.dataReceived") { const r = this.requests.get(p.requestId); if (r) r.bytes += p.dataLength; }
-    if (method === "Network.loadingFinished" || method === "Network.loadingFailed") { this.busy = Math.max(0, this.busy - 1); this.quiet = Date.now(); }
-    this.listeners = this.listeners.filter((l) => !(l.method === method && (l.done(p), true)));
+    if (method === "Network.requestWillBeSent") {
+      this.requests.set(p.requestId, { url: p.request.url, type: p.type, bytes: 0 });
+      this.busy++;
+    }
+    if (method === "Network.dataReceived") {
+      const r = this.requests.get(p.requestId);
+      if (r) r.bytes += p.dataLength;
+    }
+    if (method === "Network.loadingFinished" || method === "Network.loadingFailed") {
+      this.busy = Math.max(0, this.busy - 1);
+      this.quiet = Date.now();
+    }
+    const heard = this.listeners.filter((l) => l.method === method);
+    this.listeners = this.listeners.filter((l) => l.method !== method);
+    for (const l of heard) l.done(p);
   }
 
   once(method, limit = 30000) {
     return new Promise((done, no) => {
       const timer = setTimeout(() => no(new Error(`${method} did not come within ${limit / 1000} s`)), limit);
-      this.listeners.push({ method, done: (p) => { clearTimeout(timer); done(p); } });
+      this.listeners.push({
+        method,
+        done: (p) => {
+          clearTimeout(timer);
+          done(p);
+        },
+      });
     });
   }
 
@@ -156,8 +266,13 @@ export class Page {
     if (path === "/favicon.ico" && !existsSync(file)) return this.send("Fetch.fulfillRequest", { requestId, responseCode: 204 });
     if (!inside || !existsSync(file)) return this.send("Fetch.fulfillRequest", { requestId, responseCode: 404 });
     return this.send("Fetch.fulfillRequest", {
-      requestId, responseCode: 200, body: readFileSync(file).toString("base64"),
-      responseHeaders: [{ name: "content-type", value: TYPES[extname(file).toLowerCase()] ?? "application/octet-stream" }, { name: "cache-control", value: "no-store" }],
+      requestId,
+      responseCode: 200,
+      body: readFileSync(file).toString("base64"),
+      responseHeaders: [
+        { name: "content-type", value: TYPES[extname(file).toLowerCase()] ?? "application/octet-stream" },
+        { name: "cache-control", value: "no-store" },
+      ],
     });
   }
 
@@ -174,27 +289,55 @@ export class Page {
 
   async run(f, ...args) {
     const r = await this.send("Runtime.evaluate", {
-      expression: typeof f === "string" ? f : `(${f})(...${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true, userGesture: true,
+      expression: typeof f === "string" ? f : `(${f})(...${JSON.stringify(args)})`,
+      awaitPromise: true,
+      returnByValue: true,
+      userGesture: true,
     });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   }
 
   async shot({ format = "png", quality, clip } = {}) {
-    const r = await this.send("Page.captureScreenshot", { format, quality, clip, captureBeyondViewport: false, optimizeForSpeed: format === "png" });
+    const r = await this.send("Page.captureScreenshot", {
+      format,
+      quality,
+      clip,
+      captureBeyondViewport: false,
+      optimizeForSpeed: format === "png",
+    });
     return Buffer.from(r.data, "base64");
   }
 
-  hand() { return this.run(() => window.__hand?.take()); }
-  tick(ms, times = 1) { return this.run((m, n) => { for (let i = 0; i < n; i++) window.__hand.tick(m); }, ms, times); }
+  hand() {
+    return this.run(() => window.__hand?.take());
+  }
+  tick(ms, times = 1) {
+    return this.run(
+      (m, n) => {
+        for (let i = 0; i < n; i++) window.__hand.tick(m);
+      },
+      ms,
+      times,
+    );
+  }
 
   // Moves to a scroll position the way a reader does, in small steps, and lets followers settle on the hand clock.
   async scrollTo(y, { steps = 8, settle = 60 } = {}) {
-    await this.run((to, n, rest) => {
-      const from = scrollY;
-      for (let i = 1; i <= n; i++) { scrollTo({ top: from + ((to - from) * i) / n, behavior: "instant" }); dispatchEvent(new Event("scroll")); window.__hand?.tick(16); }
-      for (let i = 0; i < rest; i++) window.__hand?.tick(16);
-    }, y, steps, settle);
+    await this.run(
+      (to, n, rest) => {
+        const from = scrollY;
+        for (let i = 1; i <= n; i++) {
+          scrollTo({ top: from + ((to - from) * i) / n, behavior: "instant" });
+          dispatchEvent(new Event("scroll"));
+          window.__hand?.tick(16);
+        }
+        for (let i = 0; i < rest; i++) window.__hand?.tick(16);
+      },
+      y,
+      steps,
+      settle,
+    );
     await wait(60);
   }
 
@@ -210,7 +353,10 @@ export class Page {
     return this.send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
   }
 
-  async close() { this.browser.sessions.delete(this.session); await this.browser.send("Target.closeTarget", { targetId: this.target }).catch(() => {}); }
+  async close() {
+    this.browser.sessions.delete(this.session);
+    await this.browser.send("Target.closeTarget", { targetId: this.target }).catch(() => {});
+  }
 }
 
 export const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -224,18 +370,24 @@ export function place(site) {
 }
 
 export function sizes(list = "375,430,1440") {
-  return String(list).split(",").map((s) => {
-    if (SIZES[s]) return { name: s, ...SIZES[s] };
-    const [width, height] = s.split("x").map(Number);
-    if (!width || !height) throw new Error(`Unknown size ${s}. Use 375, 430, 1440 or <width>x<height>.`);
-    return { name: s, width, height, scale: width < 900 ? 2 : 1, touch: width < 900 };
-  });
+  return String(list)
+    .split(",")
+    .map((s) => {
+      if (SIZES[s]) return { name: s, ...SIZES[s] };
+      const [width, height] = s.split("x").map(Number);
+      if (!width || !height) throw new Error(`Unknown size ${s}. Use 375, 430, 1440 or <width>x<height>.`);
+      return { name: s, width, height, scale: width < 900 ? 2 : 1, touch: width < 900 };
+    });
 }
 
 export function options(argv) {
-  const flags = {}; const rest = [];
+  const flags = {};
+  const rest = [];
   for (let i = 0; i < argv.length; i++) {
-    if (!argv[i].startsWith("--")) { rest.push(argv[i]); continue; }
+    if (!argv[i].startsWith("--")) {
+      rest.push(argv[i]);
+      continue;
+    }
     const [k, v] = argv[i].slice(2).split(/=(.*)/s);
     flags[k] = v ?? (argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[++i] : true);
   }

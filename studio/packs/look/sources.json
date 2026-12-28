@@ -1,0 +1,30 @@
+[
+  {
+    "repo": "anthropics/skills",
+    "author": "Anthropic",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "licence": "Apache-2.0",
+    "licence_file": "skills/frontend-design/LICENSE.txt",
+    "files": ["skills/frontend-design/SKILL.md"],
+    "why": "the honest list of looks machines fall into, and the second pass that catches them"
+  },
+  {
+    "repo": "nateherkai/scroll-craft",
+    "author": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": ["plugins/nateherk-design/skills/scroll-craft/references/taste.md"],
+    "why": "text over pictures, ink on changing grounds, and light letters on dark"
+  },
+  {
+    "repo": "pbakaus/impeccable",
+    "author": "Paul Bakaus",
+    "commit": "3c761b60f7ef4c27c8254692b7138b63ff9a90df",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "notice_file": "NOTICE.md",
+    "files": [".claude/skills/impeccable/reference/craft-floor.md"],
+    "why": "two short lists for the rendered page: what to verify and what to refuse; the way to find a world in this pack is learned from the same project"
+  }
+]
