@@ -36,47 +36,23 @@ At most one bed at a time and three to five sounds on a page. No music unless th
 1. **Know the sound.** Write into `notes.md` what makes it: what hits what, how big, which material, how long it rings, in which room. Listen to or read about a real one and note the address. If the fact sheet says "an A, 440", the sound is an A.
 2. **Code or recording?** Code: things struck, plucked, ticking, dripping; wind, rain, surf, fire, a brook, crickets; a hum. Recording: a voice, an animal that people know, a crowd, a famous instrument, and every sound that is said to be *this* one. A made sound is never called a recording.
 3. **Design it.** Read `third_party/owoevan-dev__sfx-skill/skills/sound-effects/references/sound-design.md`, sections 3 (layers: start, body, weight, tail), 4 (material, size, force) and 7 (variants), and "small speaker" in 8. Section 5 when a sound has to mean something. Leave out 2, 6, 9 and 10: they need that project's own program, big downloads or a synthesizer. Its rule of thumb for struck things: every partial fades to a third in `t_d / frequency` seconds; wood and rubber about 3, glass about 130, steel 450, held metal 12.
-4. **Build it.**
-   - *One sound:* `third_party/maximilianfeix__plinkfx/src/core/synth.ts` turns a short list of layers into samples: same list and same `seed`, same sound. Copy it into the asset's module, take the type annotations out (pages cannot load TypeScript; `stripTypeScriptTypes` from `node:module` does it in one call, nothing else changes) and name author and licence in the first line. `src/core/types.ts` explains every field. Start from the nearest recipe in `library/mechanic.ts` (doors, locks, levers, gears), `library/world.ts` (glass, wood, metal, splash, whoosh) or `library/nature.ts` (drops, leaves, thunder, pebbles) and change it until it is your object: partials in `modes`, size in `freq`, material in `d`. The recipes were made for games: less `drive`, less `verb`, no `bits`.
-   - *One struck bar or bowl:* a handful of sine tones that die away one by one is enough, highest first. Use the measured partials of the real thing if you can find them.
-   - *A bed:* in `third_party/taikiishii__nature_sound/index.html` read only `MAKE` and the helpers above it (`noiseBuf`, `mk`, `shot`, `poi`): sea, wind, rain on earth, leaves or tin, crickets, fire, a brook made of bubbles. Notes are in Japanese, the code is plain. Take the one you need, not the page. All chance goes through `R`: give it a seeded generator. Every `tick(t0, t1, p)` plans the sound for a stretch of time, so call it every 50 ms ahead of the clock on the page, and in 50 ms steps over the whole length on the stand.
-   - *A short loop:* three seconds, as in the recipes, are heard as a pattern. Hold the layers for 12 seconds or more and scatter the events unevenly.
-5. **Play it.** Export `play(context, out = context.destination, …)`, never a module that opens its own audio. Page and stand use the same function:
-   ```js
-   const samples = render(sound, { sampleRate: context.sampleRate, seed });
-   const buffer = context.createBuffer(1, samples.length, context.sampleRate);
-   buffer.getChannelData(0).set(samples);
-   const source = new AudioBufferSourceNode(context, { buffer });
-   source.connect(out);
-   source.start();
-   ```
-   `src/core/play.ts` of the same project is worth reading for repeats: another variant each time, no two starts within 30 ms, at most four at once, a short fade instead of a cut. Do not copy its `unlockAudio`: it plays although the phone is set to silent, and it starts by itself at the first touch.
-6. **On the stand** (`sounds: { … }`, see `roles/maker.md`). Set the recipe's `gain` until the peak is between -12 and -6 dB; the recipes come without a level and may clip. A bed lies about 15 dB below the main sound. For a loop made with `loop: true`, `seconds` is the length after the renderer has cut half a second off. A bed that is made as it goes on is not a loop: on the stand give it its fade in and out and leave `loop` away, or it is reported as ending in a click. Then look at the wave: a hard start, a smooth fall, nothing after it.
-7. **Tie it to the picture.** The strike and the sound start together, from the same clock. Loudness and brightness follow the force of the picture, and a bed follows how much of its scene is on the screen. Scrolling back and forth over a moment does not fire it again and again: once per visit to the scene.
+4. **Copy `kit/sound.mjs`** into the site, with `motion.mjs` beside it. It holds the sources, the mixer, the scroll and the switch. Part of it comes from plinkfx: keep the comment that says so and put that licence file into the site. `tests/fixtures/kit/sound/index.html` works out two sounds with it, a marble dropped on a tile and a pan that comes to the boil: start from the nearer one.
+   - *Something struck, dropped, closed:* `knock` with the partials of your object, then `finish`. Use measured partials of the real thing if you can find them. Force is heard as brightness, not only as loudness: give each blow its own.
+   - *One tone that rings:* a handful of `ring`, the highest first to die.
+   - *Water, drops, boiling:* many `bubble`, each with its own size. *Air, rain, scraping, steam:* `band` with `swells` as its `env`.
+   - *A bed:* `endless` for the noise, then the bubbles or knocks on top with `wrap`, then `even`. Twelve seconds or more, events scattered unevenly, or the ear finds the pattern.
+   - *Nearly right already?* `recipe()` plays a list of layers from `third_party/maximilianfeix__plinkfx/library/`. These play: in `mechanic.ts` only `door-close`, `button`, `ratchet` and `ladder`; most of `world.ts` (glass, wood, splash, whoosh) and `nature.ts` (drops, leaves, thunder, pebbles). The rest use waves the starter does not have; it stops and says which.
+     - Copy the object between the braces and leave the TypeScript around it.
+     - Change it until it is your object: partials in `modes`, size in `freq`, material in `d`, and less `drive`, since they were made for games. `src/core/types.ts` there explains the fields.
+     - Echo, reverb and the level of the whole sound are ignored: `finish` sets the level.
+   - *Wind, surf, leaves, crickets, fire:* `third_party/taikiishii__nature_sound/index.html`, only `MAKE` and the helpers above it. Notes are in Japanese, the code is plain. Read which bands and rhythms it uses, and write them with `band` and `swells`.
+5. **Levels.** `finish` sets the loudest point of a stroke, -9 dB if you say nothing; -12 to -6 is the range. The mixer keeps beds about 14 dB lower and holds back what comes together. Do not turn a sound up because it is dull on a phone: give it something above 400 Hz.
+6. **On the stand** (`sounds: { … }`, see `roles/maker.md`) send it through the `mixer`, as the example does: then the measured level is what the reader hears. A bed that rises and falls with the scroll is a sound with an end, not a loop; put the bare bed beside it with `loop: true` to test its seam. Then look at the wave: a hard start, a smooth fall, nothing after it.
+7. **Tie it to the picture.** The strike and the sound start together, from the same clock. `follow({ at, breath })` in the page's `draw` does it for beds (`scenes: [2, 3]`) and for a stroke at one moment of the scroll (`cue: 2.5`), once per visit. What a hand strikes goes through `hit(name, { force })`, with the force of the picture.
 
 ## The switch
 
-```js
-export function soundSwitch(button, start) {              // start(context, out) prepares the sounds
-  let context, out, on = false;
-  button.onclick = () => {
-    on = !on;
-    button.setAttribute("aria-pressed", String(on));
-    if (!context) {
-      context = new AudioContext();                       // only here, inside the click
-      out = new GainNode(context, { gain: 0 });
-      out.connect(context.destination);
-      start(context, out);
-    }
-    if (on) context.resume();
-    out.gain.setTargetAtTime(on ? 1 : 0, context.currentTime, 0.1);
-    if (!on) setTimeout(() => on || context.suspend(), 600);
-  };
-  document.addEventListener("visibilitychange", () => {
-    if (context) document.hidden || !on ? context.suspend() : context.resume();
-  });
-}
-```
+`soundSwitch(button, (context, out) => mixer(context, sounds, out))` in `kit/sound.mjs`. No audio exists before the click, a hidden tab is silent, and `mix` is null while the sound is off, so the page writes `sound.mix?.hit("latch")`.
 
 One for the whole page: a real button with the word "Sound" in the language of the page, 44 px, beside the text and never over it, in sight where the first sound belongs. It is off on every visit. Touching the object may also play its sound, but only once the switch is on; until then the touch shows and the switch is close by. A bed runs down with the picture when nobody has touched the page for a while.
 

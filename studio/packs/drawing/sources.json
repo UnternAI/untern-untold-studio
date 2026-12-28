@@ -1,0 +1,16 @@
+[
+  {
+    "repo": "MengTo/Skills",
+    "author": "Meng To",
+    "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "what makes a drawing in code look like clip art, in numbers; hands, weight and contact; ready hands, legs and shoes",
+    "files": [
+      "agent-skills/illustration/illustration-ink-sketch/SKILL.md",
+      "agent-skills/illustration/illustration-ink-sketch/references/craft.md",
+      "agent-skills/illustration/illustration-flat/SKILL.md",
+      "agent-skills/illustration/illustration-flat/scripts/flat-kit.mjs"
+    ]
+  }
+]

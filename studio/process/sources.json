@@ -1,0 +1,130 @@
+[
+  {
+    "repo": "obra/superpowers",
+    "author": "Jesse Vincent",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "skills/subagent-driven-development/implementer-prompt.md",
+      "skills/subagent-driven-development/re-review-prompt.md",
+      "skills/subagent-driven-development/references/preflight.md",
+      "skills/subagent-driven-development/references/handling-reports.md",
+      "skills/subagent-driven-development/references/fix-loop.md",
+      "skills/verification-before-completion/SKILL.md",
+      "skills/writing-skills/SKILL.md",
+      "skills/writing-skills/references/bulletproofing.md"
+    ],
+    "why": "how a lead briefs a helper, reads the answer, and gets a finding closed without going in circles; no claim without fresh evidence; how to test a prompt before trusting it"
+  },
+  {
+    "repo": "github/spec-kit",
+    "author": "GitHub",
+    "commit": "571736d35db0f0611f2faf90bc0703f2eb632670",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": ["templates/commands/analyze.md"],
+    "why": "going through a plan pass by pass for vague words, gaps and contradictions before anything is built"
+  },
+  {
+    "repo": "bmad-code-org/BMAD-METHOD",
+    "author": "BMad Code, LLC",
+    "commit": "2047f07bc848a1f92fa28790237092cf3d260427",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "notice_file": "TRADEMARK.md",
+    "files": ["skills/core-tools/bmad-brainstorming/assets/brain-methods.csv"],
+    "why": "more than a hundred ways to come to an idea, collected and described in one line each"
+  },
+  {
+    "repo": "anthropics/cwc-long-running-agents",
+    "author": "Anthropic",
+    "commit": "ad107a974bced5244f74dd283dbf2bfd3baee3a1",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "files": ["claude-code-config/.claude/agents/evaluator.md"],
+    "why": "a judge who did not build it, opens the evidence, and answers with one word a script can read"
+  },
+  {
+    "repo": "mattpocock/skills",
+    "author": "Matt Pocock",
+    "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "skills/productivity/grilling/SKILL.md",
+      "skills/productivity/writing-for-agents/SKILL.md",
+      "skills/engineering/retro/SKILL.md"
+    ],
+    "why": "asking a person only what is theirs to decide; writing for agents; looking back at a run and turning mistakes into checks"
+  },
+  {
+    "repo": "garrytan/gstack",
+    "author": "Garry Tan",
+    "commit": "c06a105e08e79fc39c1c8d95381f9bb6fce07d93",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": ["docs/cut-skills.md"],
+    "why": "testing every part against a plain prompt in public, and deleting what loses"
+  },
+  {
+    "repo": "EveryInc/compound-engineering-plugin",
+    "author": "Every",
+    "commit": "58772c33a194cf357392147c3718b82d54e2f812",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "docs/solutions/skill-design/pass-paths-not-content-to-subagents.md",
+      "docs/solutions/skill-design/agents-sharing-a-machine-need-one-fair-line-and-a-current-reading.md"
+    ],
+    "why": "writing down each solved problem so that it is solved once: helpers get paths and not contents, and agents on one machine wait in one fair line"
+  },
+  {
+    "repo": "anthropics/skills",
+    "author": "Anthropic",
+    "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+    "licence": "Apache-2.0",
+    "licence_file": "skills/skill-creator/LICENSE.txt",
+    "files": [
+      "skills/skill-creator/agents/grader.md",
+      "skills/skill-creator/agents/comparator.md",
+      "skills/skill-creator/agents/analyzer.md"
+    ],
+    "why": "grading a run against what was expected, comparing two results blind, and finding out why one won"
+  },
+  {
+    "repo": "pbakaus/impeccable",
+    "author": "Paul Bakaus",
+    "commit": "3c761b60f7ef4c27c8254692b7138b63ff9a90df",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "notice_file": "NOTICE.md",
+    "files": [
+      ".claude/skills/impeccable/reference/degraded/finish-reviewer.md",
+      ".claude/skills/impeccable/reference/degraded/motion-reviewer.md"
+    ],
+    "why": "a last review that first checks its own evidence, ends in one of four words, and on the second visit only scores what was promised"
+  },
+  {
+    "repo": "nateherkai/scroll-craft",
+    "author": "Nate Herk",
+    "commit": "75d81f74e83692add18cd7a8a8e078b8a887a579",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "files": [
+      "plugins/nateherk-design/skills/scroll-craft/SKILL.md",
+      "plugins/nateherk-design/skills/scroll-craft/references/verify.md",
+      "plugins/nateherk-design/skills/scroll-craft/templates/FINGERPRINTS.md"
+    ],
+    "why": "the whole order of work for a scroll page, how to check a page that has no single state, and a register against repeating oneself"
+  },
+  {
+    "repo": "img2threejs/img2threejs",
+    "author": "hoainho",
+    "commit": "d4a67955a83f4b8c9a2a4da02fe9443f13c560e4",
+    "licence": "Apache-2.0",
+    "licence_file": "LICENSE",
+    "files": ["grimoire/review/self_correction.md"],
+    "why": "finding out whether the list or the code is wrong, and saying what still does not match"
+  }
+]

@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Stand: draw</title><style>body{margin:0;background:#f3ecdd}canvas{display:block;width:100vmin;height:100vmin}</style><canvas width="1440" height="1440"></canvas><script type="module">
+import { stand } from "../stand.mjs";
+import { curve, hand, oval, trace } from "../../../site/draw.mjs";
+const g = document.querySelector("canvas").getContext("2d");
+const show = (pen, t) => { g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 720, 720); pen.paint(g, t); };
+
+// A potting bench. Shapes only: what the hand does with them is said below.
+const leaf = (x, y, long, wide, tilt) => {
+  const [c, s] = [Math.cos(tilt), Math.sin(tilt)];
+  const at = (u, v) => [x + (u * c - v * s) * long, y + (u * s + v * c) * long];
+  return {
+    shape: [...curve([at(0, 0), at(0.22, -wide * 0.8), at(0.55, -wide), at(0.84, -wide * 0.42), at(1, 0.06)]), ...curve([at(1, 0.06), at(0.8, wide * 0.62), at(0.5, wide * 0.9), at(0.2, wide * 0.62), at(0, 0)])],
+    rib: curve([at(0, 0), at(0.4, 0.05), at(0.88, 0.05)]),
+    veins: [0.25, 0.42, 0.59].flatMap((u) => [curve([at(u, 0.04), at(u + 0.1, -wide * 0.3), at(u + 0.17, -wide * 0.66)]), curve([at(u, 0.04), at(u + 0.12, wide * 0.3), at(u + 0.18, wide * 0.6)])]),
+  };
+};
+const pot = "M150 430 L330 430 L306 610 Q240 622 174 610 Z";
+const rim = "M138 392 Q240 404 342 392 L337 436 Q240 448 143 436 Z";
+const mouth = oval(240, 393, 102, 13);
+const can = "M424 402 Q506 416 588 402 L602 604 Q506 622 410 604 Z";
+const top = oval(506, 401, 82, 14);
+const spout = "M424 560 Q396 548 384 486 L352 370 L370 362 L404 470 Q412 500 424 506 Z";
+const rose = "M334 352 L388 334 L382 372 L350 384 Z";
+const handle = [...curve([[578, 440], [648, 420], [672, 490], [640, 560], [598, 576]]), ...curve([[597, 558], [628, 544], [652, 492], [636, 446], [580, 458]])];
+const bow = [...curve([[430, 398], [448, 322], [506, 296], [566, 322], [584, 398]]), ...curve([[570, 398], [553, 336], [506, 312], [460, 336], [444, 398]])];
+const blade = curve([[318, 640], [346, 618], [400, 622], [452, 640], [400, 660], [346, 664]], { closed: true });
+const grip = "M212 630 Q250 622 286 632 L286 652 Q250 662 212 654 Q202 642 212 630 Z";
+const neck = "M284 637 L322 636 L322 647 L284 648 Z";
+const leaves = [leaf(236, 300, 150, 0.27, -2.75), leaf(240, 262, 138, 0.27, -0.42), leaf(238, 340, 130, 0.27, 2.86), leaf(244, 330, 112, 0.28, -0.05), leaf(240, 216, 122, 0.27, -2.2), leaf(242, 190, 118, 0.27, -1.18)];
+
+function bench(options, look) {
+  const flat = !!look.flat;
+  const pen = hand({ seed: 11, ink: "#25302f", paper: "#f3ecdd", width: 3.4, ...options });
+  if (!flat) pen.sheet(720, 720);
+  const c = { clay: "#cf7a4e", soil: "#6d5546", leaf: "#7f9c63", tin: "#8fb0b3", wood: "#d6a765", steel: "#b9c2bf" };
+  const form = (name, shape, colour, hatch = {}, depth = 0.24) =>
+    pen.form(name, shape, { wash: colour, flat, shade: flat ? { depth, alpha: 0.24 } : { depth, alpha: 0.13 }, hatch: flat || hatch === null ? null : hatch });
+  const thin = (name, shape, width = 1.5) => pen.line(name, shape, flat ? { width: 1.6, wobble: 0, alpha: 0.55, weight: 0 } : { width });
+  const cast = (name, shape, ground) => pen.cast(name, shape, { ground, length: 0.55, alpha: flat ? 0.14 : 0.12 });
+  cast("can", can, 606); cast("pot", pot, 612);
+  if (!flat) { pen.line("table 1", "M40 612 L150 611"); pen.line("table 2", "M612 610 L690 612"); pen.line("table 3", "M336 611 L406 610"); }
+  form("bow", bow, c.tin, null); form("handle", handle, c.tin, null);
+  form("spout", spout, c.tin, { bend: 2 }); form("rose", rose, c.tin, null);
+  form("can", can, c.tin, { bend: 9 }); form("can top", top, "#4f6a6d", { tone: 0.8 });
+  thin("band 1", "M417 460 Q506 476 595 460"); thin("band 2", "M412 566 Q506 584 600 566");
+  form("mouth", mouth, c.soil, { tone: 0.9 });
+  pen.line("stem", curve([[240, 396], [234, 330], [243, 262], [238, 186]]), { width: flat ? 7 : 5, colour: flat ? "#5f7a49" : undefined });
+  for (const [i, l] of leaves.entries()) {
+    form(`leaf ${i}`, l.shape, c.leaf, { gap: 5.5 }, 0.3);
+    thin(`rib ${i}`, l.rib, 2); for (const [k, v] of l.veins.entries()) thin(`vein ${i} ${k}`, v, 1.1);
+  }
+  form("pot", pot, c.clay, { bend: 9 }); form("rim", rim, c.clay, { bend: 5 });
+  cast("trowel", blade, 658);
+  form("neck", neck, c.steel, null); form("blade", blade, c.steel, { bend: 5 }); form("grip", grip, c.wood, { bend: 3 });
+  thin("grip ring", "M272 629 Q268 642 272 655");
+  return pen;
+}
+
+// A map to a garden: the way is the last thing the hand does.
+function map() {
+  const pen = hand({ seed: 5, ink: "#2a3a4c", paper: "#f3ecdd", width: 2.6, wobble: 1.4, weight: 0.2, order: "thing" }).sheet(720, 720);
+  const river = [...curve([[-20, 190], [120, 230], [260, 170], [420, 210], [560, 130], [740, 160]]), ...curve([[740, 226], [566, 196], [424, 274], [264, 236], [118, 296], [-20, 256]])];
+  pen.wash("water", river, "#a9c8cf", { rough: 0.6 });
+  pen.line("bank 1", curve([[-20, 190], [120, 230], [260, 170], [420, 210], [560, 130], [740, 160]])); pen.line("bank 2", curve([[740, 226], [566, 196], [424, 274], [264, 236], [118, 296], [-20, 256]]));
+  for (const [i, x] of [60, 190, 350, 500, 640].entries()) pen.line(`ripple ${i}`, `M${x} ${[238, 232, 218, 200, 172][i]} q 14 -7 26 0 q 12 6 24 -1`, { width: 1.3 });
+  const street = [["high", "M-20 402 C 200 380, 420 430, 740 376"], ["church", "M330 740 C 336 560, 316 470, 344 404 C 356 320, 340 200, 356 -20"], ["lane", "M560 392 C 556 470, 600 560, 590 740"]].map(([n, d]) => [n, trace(d)]);
+  for (const [n, d] of street) pen.line(n, d, { width: 15, colour: "#dccba4", weight: 0, tip: 1, wobble: 0.6 });
+  pen.line("rail 1", "M336 176 Q343 214 341 262", { width: 2 }); pen.line("rail 2", "M362 176 Q360 214 361 262", { width: 2 });
+  for (const [i, [x, y, w, h]] of [[70, 432, 96, 60], [190, 436, 92, 76], [70, 540, 120, 84], [216, 560, 78, 70], [392, 452, 120, 70], [392, 566, 70, 86], [90, 316, 86, 56], [420, 322, 98, 60]].entries())
+    pen.form(`house ${i}`, `M${x} ${y}h${w}v${h}h${-w}Z`, { hatch: { tone: 0.6, gap: 7 }, line: { over: 6 } });
+  for (const [i, [x, y, r]] of [[640, 462, 28], [688, 520, 32], [650, 606, 28], [600, 90, 24], [560, 60, 20], [120, 120, 26], [168, 96, 20], [90, 76, 18]].entries()) {
+    pen.form(`tree ${i}`, Array.from({ length: 70 }, (_, k) => { const a = (k / 70) * 6.283, l = r * (0.82 + 0.26 * Math.abs(Math.sin(a * 3.5 + i))); return [x + Math.cos(a) * l, y + Math.sin(a) * l]; }), { wash: "#9db07c", hatch: { gap: 5 }, line: { over: 0 } });
+  }
+  const [high, church, lane] = street.map(([, d]) => d);
+  const way = curve([...church.filter((p) => p[1] > 408 && p[1] < 700), ...high.filter((p) => p[0] > 350 && p[0] < 556), ...lane.filter((p) => p[1] > 396 && p[1] < 530), [606, 534]].filter((_, i) => i % 3 === 0), { step: 13 });
+  for (let i = 0; i < way.length - 2; i += 4) pen.line(`way ${i}`, way.slice(i, i + 3), { width: 6.5, colour: "#c2452d", taper: 5, tip: 0.5, wobble: 0.3 });
+  pen.line("here 1", "M604 512 L646 556", { width: 9, colour: "#c2452d" }); pen.line("here 2", "M646 510 L606 558", { width: 9, colour: "#c2452d" });
+  return pen;
+}
+
+const [ink, late, flat, plan] = [bench({}, {}), bench({ light: [0.75, -0.65] }, {}), bench({ wobble: 0 }, { flat: true }), map()];
+stand({
+  states: { inked: () => show(ink, 1), "lamp on the right": () => show(late, 1), "flat colour": () => show(flat, 1), "is drawn": (t) => show(ink, t), "way is drawn": (t) => show(plan, t) },
+  changes: ["is drawn", "way is drawn"],
+  moments: { "is drawn": [0.25, 0.5, 0.7, 0.85], "way is drawn": [0.4, 0.8, 1] },
+});
+</script></html>

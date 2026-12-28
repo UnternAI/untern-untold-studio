@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Water</title>
+<style>html,body{margin:0;height:100%;background:#9fb4bb;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas>
+<script type="module">
+// A level staff and a few stones on sand: straight lines and known sizes show at once whether the water bends, dims and mirrors.
+import * as THREE from "../../../site/three.min.js";
+import { stand } from "../stand.mjs";
+import { stage } from "../../../site/kit/stage.mjs";
+import { water } from "../../../site/kit/water.mjs";
+import { dice, drift } from "../../../site/kit/motion.mjs";
+
+const DEPTH = 1.1;
+const s = stage(THREE, document.querySelector("canvas"), { near: 0.1, far: 200 });
+const sun = [0.45, 0.75, 0.35];
+const light = new THREE.DirectionalLight(0xffe9c4, 2.6);
+light.position.fromArray(sun).multiplyScalar(6);
+light.castShadow = s.renderer.shadowMap.enabled = true;
+light.shadow.mapSize.set(1024, 1024);
+Object.assign(light.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+s.scene.add(light, new THREE.HemisphereLight(0xbfd6e2, 0x6b5d45, 1.3));
+
+const add = (shape, colour, x, y, z, more) => {
+  const m = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ color: colour, roughness: 0.9, ...more }));
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  s.scene.add(m);
+  return m;
+};
+const rough = (shape, amount, seed, tint) => {
+  const p = shape.attributes.position, colours = [], roll = dice(seed), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], h = drift(x * 3 + z * 2, seed) + 0.6 * drift(z * 5 - x + y * 4, seed + 3);
+    p.setXYZ(i, x * (1 + (tint ? 0 : h * amount)), y * (tint ? 1 : 1 + h * amount) + (tint ? h * amount : 0), z * (1 + (tint ? 0 : h * amount)));
+    c.setHSL(0.1, 0.2, 0.5 + h * 0.1 + roll() * 0.12);
+    colours.push(c.r, c.g, c.b);
+  }
+  shape.setAttribute("color", new THREE.Float32BufferAttribute(colours, 3));
+  shape.computeVertexNormals();
+  return shape;
+};
+add(rough(new THREE.PlaneGeometry(16, 14, 220, 200).rotateX(-Math.PI / 2), 0.025, 2, true), 0xd9c59a, 0, -DEPTH, -6, { vertexColors: true });
+add(new THREE.BoxGeometry(16, 1, 0.05), 0x6e5c42, 0, -DEPTH - 0.5, 0.97); // the ground, cut where the water is cut
+for (const [x, y, z, r, seed] of [[-0.62, -0.88, -0.1, 0.34, 5], [-0.95, -0.98, 0.45, 0.17, 6], [1.0, -0.42, -1.5, 0.78, 8], [-1.9, -0.75, -2.2, 0.62, 9]])
+  add(rough(new THREE.SphereGeometry(r, 48, 32).scale(1, 0.72, 0.9), 0.09, seed), 0x9c948a, x, y, z, { vertexColors: true });
+for (let i = 0; i < 17; i++) add(new THREE.CylinderGeometry(0.035, 0.035, 0.1, 24), i % 2 ? 0xf2efe6 : 0xc23b22, 0.32, -DEPTH + 0.05 + i * 0.1, 0.1, { roughness: 0.45 });
+add(rough(new THREE.SphereGeometry(1, 64, 24).scale(9, 1.1, 1.5), 0.05, 12), 0x4d5a41, -3, -0.3, -11, { vertexColors: true });
+
+const both = { depth: DEPTH, sun, silt: 0.8, area: { x: [-2.6, 2.6], z: [-2.6, 1] } };
+const seas = { open: water(THREE, s, both), cut: water(THREE, s, { ...both, box: { x: [-8, 8], z: [-11.5, 1] } }) };
+const views = {
+  above: [[0.2, 2.3, 3.0], [0, -0.5, -0.1], 40],
+  low: [[0.3, 0.55, 3.8], [0, 0.02, -1], 40],
+  side: [[0, 0.16, 5.2], [0, -0.27, 0], 30],
+  below: [[-0.3, -0.8, 2.6], [0.25, 0.0, -0.6], 56],
+};
+function look(view, which, conditions, act) {
+  const [eye, at, fov] = views[view], sea = seas[which];
+  for (const [name, other] of Object.entries(seas)) other.grains.visible = name === which;
+  s.camera.position.set(...eye);
+  s.camera.fov = fov;
+  s.camera.lookAt(...at);
+  s.fit();
+  sea.reset();
+  sea.set({ clear: 2.6, wind: 0.3, colour: 0x3f716c, ...conditions });
+  act(sea);
+}
+const at = (life) => (sea) => sea.draw({ life });
+const foot = (steps) => (sea) => {
+  sea.stir(1, 0.3, 0.2, 0.6);
+  sea.settle(12);
+  sea.stir(0.8, 0.9, 0.1, 0.5);
+  sea.settle(steps);
+  sea.draw({ life: 5 + steps / 30 });
+};
+stand({
+  states: {
+    "from above": () => look("above", "open", {}, at(5)),
+    "at a flat angle": () => look("low", "open", {}, at(5)),
+    "wind": () => look("low", "open", { wind: 1 }, at(9)),
+    "cloudy": () => look("above", "open", { clear: 0.4, colour: 0x6d7a4a }, at(5)),
+    "touched": (t) => look("above", "open", { wind: 0.08 }, (sea) => { sea.touch(0.32, 0.1, 1); sea.settle(4 + Math.round(t * 80)); sea.draw({ life: 5 + t * 2.7 }); }),
+    "from the side": () => look("side", "cut", {}, at(5)),
+    "stirred, then left alone": (t) => look("side", "cut", {}, foot(12 + Math.round(t * 420))),
+    "stirred, from above": () => look("above", "open", {}, foot(30)),
+    "from below": () => look("below", "open", {}, at(5)),
+    "still picture": () => look("side", "cut", { clear: 1.2 }, (sea) => sea.still({ cloud: 0.5 })),
+  },
+  changes: ["touched", "stirred, then left alone"],
+  moments: { touched: [0, 0.2, 0.5, 1], "stirred, then left alone": [0, 0.15, 0.45, 1] },
+});
+</script></html>

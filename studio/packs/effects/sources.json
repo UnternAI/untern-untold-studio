@@ -5,15 +5,10 @@
     "commit": "6b5b79a60355a65126fede68501b22306bfc43be",
     "licence": "MIT",
     "licence_file": "LICENSE",
-    "why": "noise, water and light in shaders, with the physics explained and every source named",
+    "why": "parts of our water, plus surf, bending weed, beams and fog in layers, with every source named",
     "files": [
-      "skills/shader-art-coding/glsl/hash.glsl",
-      "skills/shader-art-coding/glsl/noise.glsl",
       "skills/shader-art-coding/glsl/water.glsl",
-      "skills/shader-art-coding/references/composition-and-debugging.md",
-      "skills/shader-art-coding/references/water-quality.md",
       "skills/shader-art-coding/templates/cloudline-forest.glsl",
-      "skills/shader-art-coding/templates/coastal-water.glsl",
       "skills/shader-art-coding/templates/kelp-passage.glsl"
     ]
   },
