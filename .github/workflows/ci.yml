@@ -29,5 +29,7 @@ jobs:
         run: npm run lint
       - name: Repo rules and unit tests
         run: npm run check
+      - name: Pack it, install the package somewhere else, use it from there
+        run: npm run test:package
       - name: Fixed checks against a good and a bad page (Chrome is on the runner)
         run: npm run test:browser

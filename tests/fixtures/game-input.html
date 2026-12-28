@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><title>Input of the game starter</title>
+<!-- Thumb, keys, clicks alone, pause, Escape and scrolling away, in a real browser. tests/kit.test.mjs puts this on a stand; every FAIL is an error of the page. -->
+<style>
+body{margin:0;font:15px monospace}canvas{width:300px;height:200px;background:#ccc}</style>
+<section data-game="waiting"><canvas data-part="picture"></canvas><p data-part="said" role="status"></p><button data-part="press" hidden>Start</button><button data-part="calm" hidden>calm</button><button id="other">other</button></section><pre></pre>
+<script type="module">
+import { game } from "../../../site/game.mjs";
+import { stand } from "../stand.mjs";
+import { rule, right } from "../game/play.mjs";
+const root = document.querySelector("section"), [press, calm] = root.querySelectorAll("button"), pic = root.querySelector("canvas"), said = root.querySelector("p"), pre = document.querySelector("pre");
+let drawn = 0, state; const log = [];
+const smith = game(root, rule, { draw: (s) => { drawn++; state = s; }, settle: 0.3 });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (f, name) => { for (let i = 0; i < 900; i++) { if (f()) return; await wait(8); } ok(name, false); };
+const ok = (name, good) => { log.push(`${good ? "ok  " : "FAIL"} ${name}`); pre.textContent = log.join("\n"); if (!good) reportError(new Error(name + ` [${root.dataset.game} ${said.textContent} ${JSON.stringify(state)}]`)); };
+const p = (type, to = press) => to.dispatchEvent(new PointerEvent(type, { pointerId: 7, bubbles: true, cancelable: true, button: 0, clientX: 40, clientY: 40 }));
+const k = (type, key, more) => { const e = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, ...more }); (document.activeElement ?? root).dispatchEvent(e); return e.defaultPrevented; };
+const text = (t) => () => said.textContent.includes(t);
+async function test() {
+  ok("waiting, buttons shown, no frames", root.dataset.game === "waiting" && !press.hidden && !calm.hidden);
+  let n = drawn;
+  await wait(200);
+  ok("nothing drawn while waiting", drawn === n);
+  press.click();
+  ok("started", root.dataset.game === "started" && document.activeElement === press);
+  await wait(100);
+  ok("frames run", drawn > n + 2);
+  p("pointerdown");
+  await until(text("Yellow"), "yellow by thumb");
+  ok("playing", root.dataset.game === "playing");
+  p("pointerup");
+  press.click();
+  await wait(80);
+  ok("one blow by thumb, the click after it is not a second press", state.blows === 1 && state.misses === 0 && !state.fire);
+  await wait(450);
+  ok("space is taken", k("keydown", " "));
+  k("keydown", " ", { repeat: true });
+  await until(text("Yellow"), "yellow by key");
+  k("keyup", " ");
+  await wait(80);
+  ok("two by key", state.blows === 2 && state.misses === 0);
+  ok("down, up and Tab belong to the page", !k("keydown", "ArrowDown") && !k("keydown", "ArrowUp") && !k("keydown", "Tab"));
+  p("pointerdown", pic);
+  await until(text("Orange"), "orange");
+  p("pointercancel", pic);
+  await wait(80);
+  ok("scrolling away costs nothing", state.blows === 2 && state.misses === 0 && !state.fire);
+  smith.pause();
+  n = drawn;
+  await wait(250);
+  ok("paused, no frames", drawn === n && "paused" in root.dataset && press.textContent === "Go on");
+  press.click();
+  await wait(50);
+  ok("goes on", !("paused" in root.dataset) && state.blows === 2);
+  root.style.transform = "translateY(3000px)";
+  await wait(300);
+  ok("scrolled away: paused", "paused" in root.dataset);
+  root.style.transform = "";
+  await wait(200);
+  ok("does not go on by itself", "paused" in root.dataset);
+  press.click();
+  await wait(50);
+  k("keydown", "Escape");
+  ok("escape: waiting", root.dataset.game === "waiting" && document.activeElement === press);
+  calm.click();
+  press.click();
+  await wait(50);
+  press.click();
+  await until(text("Yellow"), "yellow without holding");
+  await wait(900);
+  press.click();
+  await wait(80);
+  ok("without hurry: a click in, a click out", calm.getAttribute("aria-pressed") === "true" && state.blows === 1);
+  smith.play(right.inputs, { seconds: 20.2, calm: false });
+  press.click();
+  await until(() => root.dataset.game === "done", "done");
+  ok("done", state.over === "hook");
+  press.click();
+  ok("drumming does not start it again", root.dataset.game === "done");
+  await wait(700);
+  n = drawn;
+  await wait(200);
+  ok("done, no frames", drawn === n);
+  press.click();
+  ok("again", root.dataset.game === "again");
+  await wait(60);
+  p("pointerdown");
+  await wait(60);
+  ok("again → playing", root.dataset.game === "playing");
+  p("pointerup");
+  smith.stop();
+  n = drawn;
+  await wait(200);
+  ok("stopped", drawn === n);
+}
+stand({ states: { log: () => test() } });
+</script>

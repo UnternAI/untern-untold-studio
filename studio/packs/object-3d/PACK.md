@@ -1,7 +1,7 @@
 ---
 name: object-3d
 use_when: one real thing carries the story, and the visitor understands more by seeing it from another side, opened, or taken apart
-not_when: one good photo says it all, the exact piece must be proven, or the thing is a person, an animal that acts, or a whole landscape
+not_when: one good photo says it all, the exact piece must be proven, or the subject itself is a person, an animal that acts, or a whole landscape. A person who holds or uses the thing is no reason against it: that person comes from `character`
 ---
 
 # A real thing, rebuilt in code
@@ -11,7 +11,7 @@ not_when: one good photo says it all, the exact piece must be proven, or the thi
 - **Hobby or craft:** yes, for the one tool, instrument or machine the person talks about.
 - **Shop or service:** seldom. One thing that is made there, not the shop.
 - **Paper or idea:** yes, when it is about a device or a structure. Otherwise a diagram.
-- **Person:** only a thing they built or carry. **Place:** a photo first.
+- **Person:** a thing they built, carry or work with; `character` brings the person. **Place:** a photo first.
 
 One thing, very good, beats five. It is usually the hero asset, route `model`. A model is a likeness and explains. It proves nothing: if this very piece matters (for sale, an heirloom, evidence), show the owner's photo beside it. Leave out brand marks the owner does not own.
 
@@ -24,6 +24,8 @@ One thing, very good, beats five. It is usually the hero asset, route `model`. A
 | **Cut** | layers, a bottle, a wall, a fruit | sees through the middle | a cut face with true thicknesses, closed, not hollow |
 | **At work** | a lever, a gear, a pump | moves one control, the rest follows | one input, one output, joined by a real ratio |
 | **Growing** | how it was made | scrolls through the steps of making | four steps, each a true state of the same model |
+
+**In somebody's hands.** The thing stays the one the visitor turns or opens; the person acts with the scroll and answers no tap. Build the thing alone and in true size first. Then hand over, in `notes.md`, for each place where it is held: a point, the direction of the handle, its radius in metres. `kit/figure.mjs` closes the fingers there. Leave the handle long enough to run on past the fist.
 
 ## Set up
 Copy `three.min.js` from the shelf and the add-ons you use into the site. The add-ons import `"three"`, so the page needs `<script type="importmap">{"imports":{"three":"./three.min.js"}}</script>` before the first module. The stand needs the same line, with its own path to that file.

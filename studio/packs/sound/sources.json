@@ -16,8 +16,8 @@
     "licence": "MIT",
     "licence_file": "LICENSE",
     "notice_file": "LICENSE-SOUNDS",
-    "why": "a small synthesizer that gives the same sound every time, and recipes for doors, glass, wood, water and weather (the recipes are CC0)",
-    "files": ["src/core/synth.ts", "src/core/types.ts", "src/core/play.ts", "library/mechanic.ts", "library/nature.ts", "library/world.ts"]
+    "why": "recipes for doors, glass, wood, water and weather (CC0), which recipe() in kit/sound.mjs plays; that function is a shorter version of its synthesizer",
+    "files": ["src/core/types.ts", "library/mechanic.ts", "library/nature.ts", "library/world.ts"]
   },
   {
     "repo": "taikiishii/nature_sound",

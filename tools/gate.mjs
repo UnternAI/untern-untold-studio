@@ -2,16 +2,32 @@
 // The gates of studio/lead.md, as far as code can check them. No browser, no model.
 //   node tools/gate.mjs <work folder> <read|story|plan|build|assets|judge|release|all>
 // It never says that something is good. It says that the evidence is there and belongs to these exact files.
+// Where the ideas behind these gates come from: studio/process/README.md
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkAssets } from "./assets.mjs";
 import { options } from "./browser.mjs";
 import { fingerprint } from "./proof.mjs";
 
 export const STAGES = ["read", "story", "plan", "build", "assets", "judge", "release"];
+const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SIZES = ["375", "430", "1440"];
-const PICTURED = ["model", "drawing", "surface", "effect", "character", "painted", "game"];
+const PICTURED = ["model", "drawing", "diagram", "surface", "effect", "character", "painted", "game"];
+
+// A finding is closed when a critic saw in a later round that it is gone, or when the lead parked it and says why.
+function open(findings, which) {
+  const missing = [];
+  for (const f of findings.filter(which)) {
+    const name = `finding "${f.id ?? f.what ?? "?"}"`;
+    if (f.state === "done") {
+      if (!(f.gone_in > f.round)) missing.push(`${name}: "done", but no later round saw that it is gone (gone_in)`);
+    } else if (f.state === "parked") {
+      if (!f.why) missing.push(`${name}: parked without a reason (why)`);
+    } else missing.push(`${name}: still open`);
+  }
+  return missing;
+}
 
 export function gate(work, stage) {
   const studio = join(work, "studio");
@@ -37,9 +53,12 @@ export function gate(work, stage) {
         .sort((a, b) => a - b)
         .map((n) => {
           const at = (f) => join(studio, "rounds", n, f);
-          return { n, shots: json(at("shots.json")), check: json(at("check.json")), critic: existsSync(at("critic.md")) };
+          return { n: Number(n), shots: json(at("shots.json")), check: json(at("check.json")), critic: read(`rounds/${n}/critic.md`) };
         })
     : [];
+  const packs = json(join(studio, "state.json"))?.packs ?? [];
+  const ledger = json(join(studio, "findings.json"));
+  const findings = Array.isArray(ledger) ? ledger : (ledger?.findings ?? []);
 
   if (stage === "read") {
     const sheet = json(join(studio, "facts.json"));
@@ -61,15 +80,30 @@ export function gate(work, stage) {
   }
   if (stage === "plan") {
     need(words("plan.md"), "studio/plan.md is missing");
-    need(words("plan.md") < 1200, `studio/plan.md has ${words("plan.md")} words; the owner reads it in two minutes`);
+    need(words("plan.md") <= 1500, `studio/plan.md has ${words("plan.md")} words; at most 1500, so that the owner reads it`);
     const go = json(join(studio, "state.json"))?.go;
     need(
       ["owner", "without"].includes(go),
       'studio/state.json: "go" must be "owner" (the owner said yes) or "without" (started as "go on without me")',
     );
+    need(packs.length, 'studio/state.json: "packs" is empty; name the base packs and the ones on top');
+    for (const p of packs)
+      need(existsSync(join(HOME, "studio/packs", p, "PACK.md")), `studio/state.json: there is no pack "${p}" (untold packs lists them)`);
     missing.push(...checkAssets(work, { stage: "plan" }));
   }
   if (stage === "build") {
+    // A guide whose path is in no brief is not read by anybody.
+    const at = join(studio, "briefs");
+    const briefs = existsSync(at) ? readdirSync(at).filter((f) => f.endsWith(".md")) : [];
+    if (need(briefs.length, "studio/briefs/ is empty: every brief is a file, so that others can see what a helper was told"))
+      for (const p of packs)
+        need(
+          briefs.some((f) => read(`briefs/${f}`).includes(`packs/${p}/PACK.md`)),
+          `pack "${p}" was chosen, but no brief names packs/${p}/PACK.md`,
+        );
+    for (const f of briefs)
+      for (const [, path] of read(`briefs/${f}`).matchAll(/third_party\/([\w./-]*\w)/g))
+        need(existsSync(join(HOME, "third_party", path)), `studio/briefs/${f}: third_party/${path} does not exist`);
     const phone = rounds.filter((r) => r.shots?.sizes?.some((s) => Number.parseInt(s, 10) < 600));
     need(phone.length, "no round has pictures at a phone size (studio/rounds/<n>/shots.json, written by tools/look.sh --out)");
     if (phone.length) need(!phone.at(-1).shots.errors?.length, `round ${phone.at(-1).n}: page errors: ${phone.at(-1).shots.errors?.[0]}`);
@@ -78,6 +112,11 @@ export function gate(work, stage) {
     const list = json(join(studio, "assets.json"))?.assets ?? [];
     need(list.length, "studio/assets.json is missing or empty");
     for (const a of list.filter((a) => PICTURED.includes(a.route) || a.route === "sound")) {
+      if (a.stand === "page") {
+        // Water, a stage, a sky: the world of the page has no life of its own on a stand.
+        need(/round \d/.test(a.seen ?? ""), `${a.id}: is looked at on the page; "seen" must name the round and who looked`);
+        continue;
+      }
       const seen = json(join(studio, "stands", String(a.id), "stand.json"));
       if (!need(seen, `${a.id}: was never on its stand (tools/stand.sh)`)) continue;
       need(!seen.must?.length, `${a.id}: the stand found ${seen.must?.length} faults`);
@@ -93,13 +132,30 @@ export function gate(work, stage) {
     }
   }
   if (stage === "judge") {
-    need(rounds.length >= 2, `${rounds.length} rounds on disk; two at least`);
-    for (const r of rounds) {
+    const judged = rounds.filter((r) => r.n > 0); // round 0 is the riskiest part on a phone, before there is a page
+    need(judged.length >= 2, `${judged.length} rounds on disk; two at least`);
+    for (const [i, r] of judged.entries()) {
       need(r.shots, `round ${r.n}: no pictures (shots.json)`);
-      need(r.critic, `round ${r.n}: no word of a critic (critic.md)`);
+      if (need(r.critic.trim(), `round ${r.n}: no word of a critic (critic.md)`)) {
+        const word = r.critic.trim().match(/^disposition: (ship|fix|rebuild|recapture)\s*$/im);
+        need(word?.index === 0, `round ${r.n}: critic.md must start with "disposition: " and one of ship, fix, rebuild, recapture`);
+        need(
+          word?.[1].toLowerCase() !== "recapture",
+          `round ${r.n}: the critic had no usable pictures; take them again and ask a new critic`,
+        );
+        need(
+          !i || /^pick: (X|Y|no difference)\b/im.test(r.critic),
+          `round ${r.n}: critic.md has no line "pick: X", "pick: Y" or "pick: no difference"`,
+        );
+        need(
+          !/^disposition: (fix|rebuild)/i.test(r.critic.trim()) || findings.some((f) => f.round === r.n),
+          `round ${r.n}: the critic asked for changes, but studio/findings.json holds none of them`,
+        );
+      }
       need(r.check, `round ${r.n}: no fixed checks (check.json)`);
       if (r.shots && r.check) need(r.shots.files === r.check.files, `round ${r.n}: pictures and checks are of different files`);
     }
+    missing.push(...open(findings, (f) => f.kind === "repair"));
   }
   if (stage === "release") {
     if (!now) return ["site/index.html is missing"];
@@ -114,6 +170,7 @@ export function gate(work, stage) {
         `the fixed checks found: ${Object.keys(checked.at(-1).check.must).join(", ")}`,
       );
     if (existsSync(join(studio, "assets.json"))) missing.push(...checkAssets(work));
+    missing.push(...open(findings, () => true));
     need(words("report.md"), "studio/report.md is missing");
   }
   return missing;
@@ -126,12 +183,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     console.error(`Usage: gate.mjs <work folder> <${STAGES.join("|")}|all>`);
     process.exit(2);
   }
-  let open = 0;
+  let count = 0;
   for (const s of stage === "all" ? STAGES : [stage]) {
     const missing = gate(work, s);
-    open += missing.length;
+    count += missing.length;
     console.log(missing.length ? `${s}: CLOSED\n${missing.map((m) => `  - ${m}`).join("\n")}` : `${s}: open`);
   }
-  if (stage === "all") console.log(`\n${relative(process.cwd(), work) || work}: ${open ? `${open} things missing` : "every gate is open"}`);
-  process.exit(open ? 1 : 0);
+  if (stage === "all")
+    console.log(`\n${relative(process.cwd(), work) || work}: ${count ? `${count} things missing` : "every gate is open"}`);
+  process.exit(count ? 1 : 0);
 }

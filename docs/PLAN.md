@@ -3,7 +3,7 @@
 Status on 24 December 2026: all six pages of step 1 are built, pictured and free of page errors. The owner's blind picks are missing, so step 1 has no result yet. Nothing is public.
 
 ## What it is
-You hand in one reference: a CV, a hobby, a shop, a product, a paper, a place. A small team of agents reads it, finds the story in it, shows you a two-minute plan, builds a scroll story, judges it without knowing which version is new, and improves it round after round. Each kept round is a version you can go back to. The report ends with what the next version should do. "Surprise me" runs the same way without asking.
+You hand in one reference: a CV, a hobby, a shop, a product, a paper, a place. A small team of agents reads it, finds the story in it, shows you a short plan, builds a scroll story, judges it without knowing which version is new, and improves it round after round. Each kept round is a version you can go back to. The report ends with what the next version should do. "Surprise me" runs the same way without asking.
 
 The skill or plugin is only the wrapper you install. The system is the prompts, the stages, the gates, the tools and the state on disk.
 
@@ -55,6 +55,6 @@ What the two runs of our system showed about the system itself, whoever wins:
 
 ## Repos
 
-1. The system: this repo. Private; it may become public later, so nothing private enters it.
+1. The system: this repo. Keep private data out of this public repository and its history.
 2. Launch material: a private repo of its own, when there is something to launch.
 3. The shared part (state, gates, runner): its own repo once step 4 works and a second project needs it. A public system cannot depend on `untern-skills`, which is private and holds company rules.

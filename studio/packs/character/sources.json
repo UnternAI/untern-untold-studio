@@ -41,8 +41,8 @@
     "commit": "d4a67955a83f4b8c9a2a4da02fe9443f13c560e4",
     "licence": "Apache-2.0",
     "licence_file": "LICENSE",
-    "why": "how to measure a figure and join its limbs in 3D so that nothing floats",
-    "files": ["grimoire/character/reconstruction.md", "grimoire/readiness/action_rigging.md", "grimoire/readiness/joint_attachment.md"]
+    "why": "how to measure a figure in heads, and what makes hair, eyes and cloth look alive in 3D",
+    "files": ["grimoire/character/reconstruction.md"]
   },
   {
     "repo": "openai/skills",

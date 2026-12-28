@@ -7,11 +7,11 @@ You need Node 22 and an installed Chrome, Edge or Chromium.
 ```bash
 git clone https://github.com/UnternAI/untern-untold-studio
 cd <your project>
-node <clone>/bin/untold.mjs doctor
-node <clone>/bin/untold.mjs install        # the skill, for Claude Code and Codex, in this project only
+node <clone>/tools/untold.mjs doctor
+node <clone>/tools/untold.mjs install        # three skills, for Claude Code and Codex, in this project only
 ```
 
-The skill is one small file that points at the clone. Update the clone with `git pull`; nothing has to be installed again. `install --remove` takes it out.
+Each skill is one small file that points at the clone. Update the clone with `git pull`; nothing has to be installed again. `install --remove` takes them out. As a plugin or a package: [README, "Start"](../README.md#start).
 
 ## 2. Hand in something true
 
@@ -23,7 +23,7 @@ Pictures and recordings you own may lie beside it. Without them everything is dr
 
 > Make a story site from `note.md`.
 
-The agent asks one thing: show the plan first, or go on without you. The plan takes two minutes to read. It is the cheapest moment to say no.
+The agent asks one thing: show the plan first, or go on without you. The plan is at most three pages, and its first lines say it all. It is the cheapest moment to say no.
 
 ## 4. While it works
 
@@ -43,6 +43,8 @@ site/                 the page: plain files, no build, no request to another hos
 studio/
   report.md           what was made, what is weak, proposals for the next version
   plan.md  facts.json what it stands on
+  briefs/             what every helper was told
+  findings.json       what critics found, and what became of it
   rounds/  versions/  every round with its pictures and verdict, every kept version
 ```
 
@@ -50,7 +52,7 @@ The page is yours to host anywhere. Nothing is published for you.
 
 ## What it costs
 
-Measured on two runs of 24 December 2026, before the skill packs: 87 and 89 minutes, 1.4 and 2.0 million new tokens and about 20 to 27 million read again from the cache, seven and eight agents. A single good prompt took about 80 minutes and 0.7 to 0.8 million. Whether the difference is worth it is what [step 1](PLAN.md) asks.
+Measured on two runs of 24 December 2026, before the skill packs: 87 and 89 minutes, 1.4 and 2.0 million new tokens and about 20 to 27 million read again from the cache, seven and eight agents. The first run with the packs, on 25 December: 90 minutes, 3.3 million new and 62 million read again, nine agents. A single good prompt took about 80 minutes and 0.7 to 0.8 million. Whether the difference is worth it is what [step 1](PLAN.md) asks.
 
 Limits you can set when you start: minutes, helpers at the same moment, rounds.
 

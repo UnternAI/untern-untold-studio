@@ -9,7 +9,7 @@ You write only the files named in the entry and your stand in `studio/stands/<id
 3. **Material and light.** The shared light direction. No plain surfaces: every material has its own small disorder.
 4. **Detail, twice.** One round for the whole thing. Then a finer one only where the reader looks: a face, a hand, an edge, a joint.
 5. **Every state** from the entry. If the story needs one that is missing from the entry, say so.
-6. **Put it on its stand** and look at it (below). Say the weakest thing in the picture, repair it, look again. At least twice.
+6. **Put it on its stand** and look at it (below). Say the weakest thing in the picture, repair it, look again. At least twice. If it is still wrong after that, find out whether the list or the code is: `third_party/img2threejs__img2threejs/grimoire/review/self_correction.md`, "Root Cause Guide" and the last section.
 
 **Rules for the code.** One module with clear functions: build it, set a state, set a time. The same time always gives the same picture. Cloth and smoke remember, so for them the same number of fixed steps from the start gives the same picture: offer `settle(steps)`. No animation loop and no light of its own, no global names. Seeded chance only.
 
@@ -41,4 +41,4 @@ Loops and changes are pictured at four moments. If yours is over sooner, name th
 
 With three.js add-ons, the stand and the page both need the import map from `packs/object-3d`, each with its own path.
 
-Hand in six lines: what it shows, the source for its proportions, what the stand reported, the weakest point, its size, its credit line.
+Hand in seven lines: `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`, what it shows, the source for its proportions, what the stand reported, the weakest point, its size, its credit line.

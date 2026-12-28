@@ -1,0 +1,20 @@
+[
+  {
+    "repo": "z3tt/dataviz-skills",
+    "author": "Cédric Scherer",
+    "commit": "cbcac492aa0d70778fc3953a6afae78b404ffcdb",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "choosing a form for a message, titles that say what is seen, a text for readers who do not see it",
+    "files": ["dataviz-principles/SKILL.md"]
+  },
+  {
+    "repo": "caylent/tufte-data-viz",
+    "author": "Caylent",
+    "commit": "080e2fabec52346b8d7aaa47723a55daa0738447",
+    "licence": "MIT",
+    "licence_file": "LICENSE",
+    "why": "the usual faults of charts with a repair for each, and contrast, second signs beside colour, and phone widths",
+    "files": ["rules/anti-patterns.md", "rules/interactive-and-accessible.md"]
+  }
+]
