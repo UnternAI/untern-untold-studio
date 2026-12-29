@@ -13,6 +13,8 @@ This skill only starts the studio. The studio is in the folder two levels above 
 4. **Limits.** Default: 90 minutes, two helpers at the same moment, four rounds, no paid service. Use the user's limits when given.
 5. **Start.** Read `<studio>/studio/lead.md` and become the lead. Give helpers the full path of `<studio>`.
 
+For an animated personal portfolio, read `<studio>/studio/craft/portfolio.md` at intake. Pitch titles and actions together. Prototype the decision on both phones and compare the same scene down and back before shipping.
+
 Tools (Node 22 and an installed Chrome, no packages): `node <studio>/tools/untold.mjs` followed by
 - `look <site> --sizes 375,430,1440 --out <folder>`: pictures at every stop
 - `check <site> --facts <facts.json>`: the fixed checks

@@ -29,6 +29,36 @@ function open(findings, which) {
   return missing;
 }
 
+// Only named, scroll-driven portfolio scenes opt in. Ordinary stories keep their existing gates.
+function motionProof(round, scene, folder) {
+  const trace = round.trace;
+  if (
+    !round.n ||
+    trace?.tool !== "trace" ||
+    trace.files !== round.shots.files ||
+    trace.scene !== scene ||
+    !/^motion: [^\s].+/im.test(round.critic) ||
+    !/^disposition: ship[ \t]*(?:\r?\n|$)/i.test(round.critic.trim())
+  )
+    return false;
+  const dir = join(folder, "rounds", String(round.n));
+  return ["375", "430"].every((size) => {
+    const row = trace.sizes?.[size];
+    const stops = [5, 25, 50, 75, 95];
+    const sheet = join(dir, `trace-${size}.jpg`);
+    return (
+      row?.errors?.length === 0 &&
+      row.end - row.start >= 20 &&
+      row.pairs?.length === stops.length &&
+      stops.every(
+        (pct, i) => row.pairs[i]?.percent === pct && row.pairs[i].y === Math.round(row.start + ((row.end - row.start) * pct) / 100),
+      ) &&
+      existsSync(sheet) &&
+      row.picture === fingerprint(dir, [sheet])
+    );
+  });
+}
+
 export function gate(work, stage) {
   const studio = join(work, "studio");
   const missing = [];
@@ -53,12 +83,38 @@ export function gate(work, stage) {
         .sort((a, b) => a - b)
         .map((n) => {
           const at = (f) => join(studio, "rounds", n, f);
-          return { n: Number(n), shots: json(at("shots.json")), check: json(at("check.json")), critic: read(`rounds/${n}/critic.md`) };
+          return {
+            n: Number(n),
+            shots: json(at("shots.json")),
+            trace: json(at("trace.json")),
+            check: json(at("check.json")),
+            critic: read(`rounds/${n}/critic.md`),
+          };
         })
     : [];
   const packs = json(join(studio, "state.json"))?.packs ?? [];
   const ledger = json(join(studio, "findings.json"));
   const findings = Array.isArray(ledger) ? ledger : (ledger?.findings ?? []);
+
+  const portfolio = json(join(studio, "portfolio.json"));
+  if (
+    (json(join(studio, "state.json"))?.portfolio === true || existsSync(join(studio, "portfolio.json"))) &&
+    ["plan", "release"].includes(stage)
+  ) {
+    const sheet = json(join(studio, "facts.json"));
+    const facts = Array.isArray(sheet) ? sheet : sheet?.facts;
+    for (const key of ["title", "decision", "action", "return", "scene"])
+      need(typeof portfolio?.[key] === "string" && portfolio[key].trim(), `studio/portfolio.json needs ${key}`);
+    need(
+      portfolio?.fact && Array.isArray(facts) && facts.some((f) => f?.id === portfolio.fact && f.source),
+      "studio/portfolio.json needs a fact id with a source in facts.json",
+    );
+    if (stage === "release" && now)
+      need(
+        rounds.some((r) => r.shots?.files === now && motionProof(r, portfolio?.scene, studio)),
+        "portfolio needs matching trace.json and sheets at 375/430 with a ship verdict and a motion: line in the same round",
+      );
+  }
 
   if (stage === "read") {
     const sheet = json(join(studio, "facts.json"));

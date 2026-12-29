@@ -4,6 +4,8 @@ You turn one reference into a finished scroll story, with a small team. You own 
 
 You were given: a reference, a work folder, and the rules of this run (tools, limits). The rules of the run win over this file.
 
+For an animated personal portfolio, open `craft/portfolio.md` before briefing anyone. Apply its title, decision and two-direction checks throughout these stages. Keep the plan private from critics.
+
 ## State
 Keep everything in `<work folder>/studio/`. A new lead must be able to continue from these files alone.
 

@@ -250,3 +250,48 @@ test("the command installs, removes, starts a run and refuses to overwrite one",
   assert.doesNotMatch(all, /^Idea Hot Potato: /m, "methods that need a group are left out");
   assert.equal(untold("dance").status, 2);
 });
+
+test("a portfolio needs a sourced decision and both directions reviewed on the winning files", () => {
+  const { work, put, site } = run();
+  const dir = "studio/rounds/2";
+  put("site/index.html", "story");
+  put("studio/state.json", { portfolio: true });
+  put("studio/facts.json", [{ id: "a", source: "line 1" }]);
+  assert.match(gate(work, "plan").join(), /portfolio.json needs title/);
+  put("studio/portfolio.json", {
+    fact: "a",
+    title: "A second look",
+    decision: "Ask first",
+    action: "Reveal the first clue",
+    return: "Show the original",
+    scene: "#scene",
+  });
+  assert.doesNotMatch(gate(work, "plan").join(), /portfolio/);
+  put("studio/report.md", "Checked.");
+  put(`${dir}/shots.json`, { files: site(), sizes: ["375", "430", "1440"], errors: [] });
+  put(`${dir}/check.json`, { files: site(), must: {} });
+  const row = { start: 0, end: 100, errors: [], pairs: [5, 25, 50, 75, 95].map((y) => ({ percent: y, y })) };
+  const view = (size) => {
+    put(`${dir}/trace-${size}.jpg`, "sheet");
+    return { ...row, picture: fingerprint(join(work, dir), [join(work, dir, `trace-${size}.jpg`)]) };
+  };
+  const record = { files: site(), tool: "trace", scene: "#scene", sizes: { 375: view(375), 430: view(430) } };
+  put(`${dir}/trace.json`, record);
+
+  assert.match(gate(work, "release").join(), /motion:/);
+  put(`${dir}/critic.md`, "disposition: ship\nmotion: At 50% the same clue returns on both phones.");
+  assert.deepEqual(gate(work, "release"), []);
+  put(`${dir}/trace-375.jpg`, "wrong");
+  assert.match(gate(work, "release").join(), /trace.json/);
+  put(`${dir}/trace-375.jpg`, "sheet");
+  for (const patch of [
+    { files: "old" },
+    { scene: "#other" },
+    { sizes: { 375: row } },
+    { sizes: { 375: record.sizes[375], 430: { ...record.sizes[430], pairs: [] } } },
+    { sizes: { 375: record.sizes[375], 430: { ...record.sizes[430], errors: ["broken"] } } },
+  ]) {
+    put(`${dir}/trace.json`, { ...record, ...patch });
+    assert.match(gate(work, "release").join(), /trace.json/);
+  }
+});

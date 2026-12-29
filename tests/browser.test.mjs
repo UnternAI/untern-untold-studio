@@ -123,3 +123,41 @@ test("pictures and checks carry the fingerprint of the files they saw", { timeou
   assert.equal(shots.files, fingerprint(join(work, "good")));
   assert.equal(JSON.parse(readFileSync(join(work, "good.json"), "utf8")).files, shots.files);
 });
+
+test("trace matches both directions, keeps page evidence separate and rejects stale results", { timeout: 120000 }, () => {
+  const site = join(work, "reverse"),
+    out = join(work, "review"),
+    report = join(out, "trace.json");
+  mkdirSync(site);
+  mkdirSync(out);
+  writeFileSync(join(out, "shots.json"), "unchanged");
+  writeFileSync(
+    join(site, "index.html"),
+    `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+ <style>body{margin:0}section{height:300vh}div{position:sticky;top:0;height:100vh;background:#fff}</style>
+ <section><div></div></section><script>addEventListener('scroll',()=>{document.querySelector('div').style.backgroundColor=scrollY>innerHeight?'red':'blue'})</script>`,
+  );
+  const trace = (scene) =>
+    spawnSync(process.execPath, [join(root, "tools/untold.mjs"), "trace", site, "--scene", scene, "--out", out], {
+      encoding: "utf8",
+      timeout: 55000,
+    });
+  const result = trace("section");
+  assert.equal(result.status, 0, result.stderr);
+  const record = JSON.parse(readFileSync(report, "utf8"));
+  assert.equal(record.files, fingerprint(site));
+  for (const width of ["375", "430"]) {
+    const { pairs, errors } = record.sizes[width];
+    assert.equal(record.sizes[width].picture, fingerprint(out, [join(out, `trace-${width}.jpg`)]));
+    assert.deepEqual(errors, []);
+    assert.deepEqual(
+      pairs.map((x) => x.percent),
+      [5, 25, 50, 75, 95],
+    );
+    assert.ok(pairs.every((p) => p.changed === 0));
+    assert.ok(existsSync(join(out, `trace-${width}.jpg`)));
+  }
+  assert.equal(readFileSync(join(out, "shots.json"), "utf8"), "unchanged");
+  assert.match(trace("div").stderr, /taller than the viewport/);
+  assert.ok(!existsSync(report));
+});

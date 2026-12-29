@@ -9,7 +9,7 @@
 
 **You hand in one page of text. A small team of agents finds the story in it and builds the website.**
 
-[First page](docs/GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Skill packs](studio/packs/README.md) · [Proof](evals/README.md) · [Thanks](THIRD_PARTY_NOTICES.md)
+[Animated portfolios](studio/craft/portfolio.md) · [First page](docs/GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Skill packs](studio/packs/README.md) · [Proof](evals/README.md) · [Thanks](THIRD_PARTY_NOTICES.md)
 
 <table><tr>
 <td><img src="docs/assets/made/pond-start.jpg" alt="A lacquered water puppet stands in a muddy pond in front of a bamboo curtain" width="400"></td>

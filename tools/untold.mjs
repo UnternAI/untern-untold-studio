@@ -36,6 +36,7 @@ const HELP = `untold ${version}: one reference in, a finished scroll story out.
   untold methods [--n 2]                 ways to come to an idea, drawn by chance, for a person who starts afresh
 
   untold look <site> [--sizes 375,430,1440] [--out shots]     pictures at every stop (--wait 4, --press "#start")
+  untold trace <site> --scene "#scene" [--out folder]        match down and up at five points on 375 and 430 px
   untold check <site> [--facts facts.json] [--json out.json]  fixed checks, exit code 1 when something must be fixed
   untold stand <folder> [--id name]                           single assets in all their states
   untold assets <folder> [--stage plan|done]                  the asset list against the site
@@ -73,6 +74,7 @@ function settled() {
 }
 
 const commands = {
+  trace: () => run("trace.mjs", true),
   look: () => run("shoot.mjs", true),
   check: () => run("check.mjs", true),
   stand: () => run("stand.mjs", true),
