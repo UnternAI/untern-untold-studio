@@ -9,7 +9,7 @@
 
 **You hand in one page of text. A small team of agents finds the story in it and builds the website.**
 
-[Animated portfolios](studio/craft/portfolio.md) · [First page](docs/GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Skill packs](studio/packs/README.md) · [Proof](evals/README.md) · [Thanks](THIRD_PARTY_NOTICES.md)
+[Animated portfolios](studio/craft/portfolio.md) · [Scroll play](studio/craft/scroll-play.md) · [First page](docs/GUIDE.md) · [How it works](docs/ARCHITECTURE.md) · [Skill packs](studio/packs/README.md) · [Proof](evals/README.md) · [Thanks](THIRD_PARTY_NOTICES.md)
 
 <table><tr>
 <td><img src="docs/assets/made/pond-start.jpg" alt="A lacquered water puppet stands in a muddy pond in front of a bamboo curtain" width="400"></td>
@@ -156,6 +156,8 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 | `methods` | two ways to come to an idea, drawn by chance |
 | `status <folder>` · `gate <folder> <stage>` | what is open, what is missing |
 | `look <site>` · `check <site>` | pictures at every stop; fixed checks. Useful for any scroll page, not only ours |
+| `round <folder> <number>` | freeze an animated portfolio and capture one set of pictures, reverse traces and checks for a blind review |
+| `trace <site> --scene "#decision"` | compare the same five scroll positions down and back at 375 and 430 px. Add `--live` for real timers |
 | `stand <folder>` · `assets <folder>` | single assets in all their states; the asset list against the site |
 
 ## Take part

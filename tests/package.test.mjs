@@ -32,6 +32,9 @@ after(() => rmSync(work, { recursive: true, force: true }));
 test("the package holds the whole studio, every licence, and nothing of ours that is not meant for others", () => {
   for (const f of [
     "studio/lead.md",
+    "studio/craft/portfolio.md",
+    "tools/trace.mjs",
+    "tools/round.mjs",
     "skills/untern-story-site/SKILL.md",
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
@@ -93,4 +96,12 @@ test("from a cache that is emptied one day, the studio moves to a place of its o
   const studio = text.match(/The studio is in `([^`]+)`/)[1];
   assert.ok(studio.startsWith(person), studio);
   assert.ok(existsSync(join(studio, "studio/lead.md")) && existsSync(join(studio, "third_party/checksums.json")));
+});
+
+test("installed portfolio commands explain how to start without launching a browser", () => {
+  assert.match(untold(["trace", "--help"]).stderr, /Usage: untold trace/);
+  assert.match(untold(["round", "--help"]).stderr, /Usage: untold round/);
+  for (const skill of ["untern-story-site", "untern-story-review"]) {
+    assert.match(readFileSync(join(home, "skills", skill, "SKILL.md"), "utf8"), /portfolio/);
+  }
 });

@@ -10,7 +10,8 @@ import { problems, projects } from "../scripts/third-party.mjs";
 import { checkAssets, ROUTES } from "../tools/assets.mjs";
 import { options, sizes } from "../tools/browser.mjs";
 import { gate } from "../tools/gate.mjs";
-import { fingerprint } from "../tools/proof.mjs";
+import { fingerprint, reviewId } from "../tools/proof.mjs";
+import { snapshot } from "../tools/round.mjs";
 
 test("the follower arrives without passing its target, at any frame rate", () => {
   for (const dt of [1 / 120, 1 / 60, 1 / 20, 0.1]) {
@@ -279,7 +280,15 @@ test("a portfolio needs a sourced decision and both directions reviewed on the w
   put(`${dir}/trace.json`, record);
 
   assert.match(gate(work, "release").join(), /motion:/);
-  put(`${dir}/critic.md`, "disposition: ship\nmotion: At 50% the same clue returns on both phones.");
+  for (const size of [375, 430, 1440]) put(`${dir}/sheet-${size}.jpg`, "sheet");
+  const reviewed = () => reviewId(join(work, dir));
+  const judge = (comment) => put(`${dir}/critic.md`, `disposition: ship\nreview: ${reviewed()}\nmotion: ${comment}`);
+  judge("8/10");
+  assert.match(gate(work, "release").join(), /motion:/);
+  judge("375 px at 50% the clue returns on both phones.");
+  put(`${dir}/sheet-1440.jpg`, "replacement");
+  assert.match(gate(work, "release").join(), /review:/);
+  put(`${dir}/sheet-1440.jpg`, "sheet");
   assert.deepEqual(gate(work, "release"), []);
   put(`${dir}/trace-375.jpg`, "wrong");
   assert.match(gate(work, "release").join(), /trace.json/);
@@ -292,6 +301,19 @@ test("a portfolio needs a sourced decision and both directions reviewed on the w
     { sizes: { 375: record.sizes[375], 430: { ...record.sizes[430], errors: ["broken"] } } },
   ]) {
     put(`${dir}/trace.json`, { ...record, ...patch });
+    judge("375 px at 50% the clue returns on both phones.");
     assert.match(gate(work, "release").join(), /trace.json/);
   }
+});
+
+test("a portfolio round freezes the draft and never reuses a review folder", () => {
+  const { work, put } = run();
+  put("studio/portfolio.json", { scene: "#decision" });
+  put("site/index.html", "first");
+  assert.throws(() => snapshot(work, "../site"), /positive/);
+  const { version, files } = snapshot(work, "1");
+  put("site/index.html", "edited");
+  assert.equal(fingerprint(version), files);
+  assert.throws(() => snapshot(work, "1"), /already exists/);
+  assert.notEqual(snapshot(work, "2").files, files);
 });

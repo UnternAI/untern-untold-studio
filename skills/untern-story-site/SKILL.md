@@ -15,7 +15,10 @@ This skill only starts the studio. The studio is in the folder two levels above 
 
 For an animated personal portfolio, read `<studio>/studio/craft/portfolio.md` at intake. Pitch titles and actions together. Prototype the decision on both phones and compare the same scene down and back before shipping.
 
+For a cinematic page or game played entirely by scrolling, open `<studio>/studio/craft/scroll-play.md`. Plan a reversible handoff, a miss, a retry and a path past the game.
+
 Tools (Node 22 and an installed Chrome, no packages): `node <studio>/tools/untold.mjs` followed by
+- `round <work folder> <number>` freezes one animated portfolio version and gathers the pictures, reverse pass and checks for its critic.
 - `look <site> --sizes 375,430,1440 --out <folder>`: pictures at every stop
 - `check <site> --facts <facts.json>`: the fixed checks
 - `gate <work folder> <stage>`: whether a stage may end, and what is missing

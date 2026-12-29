@@ -8,7 +8,7 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checkAssets } from "./assets.mjs";
 import { options } from "./browser.mjs";
-import { fingerprint } from "./proof.mjs";
+import { fingerprint, reviewId } from "./proof.mjs";
 
 export const STAGES = ["read", "story", "plan", "build", "assets", "judge", "release"];
 const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -37,11 +37,19 @@ function motionProof(round, scene, folder) {
     trace?.tool !== "trace" ||
     trace.files !== round.shots.files ||
     trace.scene !== scene ||
-    !/^motion: [^\s].+/im.test(round.critic) ||
+    !/^motion: (?=.*\b(?:375|430)\b)(?=.*\b(?:5|25|50|75|95)%).+/im.test(round.critic) ||
     !/^disposition: ship[ \t]*(?:\r?\n|$)/i.test(round.critic.trim())
   )
     return false;
   const dir = join(folder, "rounds", String(round.n));
+  const id = reviewId(dir);
+  if (
+    !id ||
+    !round.critic.split(/\r?\n/).includes(`review: ${id}`) ||
+    round.check?.files !== trace.files ||
+    Object.keys(round.check.must ?? {}).length
+  )
+    return false;
   return ["375", "430"].every((size) => {
     const row = trace.sizes?.[size];
     const stops = [5, 25, 50, 75, 95];
@@ -112,7 +120,7 @@ export function gate(work, stage) {
     if (stage === "release" && now)
       need(
         rounds.some((r) => r.shots?.files === now && motionProof(r, portfolio?.scene, studio)),
-        "portfolio needs matching trace.json and sheets at 375/430 with a ship verdict and a motion: line in the same round",
+        "portfolio needs matching trace.json and sheets at 375/430 with a ship verdict, review: ID and motion: width and percentage in the same round",
       );
   }
 

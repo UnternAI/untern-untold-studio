@@ -22,3 +22,19 @@ export function fingerprint(dir, files = walk(dir)) {
 }
 
 export const proof = (dir, more, files) => ({ files: fingerprint(dir, files), at: new Date().toISOString(), ...more });
+
+// Replacing a sheet or re-running a capture invalidates the earlier blind review.
+export function reviewId(dir) {
+  const names = [
+    "shots.json",
+    "trace.json",
+    "check.json",
+    "sheet-375.jpg",
+    "sheet-430.jpg",
+    "sheet-1440.jpg",
+    "trace-375.jpg",
+    "trace-430.jpg",
+  ];
+  const paths = names.map((name) => join(dir, name));
+  return paths.every((f) => existsSync(f) && statSync(f).isFile()) ? fingerprint(dir, paths) : null;
+}

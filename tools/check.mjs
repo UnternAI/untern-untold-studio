@@ -29,8 +29,10 @@ const readText = () => {
   const out = [],
     w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   // Copies kept for screen readers only: clipped away, or in a box of a pixel or two.
-  const unseen = (e) => {
-    for (; e && e !== document.body; e = e.parentElement) {
+  const unseen = (node) => {
+    for (let e = node; e && e !== document.body; e = e.parentElement) {
+      // Chromium may return text rects inside a closed disclosure. Only its first summary paints.
+      if (e instanceof HTMLDetailsElement && !e.open && !e.querySelector(":scope > summary")?.contains(node)) return true;
       const s = getComputedStyle(e),
         b = e.getBoundingClientRect();
       if (

@@ -1,6 +1,6 @@
 // Approach the same positions twice, from opposite sides. Keep these separate from whole-page proof.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve, sep } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Browser, options, place, sizes } from "./browser.mjs";
 import { lab } from "./lab.mjs";
@@ -20,9 +20,9 @@ async function bounds(page, selector) {
   }, selector);
 }
 
-async function capture(browser, desk, site, size, scene, wait, hold) {
+async function capture(browser, desk, site, size, scene, wait, hold, live) {
   const { url, root } = place(site);
-  const page = await browser.page({ size, root });
+  const page = await browser.page({ size, root, hand: !live });
   try {
     // A QA pass should not inflate visitor counts on sites that respect privacy preferences.
     await page.send("Page.addScriptToEvaluateOnNewDocument", {
@@ -30,14 +30,30 @@ async function capture(browser, desk, site, size, scene, wait, hold) {
         "Object.defineProperty(navigator,'doNotTrack',{get:()=> '1'});Object.defineProperty(navigator,'globalPrivacyControl',{get:()=>true});",
     });
     await page.go(url, { settle: 900 + wait * 1000 });
-    await page.hand();
-    await page.tick(16, 60);
+    if (!live) {
+      await page.hand();
+      await page.tick(16, 60);
+    }
     const span = await bounds(page, scene);
     if (!span) throw Error("Select exactly one scene with --scene");
     const [start, end] = span;
     if (end - start < 20) throw Error("Select the outer scrolling section, taller than the viewport.");
     const move = async (y) => {
-      await page.scrollTo(y, { steps: 16, settle: Math.round(hold * 62.5) });
+      if (live) {
+        await page.run(
+          async (to, ms) => {
+            const from = scrollY;
+            for (let i = 1; i <= 16; i++) {
+              await new Promise((r) => requestAnimationFrame(r));
+              scrollTo({ top: from + ((to - from) * i) / 16, behavior: "instant" });
+            }
+            await new Promise((r) => setTimeout(r, ms));
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          },
+          y,
+          hold * 1000,
+        );
+      } else await page.scrollTo(y, { steps: 16, settle: Math.round(hold * 62.5) });
       const actual = await page.run(() => scrollY);
       if (Math.abs(actual - y) > 1) throw Error(`Scroll moved to ${actual} instead of ${y}. Check snap points and scroll locks.`);
     };
@@ -67,6 +83,16 @@ async function capture(browser, desk, site, size, scene, wait, hold) {
   }
 }
 
+function publish(file, data) {
+  const temp = mkdtempSync(join(dirname(file), ".trace-"));
+  try {
+    writeFileSync(join(temp, "piece"), data);
+    renameSync(join(temp, "piece"), file);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   const {
     flags,
@@ -85,24 +111,30 @@ async function main() {
     hold < 0 ||
     hold > 30
   )
-    throw Error('Usage: untold trace <site> --scene "#scene" [--sizes 375,430] [--wait seconds] [--hold 0..30] [--out folder]');
+    throw Error('Usage: untold trace <site> --scene "#scene" [--sizes 375,430] [--wait seconds] [--hold 0..30] [--live] [--out folder]');
   const { root } = place(site),
     out = resolve(flags.out ?? "trace");
   if (root && (out === root || out.startsWith(root + sep))) throw Error("Put trace output outside the site.");
   mkdirSync(out, { recursive: true });
+  if (root) {
+    const dir = realpathSync(out),
+      siteDir = realpathSync(root);
+    if (dir === siteDir || dir.startsWith(siteDir + sep)) throw Error("Put trace output outside the site.");
+  }
+  if (existsSync(join(out, "critic.md"))) throw Error("That round has been judged. Use a new folder.");
   const file = join(out, "trace.json");
   rmSync(file, { force: true });
   const list = String(flags.sizes ?? "375,430");
   if (!/^\d+(?:x\d+)?(?:,\d+(?:x\d+)?)*$/.test(list)) throw Error("Use --sizes 375,430 or widthxheight.");
   const views = sizes(list);
-  const report = { ...(root ? proof(root) : { at: new Date().toISOString() }), tool: "trace", hold, scene, sizes: {} };
+  const report = { ...(root ? proof(root) : { at: new Date().toISOString() }), tool: "trace", live: !!flags.live, hold, scene, sizes: {} };
   const browser = await Browser.open();
   try {
     const desk = await lab(browser);
     for (const size of views) {
-      const { sheet, record } = await capture(browser, desk, site, size, scene, wait, hold);
+      const { sheet, record } = await capture(browser, desk, site, size, scene, wait, hold, !!flags.live);
       const picture = join(out, `trace-${size.name}.jpg`);
-      writeFileSync(picture, sheet);
+      publish(picture, sheet);
       report.sizes[size.name] = { ...record, picture: fingerprint(out, [picture]) };
       console.log(
         size.name,
@@ -115,7 +147,7 @@ async function main() {
       }
     }
     if (root && report.files !== proof(root).files) throw Error("The site changed during capture. Trace again.");
-    writeFileSync(file, `${JSON.stringify(report, null, 2)}\n`);
+    publish(file, `${JSON.stringify(report, null, 2)}\n`);
   } finally {
     await browser.close();
   }
