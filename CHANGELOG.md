@@ -3,6 +3,12 @@
 All notable changes to `untern-untold-studio` are documented in this file.
 Versions follow [Semantic Versioning](https://semver.org/) and are cut automatically by `.github/workflows/release.yml`.
 
+## [0.2.0](https://github.com/UnternAI/untern-untold-studio/compare/v0.1.0...v0.2.0) (2026-12-29)
+
+### Features
+
+* **studio:** build animated portfolios around decisions and review scroll-driven games ([#10](https://github.com/UnternAI/untern-untold-studio/pull/10)) ([432d27e](https://github.com/UnternAI/untern-untold-studio/commit/432d27ed73b5315227087be269edff9be04b7e1c))
+
 ## [0.1.0](https://github.com/UnternAI/untern-untold-studio/releases/tag/v0.1.0) (2026-12-28)
 
 ### Features
