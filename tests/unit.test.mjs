@@ -10,7 +10,8 @@ import { problems, projects } from "../scripts/third-party.mjs";
 import { checkAssets, ROUTES } from "../tools/assets.mjs";
 import { options, sizes } from "../tools/browser.mjs";
 import { gate } from "../tools/gate.mjs";
-import { fingerprint } from "../tools/proof.mjs";
+import { fingerprint, reviewId } from "../tools/proof.mjs";
+import { snapshot } from "../tools/round.mjs";
 
 test("the follower arrives without passing its target, at any frame rate", () => {
   for (const dt of [1 / 120, 1 / 60, 1 / 20, 0.1]) {
@@ -249,4 +250,70 @@ test("the command installs, removes, starts a run and refuses to overwrite one",
   assert.match(all, /^Assumption Reversal: /m);
   assert.doesNotMatch(all, /^Idea Hot Potato: /m, "methods that need a group are left out");
   assert.equal(untold("dance").status, 2);
+});
+
+test("a portfolio needs a sourced decision and both directions reviewed on the winning files", () => {
+  const { work, put, site } = run();
+  const dir = "studio/rounds/2";
+  put("site/index.html", "story");
+  put("studio/state.json", { portfolio: true });
+  put("studio/facts.json", [{ id: "a", source: "line 1" }]);
+  assert.match(gate(work, "plan").join(), /portfolio.json needs title/);
+  put("studio/portfolio.json", {
+    fact: "a",
+    title: "A second look",
+    decision: "Ask first",
+    action: "Reveal the first clue",
+    return: "Show the original",
+    scene: "#scene",
+  });
+  assert.doesNotMatch(gate(work, "plan").join(), /portfolio/);
+  put("studio/report.md", "Checked.");
+  put(`${dir}/shots.json`, { files: site(), sizes: ["375", "430", "1440"], errors: [] });
+  put(`${dir}/check.json`, { files: site(), must: {} });
+  const row = { start: 0, end: 100, errors: [], pairs: [5, 25, 50, 75, 95].map((y) => ({ percent: y, y })) };
+  const view = (size) => {
+    put(`${dir}/trace-${size}.jpg`, "sheet");
+    return { ...row, picture: fingerprint(join(work, dir), [join(work, dir, `trace-${size}.jpg`)]) };
+  };
+  const record = { files: site(), tool: "trace", scene: "#scene", sizes: { 375: view(375), 430: view(430) } };
+  put(`${dir}/trace.json`, record);
+
+  assert.match(gate(work, "release").join(), /motion:/);
+  for (const size of [375, 430, 1440]) put(`${dir}/sheet-${size}.jpg`, "sheet");
+  const reviewed = () => reviewId(join(work, dir));
+  const judge = (comment) => put(`${dir}/critic.md`, `disposition: ship\nreview: ${reviewed()}\nmotion: ${comment}`);
+  judge("8/10");
+  assert.match(gate(work, "release").join(), /motion:/);
+  judge("375 px at 50% the clue returns on both phones.");
+  put(`${dir}/sheet-1440.jpg`, "replacement");
+  assert.match(gate(work, "release").join(), /review:/);
+  put(`${dir}/sheet-1440.jpg`, "sheet");
+  assert.deepEqual(gate(work, "release"), []);
+  put(`${dir}/trace-375.jpg`, "wrong");
+  assert.match(gate(work, "release").join(), /trace.json/);
+  put(`${dir}/trace-375.jpg`, "sheet");
+  for (const patch of [
+    { files: "old" },
+    { scene: "#other" },
+    { sizes: { 375: row } },
+    { sizes: { 375: record.sizes[375], 430: { ...record.sizes[430], pairs: [] } } },
+    { sizes: { 375: record.sizes[375], 430: { ...record.sizes[430], errors: ["broken"] } } },
+  ]) {
+    put(`${dir}/trace.json`, { ...record, ...patch });
+    judge("375 px at 50% the clue returns on both phones.");
+    assert.match(gate(work, "release").join(), /trace.json/);
+  }
+});
+
+test("a portfolio round freezes the draft and never reuses a review folder", () => {
+  const { work, put } = run();
+  put("studio/portfolio.json", { scene: "#decision" });
+  put("site/index.html", "first");
+  assert.throws(() => snapshot(work, "../site"), /positive/);
+  const { version, files } = snapshot(work, "1");
+  put("site/index.html", "edited");
+  assert.equal(fingerprint(version), files);
+  assert.throws(() => snapshot(work, "1"), /already exists/);
+  assert.notEqual(snapshot(work, "2").files, files);
 });

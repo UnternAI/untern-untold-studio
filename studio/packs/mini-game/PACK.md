@@ -6,6 +6,8 @@ not_when: grief, illness, war, law or money trouble; no gesture in the facts; a 
 
 # Mini game
 
+If the brief calls for scrolling as the only input, use [Scroll play](../../craft/scroll-play.md) for the interaction instead of the start and pause controls below. Preserve the learning goal and make skipping possible.
+
 One small thing to do, with one rule, that belongs to this story and to no other. It takes 20 to 60 seconds. Nobody has to play it.
 
 The frame is made: `kit/game.mjs` has Start, input, pause, "without hurry", the end and the test. You make the rule and the picture. A worked example, a smith who bends a hook, is in `tests/fixtures/kit/game/`: the rule and its players in `play.mjs`, picture and stand in `index.html`.
