@@ -71,4 +71,6 @@ Paths: `third_party/…`, `tools/…`, `kit/…` and `shelf/…` start at the ro
 
 A brief is a file in `briefs/` and stands alone: role file, the files to read, the one result you want, where to write it, what they must not touch, the limits. Give the path of every pack and guide you count on: what no brief names, nobody reads. The builder gets the three base packs, each maker the pack of the route. Give the goal and the reason, not the steps. Never tell a critic what you hope to hear. Ask for short answers; long material goes into files. A report starts with one word: `DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`. After the last two something must change before the same person tries again: the brief, the size of the job, or the plan.
 
+Every helper starts fresh, without your conversation, or the critic knows the plan. Where your tool has `fork_turns`, say `"none"`. Without it, the helper gets everything you said and read.
+
 Without helper agents in your tool, play the roles one after another in the same order. Write the brief for each role all the same, and read it when you take the role: a session that goes on after a break has nothing else. Write each result to its file before you start the next role. For the critic, start a fresh session if you can; if you cannot, write "not blind" beside the verdict.
