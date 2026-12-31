@@ -1,5 +1,6 @@
 // Draws every scene once before the reader gets there, so that nothing happens for the first time under the finger.
-// Call it at once, before the first await of the page. The still pictures lie over the canvas and the reader may scroll all the time.
+// Call it as soon as three.js is there. The still pictures lie over the canvas and the reader may scroll all the time. A whole page:
+// tests/fixtures/warm/index.html.
 //
 //   const warmed = warm(renderer, [{ name: "oven", load, live: (on) => (still.hidden = on) }, …], {
 //     at: () => ({ here: ["oven"], moving }),   // the scenes in sight now (two on the way between them), and whether the page moves
@@ -18,19 +19,23 @@
 // limit             seconds in which a scene may go live in sight (10). Later it waits until it is out of sight, and the work goes on
 //                   only while the page rests.
 //
-// A scene that fails keeps its still picture, the error is in the console, the others go on. For readers who want less motion do not
-// call it at all. The order: programs, a fence, textures one per frame, a fence, one drawing, a fence. What still stops the page for a
-// moment, behind the still pictures: shadows, a picture as environment, and passes of your own build their programs while they draw.
+// A scene that fails, or whose files do not come, keeps its still picture; the error is in the console and the others go on. For
+// readers who want less motion do not call it at all.
+//
+// The order: programs, a fence, textures one per frame, a fence, one drawing, a fence. What still stops the page for a moment, behind
+// the still pictures: shadows, a picture as environment, and passes of your own build their programs while they draw.
 export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
   if (!at || !again) throw new Error("warm() needs at() and again(), or the reader sees it at work");
   const gl = renderer.getContext();
   const ready = new Set();
   const late = new Set(); // drawn once, and waiting until nobody looks
-  const loaded = new Map();
+  const files = new Map(); // what load() has promised
+  let work = Promise.resolve();
   let spent = 0;
   let last = 0;
   let round = 0;
-  let over = false;
+  let open = 0; // scenes that are neither done nor given up
+  let watching = false;
   let done;
   const all = new Promise((resolve) => (done = resolve));
   const seen = (s) => [at().here].flat().includes(s.name);
@@ -43,12 +48,17 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
     s.live?.(true);
   };
   // Runs beside the work, also while a file is on its way. Only time that is seen counts: a hidden tab gets no frames.
-  const watch = (mine) => (time) => {
-    if (mine !== round || (over && !late.size)) return;
-    requestAnimationFrame(watch(mine));
+  const watch = (time) => {
+    watching = false;
+    if (!open && !late.size) return;
+    look();
     if (last) spent += Math.min(time - last, 250) / 1000;
     last = time;
     for (const s of late) if (!seen(s)) go(s);
+  };
+  const look = () => {
+    if (!watching) requestAnimationFrame(watch);
+    watching = true;
   };
   const frame = async (mine) => {
     await new Promise(requestAnimationFrame);
@@ -68,41 +78,83 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
 
   async function one(s, mine) {
     await turn(mine);
-    if (!loaded.has(s)) {
-      loaded.set(s, { ...s, ...(await s.load?.()) });
-      await turn(mine);
-    }
-    const { scene, camera, target = null, draw = () => renderer.render(scene, camera) } = loaded.get(s);
-    await whole(renderer, scene, target, () => renderer.compileAsync(scene, camera));
-    await fence(mine);
-    for (const texture of textures(scene)) {
-      renderer.initTexture(texture);
-      await turn(mine);
-    }
-    await fence(mine);
+    const { scene, camera, target = null, draw = () => renderer.render(scene, camera) } = await files.get(s);
+    // A program that does not build is no error for three.js: it says so in the console and leaves the thing out.
+    let broken = "";
+    const before = renderer.debug.onShaderError;
+    renderer.debug.onShaderError = (_, program, ...shaders) => {
+      broken =
+        [gl.getProgramInfoLog(program), ...shaders.map((x) => gl.getShaderInfoLog(x))].filter(Boolean).join("\n") || "no reason given";
+    };
     try {
-      whole(renderer, scene, null, draw);
+      await whole(renderer, scene, target, () => renderer.compileAsync(scene, camera));
+      await fence(mine);
+      for (const texture of textures(scene)) {
+        renderer.initTexture(texture);
+        await turn(mine);
+      }
+      await fence(mine);
+      try {
+        whole(renderer, scene, null, draw);
+      } finally {
+        again(); // in the same frame, so nobody sees the drawing above
+      }
     } finally {
-      again(); // in the same frame, so nobody sees the drawing above
+      renderer.debug.onShaderError = before;
     }
+    if (broken) throw new Error(`a program does not build: ${broken}`);
     await fence(mine);
     if (spent > limit && seen(s)) late.add(s);
     else go(s);
   }
+  // One scene after the other, also when the files of two come at the same time.
+  const prepare = (s, mine) => {
+    work = work
+      .then(() => one(s, mine))
+      .catch((error) => {
+        if (mine !== round) return; // a new round has begun, or will when the context is back
+        files.delete(s);
+        console.error(`warm: "${s.name}" keeps its still picture.`, error);
+      })
+      .then(() => {
+        if (mine === round) open--;
+      });
+    return work;
+  };
+  // The files of a scene have the time of the limit. Then the others go on, and it has its turn when they come.
+  const come = async (s, mine) => {
+    if (!files.has(s)) files.set(s, (async () => ({ ...s, ...(await s.load?.()) }))());
+    const from = spent;
+    let here = false;
+    const say = () => (here = true);
+    files.get(s).then(say, say);
+    do await frame(mine);
+    while (!here && spent - from < limit);
+    return here;
+  };
   async function start() {
     const mine = ++round;
-    over = false;
-    requestAnimationFrame(watch(mine));
-    for (const s of scenes) {
-      try {
-        await one(s, mine);
-      } catch (error) {
-        if (mine !== round) return; // a new round has begun, or will when the context is back
-        console.error(`warm: "${s.name}" keeps its still picture.`, error);
+    open = scenes.length;
+    look();
+    try {
+      for (const s of scenes) {
+        if (await come(s, mine)) await prepare(s, mine);
+        else {
+          console.error(`warm: the files of "${s.name}" have not come in ${limit} s. It keeps its still picture until they do.`);
+          open--;
+          const now = () => {
+            if (mine !== round) return;
+            open++;
+            look();
+            prepare(s, mine);
+          };
+          files.get(s).then(now, now);
+        }
       }
+      if (mine === round) done();
+    } catch {
+      // The context was lost while a file was on its way: the next round begins when it is back.
     }
-    over = true;
-    done();
   }
   renderer.domElement.addEventListener("webglcontextlost", () => {
     round++;

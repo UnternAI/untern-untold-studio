@@ -304,6 +304,11 @@ test("a scene is on the canvas in the frame in which its still picture goes", as
     ["yard", "gate"],
   ]);
 });
+const broken = (it) => {
+  const m = new THREE.ShaderMaterial({ vertexShader: "void main() { gl_Position = vec4(0.0); }", fragmentShader: "not a shader" });
+  it.scene.add(new THREE.Mesh(new THREE.BoxGeometry(), m));
+  return it;
+};
 test("a scene that fails keeps its still picture and stops nobody", async (t) => {
   const run = frames();
   const { canvas } = fakeGL();
@@ -317,6 +322,7 @@ test("a scene that fails keeps its still picture and stops nobody", async (t) =>
       },
     }),
     { name: "no camera", load: async () => ({ scene: new THREE.Scene(), camera: undefined }) },
+    { name: "no program", load: async () => broken(world(renderer, "no program")) },
     { name: "yard", load: async () => world(renderer, "yard") },
   ];
   const warmed = warm(renderer, list, calm);
@@ -324,10 +330,39 @@ test("a scene that fails keeps its still picture and stops nobody", async (t) =>
   await warmed.all;
   assert.deepEqual(
     list.map((s) => warmed.has(s.name)),
-    [false, false, false, true],
+    [false, false, false, false, true],
   );
-  assert.equal(said.mock.callCount(), 3);
+  assert.equal(said.mock.callCount(), 4);
+  assert.match(String(said.mock.calls[3].arguments[1]), /a program does not build/);
   assert.throws(() => warm(renderer, []), /at\(\) and again\(\)/);
+});
+test("a file that never comes holds up nobody, and one that comes late has its turn", async (t) => {
+  const run = frames();
+  const { canvas } = fakeGL();
+  const renderer = new THREE.WebGLRenderer({ canvas });
+  const said = t.mock.method(console, "error", () => {});
+  let come;
+  const list = [
+    { name: "gate", load: () => new Promise(() => {}) },
+    { name: "yard", load: () => new Promise((resolve) => (come = () => resolve(world(renderer, "yard")))) },
+    world(renderer, "barn"),
+  ];
+  const warmed = warm(renderer, list, { ...calm, limit: 1 });
+  await run(300);
+  await warmed.all;
+  assert.ok(warmed.has("barn"));
+  assert.equal(said.mock.callCount(), 2, "the picture tools can read what is missing");
+  await run(3);
+  let asked = 0;
+  const own = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = (act) => asked++ && own(act);
+  await run(3);
+  assert.equal(asked, 0, "the page can rest while a file is missing");
+  globalThis.requestAnimationFrame = own;
+  come();
+  await run(60);
+  assert.ok(warmed.has("yard"));
+  assert.ok(!warmed.has("gate"));
 });
 test("every world of a stage keeps the shape of the canvas", () => {
   class Renderer {

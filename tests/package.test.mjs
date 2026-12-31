@@ -49,7 +49,7 @@ test("the package holds the whole studio, every licence, and nothing of ours tha
   );
   const files = list(home).map((f) => f.slice(home.length + 1));
   assert.deepEqual(
-    files.filter((f) => /^(evals|tests(?!\/fixtures\/kit)|scripts|\.github)\/|^AGENTS\.md$|look-lock|\.DS_Store/.test(f)),
+    files.filter((f) => /^(evals|tests(?!\/fixtures\/(kit|warm)\/)|scripts|\.github)\/|^AGENTS\.md$|look-lock|\.DS_Store/.test(f)),
     [],
   );
 });

@@ -8,7 +8,7 @@ const known = {
   SIGNALED: 0x9119,
 };
 export function fakeGL() {
-  const state = { log: [], lost: false, waits: 2 };
+  const state = { log: [], lost: false, waits: 2, sources: new Map(), parts: new Map() };
   const numbers = { ...known };
   let next = 1;
   const answers = {
@@ -20,7 +20,12 @@ export function fakeGL() {
     getParameter: (p) =>
       ({ [known.VERSION]: "WebGL 2.0", [known.SHADING_LANGUAGE_VERSION]: "WebGL GLSL ES 3.00" })[p] ??
       ([known.SCISSOR_BOX, known.VIEWPORT].includes(p) ? [0, 0, 375, 812] : 16),
-    getProgramParameter: (_, p) => (p === numbers.ACTIVE_UNIFORMS || p === numbers.ACTIVE_ATTRIBUTES ? 0 : true),
+    shaderSource: (shader, text) => state.sources.set(shader, text),
+    attachShader: (program, shader) => state.parts.set(program, [...(state.parts.get(program) ?? []), shader]),
+    getProgramParameter: (program, p) => {
+      if (p === numbers.ACTIVE_UNIFORMS || p === numbers.ACTIVE_ATTRIBUTES) return 0;
+      return p !== numbers.LINK_STATUS || !state.parts.get(program).some((shader) => state.sources.get(shader).includes("not a shader"));
+    },
     getProgramInfoLog: () => "",
     getShaderInfoLog: () => "",
     getError: () => 0,
