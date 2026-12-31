@@ -1,9 +1,10 @@
 // A small browser driver with no packages: it talks to an installed Chrome, Edge or Chromium over a pipe.
 // Pages of a local folder are answered straight from disk, so no port is opened.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -386,6 +387,9 @@ export function sizes(list = "375,430,1440") {
       return { name: s, width, height, scale: width < 900 ? 2 : 1, touch: width < 900 };
     });
 }
+
+// Was this file started, or only read by another one? Also right when it was started through a link.
+export const started = (url) => !!process.argv[1] && existsSync(process.argv[1]) && fileURLToPath(url) === realpathSync(process.argv[1]);
 
 export function options(argv) {
   const flags = {};

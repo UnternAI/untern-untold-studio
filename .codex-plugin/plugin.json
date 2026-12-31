@@ -20,6 +20,33 @@
     "design"
   ],
   "skills": "./skills/",
+  "hooks": {
+    "hooks": {
+      "PreToolUse": [
+        {
+          "matcher": "^(view_image|apply_patch|.*spawn_agent)$",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "sh \"${CLAUDE_PLUGIN_ROOT}/tools/hook.sh\" tool || true",
+              "timeout": 10
+            }
+          ]
+        }
+      ],
+      "Stop": [
+        {
+          "hooks": [
+            {
+              "type": "command",
+              "command": "sh \"${CLAUDE_PLUGIN_ROOT}/tools/hook.sh\" stop || true",
+              "timeout": 10
+            }
+          ]
+        }
+      ]
+    }
+  },
   "interface": {
     "displayName": "Untold studio",
     "shortDescription": "Story websites from one reference",

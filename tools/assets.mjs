@@ -4,8 +4,7 @@
 // plan: the list is complete enough to start making. done: every asset exists, is used, credited, small enough and seen.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, extname, join, relative } from "node:path";
-import { pathToFileURL } from "node:url";
-import { options } from "./browser.mjs";
+import { options, started } from "./browser.mjs";
 
 export const ROUTES = ["model", "drawing", "surface", "effect", "character", "photo", "painted", "diagram", "sound", "game", "type"];
 const NEED_FALLBACK = ["model", "effect", "character", "sound", "game"];
@@ -95,7 +94,7 @@ export function checkAssets(work, { stage = "done" } = {}) {
 const isIcon = (f) => /icon/i.test(basename(f)) && [".svg", ".png"].includes(extname(f));
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (started(import.meta.url)) {
   const { flags, rest } = options(process.argv.slice(2));
   if (!rest[0]) {
     console.error("Usage: assets.mjs <work folder> [--stage plan|done]");

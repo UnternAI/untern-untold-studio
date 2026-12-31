@@ -5,10 +5,12 @@ import {
   copyFileSync,
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   statfsSync,
   writeFileSync,
@@ -17,21 +19,30 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findBrowser, options } from "./browser.mjs";
+import { skills } from "./skills.mjs";
 
 const home = join(dirname(fileURLToPath(import.meta.url)), "..");
 const version = readFileSync(join(home, "VERSION"), "utf8").trim();
 const SKILL = "untern-story-site"; // the one that starts a whole page
 const SKILLS = readdirSync(join(home, "skills")).filter((n) => existsSync(join(home, "skills", n, "SKILL.md")));
-// Where each tool looks for skills inside a project, from its documentation: docs/HARNESSES.md
-const PLACES = { claude: ".claude/skills", codex: ".agents/skills" };
+// Where each tool looks for skills and agents inside a project, from its documentation: docs/HARNESSES.md
+const PLACES = {
+  claude: { skills: ".claude/skills", agents: ".claude/agents" },
+  codex: { skills: ".agents/skills", agents: ".codex/agents" },
+};
+const ROLES = readdirSync(join(home, "studio/roles"))
+  .filter((f) => f.endsWith(".md"))
+  .map((f) => basename(f, ".md"));
 
 const HELP = `untold ${version}: one reference in, a finished scroll story out.
 
   untold doctor                          is everything here that a run needs?
-  untold install [--to claude,codex]     put the ${SKILLS.length} skills into this project (--project <folder>, --user, --remove;
-                                         --copy keeps a copy of the studio in your home folder)
+  untold install [--to claude,codex]     put the ${SKILLS.length} skills and ${ROLES.length} agents into this project (--project <folder>, --user, --remove;
+                                         --copy keeps a copy of the studio in your home folder; --agents: only the agents,
+                                         for Codex with our plugin, since a plugin cannot bring them)
   untold new <folder> --from <file>      a work folder with your reference, and the sentence to say to your agent
   untold status <folder>                 which gates are open, and what is missing
+  untold skills [--project <folder>]     which guides of others are installed here as skills, and where our copy is
   untold packs                           the skill packs, and when a story wants each
   untold methods [--n 2]                 ways to come to an idea, drawn by chance, for a person who starts afresh
 
@@ -74,6 +85,29 @@ function settled() {
   return place;
 }
 
+// What a harness runs for us. The folder may have any name, and a command that is not found must not stop anybody.
+const hook = (studio, what) => JSON.stringify(`sh '${join(studio, "tools/hook.sh").replaceAll("'", "'\\''")}' ${what} || true`);
+
+// A role file is the agent. Claude Code takes it nearly as it is; Codex wants the same words in TOML, where a JSON string is a string.
+function agent(to, role, studio) {
+  const source = readFileSync(join(home, "studio/roles", `${role}.md`), "utf8");
+  const name = `untold_${role}`;
+  if (to === "claude") {
+    const hooks = `hooks:\n  PreToolUse:\n    - hooks:\n        - type: command\n          command: ${hook(studio, "tool")}`;
+    return [`${name}.md`, source.replace(/^name: .+$/m, () => `name: ${name}\n${hooks}`)];
+  }
+  const [, head, words] = source.match(/^---\n([\s\S]+?)\n---\n+([\s\S]+)$/);
+  const text = JSON.stringify;
+  const lines = [
+    `name = ${text(name)}`,
+    `description = ${text(head.match(/^description: (.+)$/m)[1])}`,
+    `developer_instructions = ${text(words)}`,
+  ];
+  // Without a shell it can open pictures and no text. An agent file in Codex can take tools away, but cannot name folders.
+  if (role === "critic") lines.push("", "[features]", "shell_tool = false");
+  return [`${name}.toml`, `${lines.join("\n")}\n`];
+}
+
 const commands = {
   round: () => run("round.mjs", true),
   trace: () => run("trace.mjs", true),
@@ -103,6 +137,14 @@ const commands = {
     );
     for (const [ok, text, cure] of lines) console.log(`${ok ? "ok  " : "MISSING"} ${text}${ok ? "" : `: ${cure}`}`);
     process.exit(lines.every(([ok]) => ok) ? 0 : 1);
+  },
+
+  skills() {
+    for (const { name, ours, installed } of skills({ project: resolve(flags.project ?? ".") })) {
+      console.log(`${name}\n    ours: ${ours}`);
+      for (const s of installed)
+        console.log(`    installed in ${s.tool}: call ${s.call}, version ${s.version}${s.same ? ", the same text as ours" : ""}`);
+    }
   },
 
   packs() {
@@ -148,25 +190,40 @@ const commands = {
     const targets = String(flags.to ?? "claude,codex").split(",");
     for (const to of targets) if (!PLACES[to]) fail(`Unknown: ${to}. Known: ${Object.keys(PLACES).join(", ")}. Others: docs/HARNESSES.md`);
     const studio = flags.remove ? home : settled();
-    for (const to of targets)
-      for (const skill of SKILLS) {
-        const folder = join(base, PLACES[to], skill);
-        if (flags.remove) {
-          rmSync(folder, { recursive: true, force: true });
-          console.log(`removed ${folder}`);
-          continue;
-        }
+    const linked = (path) => lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink();
+    const put = (file, text) => {
+      // Behind a link lies something that is not ours, perhaps the clone itself.
+      if (linked(file) || linked(dirname(file))) return console.log(`left alone, it is a link: ${file}`);
+      if (flags.remove) {
+        rmSync(file, { force: true });
+        const folder = dirname(file);
+        if (SKILLS.includes(basename(folder)) && existsSync(folder) && !readdirSync(folder).length) rmdirSync(folder);
+      } else {
+        mkdirSync(dirname(file), { recursive: true });
+        writeFileSync(file, text);
+      }
+      console.log(`${flags.remove ? "removed" : "wrote"} ${file}`);
+    };
+    for (const to of targets) {
+      for (const skill of flags.agents ? [] : SKILLS) {
+        const folder = join(base, PLACES[to].skills, skill);
         // A copied skill cannot find the studio by its own place, so it gets the full path.
         const source = readFileSync(join(home, "skills", skill, "SKILL.md"), "utf8");
-        const text = source.replace(
-          "The studio is in the folder two levels above this file, called `<studio>` below.",
-          `The studio is in \`${studio}\`, called \`<studio>\` below.`,
-        );
-        if (text === source) fail(`${skill}: the skill file has changed and the installer does not know it any more.`);
-        mkdirSync(folder, { recursive: true });
-        writeFileSync(join(folder, "SKILL.md"), text);
-        console.log(`${to}: ${join(folder, "SKILL.md")}`);
+        const text = source
+          .replace(
+            "The studio is in the folder two levels above this file, called `<studio>` below.",
+            () => `The studio is in \`${studio}\`, called \`<studio>\` below.`,
+          )
+          .replace(/command: '.+'/, () => `command: ${hook(studio, "stop")}`);
+        if (!text.includes(`The studio is in \`${studio}\``))
+          fail(`${skill}: the skill file has changed and the installer does not know it any more.`);
+        put(join(folder, "SKILL.md"), text);
       }
+      for (const role of ROLES) {
+        const [file, text] = agent(to, role, studio);
+        put(join(base, PLACES[to].agents, file), text);
+      }
+    }
     if (!flags.remove) console.log(`\nStart your agent in ${base} and say: make a story site from <your file>.`);
   },
 };

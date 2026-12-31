@@ -2,7 +2,7 @@
 // One source, all wrappers: package.json says what this is, VERSION says which one. The rest is written from them.
 //   node scripts/manifests.mjs write    after a change of name, description or version (the release does it)
 //   node scripts/manifests.mjs check    nothing was edited by hand
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,9 +28,16 @@ export function manifests() {
     skills: "./skills/",
   };
   const { skills, ...claude } = plugin; // Claude Code finds skills/ and assets/icon.png by itself
+  // The role files are the agents: nothing is copied and nothing can drift.
+  const agents = readdirSync(join(root, "studio/roles"))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => `./studio/roles/${f}`);
+  // tools/hook.sh looks whether it is about us before it starts anything.
+  const ask = (what) => [{ type: "command", command: `sh "\${CLAUDE_PLUGIN_ROOT}/tools/hook.sh" ${what} || true`, timeout: 10 }];
+  const before = (matcher) => ({ PreToolUse: [{ matcher, hooks: ask("tool") }] });
   return {
     "package.json": read("package.json").replace(/^( {2}"version": )"[^"]*"/m, `$1"${version}"`),
-    ".claude-plugin/plugin.json": text(claude),
+    ".claude-plugin/plugin.json": text({ ...claude, agents, hooks: before("^(Read|Write)$") }),
     ".claude-plugin/marketplace.json": text({
       name,
       owner: author,
@@ -39,6 +46,13 @@ export function manifests() {
     }),
     ".codex-plugin/plugin.json": text({
       ...plugin,
+      // In Claude Code the stop belongs to the skill, so it costs nothing before the skill is called. Codex has no such place.
+      hooks: {
+        hooks: {
+          ...before("^(view_image|apply_patch|.*spawn_agent)$"),
+          Stop: [{ hooks: ask("stop") }],
+        },
+      },
       interface: {
         displayName: "Untold studio",
         shortDescription: "Story websites from one reference",

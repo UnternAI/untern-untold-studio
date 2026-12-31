@@ -6,8 +6,7 @@
 // Moments: elements marked data-stop when the page has them (the kit marks them), else equal steps down the page.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { Browser, options, place, sizes } from "./browser.mjs";
+import { Browser, options, place, sizes, started } from "./browser.mjs";
 import { lab } from "./lab.mjs";
 import { proof } from "./proof.mjs";
 
@@ -75,7 +74,7 @@ export async function shoot(
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (started(import.meta.url)) {
   const { flags, rest } = options(process.argv.slice(2));
   if (!rest[0]) {
     console.error(

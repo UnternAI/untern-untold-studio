@@ -3,17 +3,21 @@
 //   node tools/gate.mjs <work folder> <read|story|plan|build|assets|judge|release|all>
 // It never says that something is good. It says that the evidence is there and belongs to these exact files.
 // Where the ideas behind these gates come from: studio/process/README.md
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkAssets } from "./assets.mjs";
-import { options } from "./browser.mjs";
+import { options, started } from "./browser.mjs";
 import { fingerprint, reviewId } from "./proof.mjs";
 
 export const STAGES = ["read", "story", "plan", "build", "assets", "judge", "release"];
 const HOME = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SIZES = ["375", "430", "1440"];
 const PICTURED = ["model", "drawing", "diagram", "surface", "effect", "character", "painted", "game"];
+
+// The note that says which run a session of a harness works on. It lies outside the run and is gone with the next restart.
+// tools/hook.sh looks for it in the same place.
+const noteOf = (id) => (/^[\w-]+$/.test(id ?? "") ? join(process.env.TMPDIR || "/tmp", `untold-studio-${id}`) : null);
 
 // A finding is closed when a critic saw in a later round that it is gone, or when the lead parked it and says why.
 function open(findings, which) {
@@ -169,7 +173,7 @@ export function gate(work, stage) {
       for (const [, path] of read(`briefs/${f}`).matchAll(/third_party\/([\w./-]*\w)/g))
         need(existsSync(join(HOME, "third_party", path)), `studio/briefs/${f}: third_party/${path} does not exist`);
     const phone = rounds.filter((r) => r.shots?.sizes?.some((s) => Number.parseInt(s, 10) < 600));
-    need(phone.length, "no round has pictures at a phone size (studio/rounds/<n>/shots.json, written by tools/look.sh --out)");
+    need(phone.length, "no round has pictures at a phone size (studio/rounds/<n>/shots.json, written by untold look --out)");
     if (phone.length) need(!phone.at(-1).shots.errors?.length, `round ${phone.at(-1).n}: page errors: ${phone.at(-1).shots.errors?.[0]}`);
   }
   if (stage === "assets") {
@@ -182,7 +186,7 @@ export function gate(work, stage) {
         continue;
       }
       const seen = json(join(studio, "stands", String(a.id), "stand.json"));
-      if (!need(seen, `${a.id}: was never on its stand (tools/stand.sh)`)) continue;
+      if (!need(seen, `${a.id}: was never on its stand (untold stand)`)) continue;
       need(!seen.must?.length, `${a.id}: the stand found ${seen.must?.length} faults`);
       need(
         seen.files ===
@@ -236,17 +240,29 @@ export function gate(work, stage) {
     if (existsSync(join(studio, "assets.json"))) missing.push(...checkAssets(work));
     missing.push(...open(findings, () => true));
     need(words("report.md"), "studio/report.md is missing");
+    // Nobody of us has read an installed skill, so its owner has to see that it was used.
+    for (const [name, from] of Object.entries(json(join(studio, "state.json"))?.skills ?? {}))
+      if (from !== "ours") need(read("report.md").includes(name), `studio/report.md does not name the installed skill "${name}" (${from})`);
   }
   return missing;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (started(import.meta.url)) {
   const { rest } = options(process.argv.slice(2));
   const [work, stage = "all"] = rest;
   if (!work || !(stage === "all" || STAGES.includes(stage))) {
     console.error(`Usage: gate.mjs <work folder> <${STAGES.join("|")}|all>`);
     process.exit(2);
   }
+  // Who asks for one gate works on this run. tools/hook.mjs holds only this session to it, wherever the folder lies.
+  if (stage !== "all" && existsSync(join(work, "studio/state.json")))
+    for (const file of [process.env.CLAUDE_CODE_SESSION_ID, process.env.CODEX_SESSION_ID].map(noteOf).filter(Boolean))
+      try {
+        const note = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+        if (note.work !== resolve(work)) writeFileSync(file, JSON.stringify({ work: resolve(work) }));
+      } catch {
+        // A sandbox may forbid it. Then nobody is held at the end, and the lead asks the gates as always.
+      }
   let count = 0;
   for (const s of stage === "all" ? STAGES : [stage]) {
     const missing = gate(work, s);

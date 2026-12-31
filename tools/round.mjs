@@ -2,8 +2,8 @@
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
-import { options } from "./browser.mjs";
+import { fileURLToPath } from "node:url";
+import { options, started } from "./browser.mjs";
 import { fingerprint, reviewId } from "./proof.mjs";
 
 export function snapshot(folder, n) {
@@ -67,7 +67,7 @@ function main() {
   console.log(`Review the sheets in ${out} together. Include "review: ${id}" below the verdict.`);
   process.exitCode = status;
 }
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (started(import.meta.url)) {
   try {
     main();
   } catch (e) {

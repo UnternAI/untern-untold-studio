@@ -1,4 +1,12 @@
+---
+name: maker
+description: Makes one asset for a story site and shows it on its stand.
+disallowedTools: Agent
+---
+
 # Maker
+
+Paths in this file start in the studio; your brief says where that is. `packs/`, `craft/` and `roles/` are in its folder `studio/`, everything else at its root.
 
 You make one asset, complete, for a page that somebody else builds. You get its entry from `studio/assets.json`, the `look` all assets share, the scenes it appears in, `craft/assets.md`, and the pack for its route (`packs/<pack>/PACK.md`). The pack names the guides and the code to start from. Take what is there before you write your own.
 
@@ -35,7 +43,7 @@ stand({
 
 A sheet of frames adds `sprite: { src, columns, rows, lanes: [["walk", 6], ["wait", 4]] }`. A sound adds `sounds: { tick: { seconds: 2, make: (context) => { … } } }`; `loop: true` when it repeats.
 
-`tools/stand.sh <work folder> --id <id>` takes a picture of every state and measures what the eye misses: empty states, states nobody can tell apart, loops that jump, feet that slide, frames that are cut off, sounds that are silent, too loud or end in a click.
+`node tools/untold.mjs stand <work folder> --id <id>` takes a picture of every state and measures what the eye misses: empty states, states nobody can tell apart, loops that jump, feet that slide, frames that are cut off, sounds that are silent, too loud or end in a click.
 
 Loops and changes are pictured at four moments. If yours is over sooner, name the moments.
 

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dice, Follower, path, span } from "../kit/motion.mjs";
@@ -12,6 +12,7 @@ import { options, sizes } from "../tools/browser.mjs";
 import { gate } from "../tools/gate.mjs";
 import { fingerprint, reviewId } from "../tools/proof.mjs";
 import { snapshot } from "../tools/round.mjs";
+import { skills } from "../tools/skills.mjs";
 
 test("the follower arrives without passing its target, at any frame rate", () => {
   for (const dt of [1 / 120, 1 / 60, 1 / 20, 0.1]) {
@@ -238,9 +239,17 @@ test("the command installs, removes, starts a run and refuses to overwrite one",
     const studio = skill.match(/The studio is in `([^`]+)`/)[1];
     assert.ok(existsSync(join(studio, "studio/lead.md")), "the installed skill finds the studio");
   }
+  assert.match(readFileSync(join(dir, ".claude/agents/untold_critic.md"), "utf8"), /^name: untold_critic$/m);
+  const toml = readFileSync(join(dir, ".codex/agents/untold_critic.toml"), "utf8");
+  assert.match(toml, /^name = "untold_critic"$/m);
+  assert.match(toml, /^shell_tool = false$/m, "in Codex the critic is blind only because it has no shell");
+  assert.doesNotMatch(readFileSync(join(dir, ".codex/agents/untold_builder.toml"), "utf8"), /shell_tool/);
   assert.equal(untold("install", "--project", dir, "--to", "nothing").status, 2);
   untold("install", "--project", dir, "--remove");
   assert.ok(!existsSync(join(dir, ".claude/skills/untern-story-site")));
+  assert.ok(!existsSync(join(dir, ".codex/agents/untold_critic.toml")));
+  assert.equal(untold("install", "--project", dir, "--to", "codex", "--agents").status, 0);
+  assert.ok(existsSync(join(dir, ".codex/agents/untold_maker.toml")) && !existsSync(join(dir, ".agents/skills/untern-story-site")));
   writeFileSync(join(dir, "note.md"), "I mend umbrellas.");
   assert.match(untold("new", join(dir, "run"), "--from", join(dir, "note.md")).stdout, /Say this to your agent/);
   assert.equal(untold("status", join(dir, "run")).status, 1);
@@ -316,4 +325,86 @@ test("a portfolio round freezes the draft and never reuses a review folder", () 
   assert.equal(fingerprint(version), files);
   assert.throws(() => snapshot(work, "1"), /already exists/);
   assert.notEqual(snapshot(work, "2").files, files);
+});
+
+test("install finds its hook in a folder of any name, and leaves alone what is not ours", () => {
+  const dir = mkdtempSync(join(tmpdir(), "untold-odd-"));
+  const odd = join(dir, 'it\'s "a" $HOME $(touch oops) `x` $& folder');
+  mkdirSync(odd);
+  for (const f of ["tools", "studio", "skills", "VERSION"]) cpSync(f, join(odd, f), { recursive: true });
+  mkdirSync(join(odd, "third_party"));
+  const untold = (...args) =>
+    spawnSync(process.execPath, [join(odd, "tools/untold.mjs"), "install", "--to", "claude", "--project", dir, ...args], {
+      encoding: "utf8",
+    });
+  const first = untold();
+  assert.equal(first.status, 0, first.stderr);
+  const command = (file) => JSON.parse(readFileSync(join(dir, file), "utf8").match(/command: (".+")/)[1]);
+  const ask = (text) =>
+    spawnSync("/bin/sh", ["-c", text], {
+      cwd: dir,
+      encoding: "utf8",
+      input: JSON.stringify({ agent_type: "untold_critic", tool_name: "Read", tool_input: { file_path: "/w/plan.md" } }),
+    });
+  assert.match(ask(command(".claude/agents/untold_critic.md")).stdout, /pictures only/);
+  assert.match(command(".claude/skills/untern-story-site/SKILL.md"), /hook\.sh' stop \|\| true$/);
+  assert.ok(!existsSync(join(dir, "oops")));
+  const moved = ask(command(".claude/agents/untold_critic.md").replace("folder", "gone"));
+  assert.equal(moved.status, 0, "the studio was moved away: nobody is held");
+
+  writeFileSync(join(dir, ".claude/skills/untern-story-site/notes.md"), "mine");
+  const clone = join(dir, "clone");
+  mkdirSync(clone);
+  writeFileSync(join(clone, "SKILL.md"), "the clone itself");
+  rmSync(join(dir, ".claude/skills/untern-story-asset"), { recursive: true });
+  symlinkSync(clone, join(dir, ".claude/skills/untern-story-asset"));
+  assert.match(untold().stdout, /left alone, it is a link/);
+  untold("--remove");
+  assert.equal(readFileSync(join(clone, "SKILL.md"), "utf8"), "the clone itself");
+  assert.equal(readFileSync(join(dir, ".claude/skills/untern-story-site/notes.md"), "utf8"), "mine");
+  assert.ok(!existsSync(join(dir, ".claude/skills/untern-story-review")) && !existsSync(join(dir, ".claude/agents/untold_critic.md")));
+});
+
+test("an installed skill that was used stands in the end report", () => {
+  const work = mkdtempSync(join(tmpdir(), "untold-report-"));
+  mkdirSync(join(work, "studio"));
+  mkdirSync(join(work, "site"));
+  writeFileSync(join(work, "site/index.html"), "<h1>x</h1>");
+  writeFileSync(join(work, "studio/state.json"), JSON.stringify({ skills: { choreograph: "installed 1.2.0", gestures: "ours" } }));
+  writeFileSync(join(work, "studio/report.md"), "A page about x.");
+  const missing = () => gate(work, "release").filter((m) => m.includes("installed skill"));
+  assert.deepEqual(missing(), ['studio/report.md does not name the installed skill "choreograph" (installed 1.2.0)']);
+  writeFileSync(join(work, "studio/report.md"), "A page about x. Used: choreograph 1.2.0, installed.");
+  assert.deepEqual(missing(), []);
+});
+
+test("a skill that is installed is found by its name and its words, and nothing is installed or changed", () => {
+  const home = mkdtempSync(join(tmpdir(), "untold-skills-"));
+  const project = join(home, "project");
+  const put = (f, text) => {
+    mkdirSync(dirname(join(home, f)), { recursive: true });
+    writeFileSync(join(home, f), text);
+  };
+  const ours = readFileSync("third_party/anthropics__skills/skills/frontend-design/SKILL.md", "utf8");
+  put(".claude/plugins/cache/shop/frontend-design/1.0.0/skills/frontend-design/SKILL.md", `${ours}\nOne line more.\n`);
+  put(".agents/skills/frontend-design/SKILL.md", ours);
+  symlinkSync(join(home, "nowhere"), join(home, ".agents/skills/broken"));
+  symlinkSync(home, join(home, ".agents/skills/frontend-design/up"));
+  mkdirSync(join(home, ".agents/skills/odd/SKILL.md"), { recursive: true });
+  put("project/.claude/skills/retro/SKILL.md", "---\nname: retro\ndescription: Old games on old screens.\n---\n");
+  put(".claude/plugins/cache/x/untern-untold-studio/9.9.9/third_party/a/SKILL.md", ours);
+  const list = skills({ project, env: {}, home });
+  assert.equal(list.length, 17, "docs and process/README.md speak of seventeen");
+  for (const s of list) assert.ok(s.name && existsSync(s.ours), s.ours);
+  const by = Object.fromEntries(list.map((s) => [s.name, s.installed]));
+  assert.deepEqual(
+    by["frontend-design"].map(({ tool, call, same }) => [tool, call, same]),
+    [
+      ["Codex", "frontend-design", true],
+      ["Claude Code", "frontend-design:frontend-design", false],
+    ],
+  );
+  assert.equal(by["frontend-design"][1].version, "1.0.0");
+  assert.match(by["frontend-design"][0].version, /^text [0-9a-f]{8}$/, "without a version the text itself is the version");
+  assert.deepEqual(by.retro, [], "the same name from somebody else is another skill");
 });
