@@ -16,8 +16,8 @@
 //   target          the render target the scene is drawn into, if it is not the canvas (sea.target from kit/water.mjs): another
 //                   target needs other programs
 //   live(on)        true: the scene may take the place of its still picture. false: the still picture has to come back.
-// limit             seconds in which a scene may go live in sight (10). Later it waits until it is out of sight, and the work goes on
-//                   only while the page rests.
+// limit             seconds in which a scene may go live in sight (10), counted while the page can be seen. Later it waits until it
+//                   is out of sight, and the work goes on only while the page rests.
 //
 // A scene that fails, or whose files do not come, keeps its still picture; the error is in the console and the others go on. For
 // readers who want less motion do not call it at all.
@@ -47,12 +47,13 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
     again();
     s.live?.(true);
   };
-  // Runs beside the work, also while a file is on its way. Only time that is seen counts: a hidden tab gets no frames.
+  // Runs beside the work, also while a file is on its way. It counts real time, however long a frame takes, but only while the page
+  // can be seen.
   const watch = (time) => {
     watching = false;
     if (!open && !late.size) return;
     look();
-    if (last) spent += Math.min(time - last, 250) / 1000;
+    if (last) spent += (time - last) / 1000;
     last = time;
     for (const s of late) if (!seen(s)) go(s);
   };
@@ -156,6 +157,7 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
       // The context was lost while a file was on its way: the next round begins when it is back.
     }
   }
+  globalThis.document?.addEventListener("visibilitychange", () => (last = 0));
   renderer.domElement.addEventListener("webglcontextlost", () => {
     round++;
     late.clear();

@@ -7,7 +7,8 @@
      a sheet shows at once which scene is alive. On a real page they are pictures of the scenes.
      ?cold             without warm(): each scene is drawn for the first time when the reader reaches it
      ?break=file       the picture on the wall never comes
-     ?break=program    a program of the second scene does not build -->
+     ?break=program    a program of the second scene does not build
+     ?light            fewer figures and small shadows, for a machine without a graphics chip -->
 <style>
   body { margin: 0; font: 18px/1.5 system-ui; color: #fff; background: #20282a }
   canvas, .still { position: fixed; inset: 0; width: 100vw; height: 100lvh }
@@ -15,6 +16,7 @@
   .still.is-here { visibility: visible }
   .still.is-live { opacity: 0 }
   section { position: relative; height: 260svh }
+  h1, h2 { margin: 0; font-size: clamp(20px, 5vw, 36px) }
   section > div { position: sticky; top: 0; padding: 24px; background: linear-gradient(#0009, #0000) }
 </style>
 <canvas aria-hidden="true"></canvas>
@@ -30,7 +32,7 @@
 import { story } from "./kit/story.mjs";
 
 const ask = new URLSearchParams(location.search), names = ["pier", "crew", "wall"];
-const less = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const less = matchMedia("(prefers-reduced-motion: reduce)").matches, small = ask.has("light");
 const still = (name) => document.querySelector(`[data-still="${name}"]`);
 let now = { here: ["pier"], moving: false }, scene = 0, paint = () => {}, move = () => {};
 
@@ -71,7 +73,7 @@ async function start() {
       light(it, 0xffe2bd);
       it.scene.background = new THREE.Color(0x33393b);
       block(it, [30, 0.1, 30], 0x6d675e, [0, -0.05, 0]).receiveShadow = true;
-      it.scene.add(group(THREE, { seed: 3, count: 8, near: 3, look: [0.1, 1.5, 4], half: 0.32 }).object);
+      it.scene.add(group(THREE, { seed: 3, count: small ? 3 : 8, near: small ? 0 : 3, look: [0.1, 1.5, 4], half: 0.32 }).object);
       if (ask.get("break") === "program")
         it.scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.ShaderMaterial({ fragmentShader: "void main() { gl_FragColor = nothing; }" })));
       it.look = [[0, 1.6, 4.6], [0, 1.1, 0]];
@@ -130,7 +132,7 @@ async function start() {
     const sun = new THREE.DirectionalLight(colour, 2.6);
     sun.position.set(2.7, 4.5, 4);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.setScalar(small ? 256 : 1024);
     it.scene.add(sun, new THREE.HemisphereLight(0xbfd6e2, 0x6b5d45, 1.3));
   }
   function block(it, size, color, at) {

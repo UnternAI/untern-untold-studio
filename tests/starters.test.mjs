@@ -286,6 +286,44 @@ test("the time a file needs counts: what comes after the limit goes live out of 
   await run(2);
   assert.ok(warmed.has("gate"), "it does not wait for the file of the next scene");
 });
+test("the limit is real time: slow frames do not make it longer, a hidden page does", async (t) => {
+  const { canvas } = fakeGL();
+  const renderer = new THREE.WebGLRenderer({ canvas });
+  const said = t.mock.method(console, "error", () => {});
+  const page = Object.assign(new EventTarget(), { hidden: false });
+  globalThis.document = page;
+  t.after(() => delete globalThis.document);
+  const show = (on) => {
+    page.hidden = !on;
+    page.dispatchEvent(new Event("visibilitychange"));
+  };
+  const visit = () => {
+    let come;
+    const load = () => new Promise((resolve) => (come = () => resolve(world(renderer, "gate"))));
+    const run = frames();
+    const warmed = warm(renderer, [{ name: "gate", load }], { at: () => ({ here: ["gate"] }), again() {}, limit: 6 });
+    return { run, warmed, come: () => come() };
+  };
+  // A weak machine: every frame takes a second and a half.
+  const weak = visit();
+  await weak.run(4, 1500);
+  assert.equal(said.mock.callCount(), 0, "not before its time");
+  await weak.run(3, 1500);
+  assert.equal(said.mock.callCount(), 1, "after six seconds the reader hears that the file has not come");
+  weak.come();
+  await weak.run(40, 1500);
+  assert.ok(!weak.warmed.has("gate"), "what is late does not go live in front of the reader");
+  // The reader looks at another page for an hour. No frames come meanwhile.
+  const away = visit();
+  await away.run(10);
+  show(false);
+  await away.run(1, 3600e3);
+  show(true);
+  away.come();
+  await away.run(40);
+  assert.ok(away.warmed.has("gate"), "time that nobody saw does not count");
+  assert.equal(said.mock.callCount(), 1);
+});
 test("a scene is on the canvas in the frame in which its still picture goes", async () => {
   const run = frames();
   const { canvas } = fakeGL();
