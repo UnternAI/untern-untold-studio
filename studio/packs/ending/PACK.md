@@ -46,7 +46,7 @@ Always decision 1. The nature of the content chooses the living thing of decisio
 **5. How does the last scene stand?**
 - Make the still picture first, complete without motion: thing, person, sentence, action. `kit/story.mjs` puts the last stop at the end of the page, so no room is needed below it. Look at it with the browser bar in and out.
 - Then add the life, driven by `life` from `kit/story.mjs`: it runs down when nobody is there and goes on at a touch. A gesture starts on arrival and is played once. A clock reads the device clock when it wakes.
-- If something happens some seconds after arriving, picture it with `tools/look.sh … --wait 4`.
+- If something happens some seconds after arriving, picture it with `node tools/untold.mjs look … --wait 4`.
 
 **6. How does it answer?**
 - The button gets a darker ground while pressed and shrinks to 0.96 in 150 ms; with less motion only the ground changes.

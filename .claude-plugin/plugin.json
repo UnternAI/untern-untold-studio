@@ -18,5 +18,27 @@
     "claude-code",
     "codex",
     "design"
-  ]
+  ],
+  "agents": [
+    "./studio/roles/builder.md",
+    "./studio/roles/chooser.md",
+    "./studio/roles/critic.md",
+    "./studio/roles/digger.md",
+    "./studio/roles/ideas.md",
+    "./studio/roles/maker.md"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Read|Write)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/tools/hook.sh\" tool || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
 }

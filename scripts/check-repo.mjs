@@ -57,7 +57,7 @@ for (const f of files.filter((f) => /^skills\/.+\/SKILL\.md$/.test(f))) {
   if (!s.includes(HERE)) bad.push(`${f}: must say "${HERE}", the installer replaces this sentence`);
 }
 // The prompts must not know the stories they are tested on, or the test measures memory.
-const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring|puppet|salt ?pan/i;
+const TESTED = /ferry|laundr|the washing|watch ?mend|balance (wheel|spring)|hair ?spring|puppet|salt ?pan|rope ?(walk|mak)/i;
 for (const f of files)
   if (/^studio\/.*\.md$/.test(f) && TESTED.test(read(f)))
     bad.push(`${f}: "${read(f).match(TESTED)[0]}" is the subject of a test in evals/; use another example`);

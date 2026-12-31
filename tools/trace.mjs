@@ -1,8 +1,7 @@
 // Approach the same positions twice, from opposite sides. Keep these separate from whole-page proof.
 import { existsSync, mkdirSync, mkdtempSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
-import { pathToFileURL } from "node:url";
-import { Browser, options, place, sizes } from "./browser.mjs";
+import { Browser, options, place, sizes, started } from "./browser.mjs";
 import { lab } from "./lab.mjs";
 import { fingerprint, proof } from "./proof.mjs";
 
@@ -152,7 +151,7 @@ async function main() {
     await browser.close();
   }
 }
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
+if (started(import.meta.url))
   main().catch((e) => {
     console.error(e.message);
     process.exitCode = 1;

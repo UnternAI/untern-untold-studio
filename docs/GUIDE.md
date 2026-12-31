@@ -8,10 +8,10 @@ You need Node 22 and an installed Chrome, Edge or Chromium.
 git clone https://github.com/UnternAI/untern-untold-studio
 cd <your project>
 node <clone>/tools/untold.mjs doctor
-node <clone>/tools/untold.mjs install        # three skills, for Claude Code and Codex, in this project only
+node <clone>/tools/untold.mjs install        # three skills and six agents, for Claude Code and Codex, in this project only
 ```
 
-Each skill is one small file that points at the clone. Update the clone with `git pull`; nothing has to be installed again. `install --remove` takes them out. As a plugin or a package: [README, "Start"](../README.md#start).
+Each skill is one small file that points at the clone. An agent carries its whole role with it, so after a `git pull` run `install` again. It writes them anew: keep changes of your own under another name. `install --remove` takes them out. As a plugin or a package: [README, "Start"](../README.md#start).
 
 ## 2. Hand in something true
 
@@ -65,4 +65,6 @@ Limits you can set when you start: minutes, helpers at the same moment, rounds.
 | the agent cannot start a browser | its sandbox forbids it. Allow the tools of this repo, or run `untold look` and `untold check` yourself |
 | "The site changed while it was pictured" | somebody was still writing. Take the pictures again when the builder has stopped |
 | a gate stays closed although the page looks good | the evidence belongs to older files. Picture and check exactly what will ship |
+| you want to pause, and the run goes on | say so, or put a file called `STOP` into the work folder. A run with a closed gate is sent back to it once; then it writes down why it rests |
+| Codex uses general helpers | run `untold install --to codex --agents` in the project, trust the project, start a new session |
 | the skill is not found | start the agent in the project where you installed it; `untold install` prints the place |
