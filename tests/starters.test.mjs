@@ -269,6 +269,23 @@ test("a late scene is prepared while the page rests, goes live out of sight, and
   await run(2);
   assert.ok(warmed.has("gate"));
 });
+test("the time a file needs counts: what comes after the limit goes live out of sight", async () => {
+  const run = frames();
+  const { canvas } = fakeGL();
+  const renderer = new THREE.WebGLRenderer({ canvas });
+  const now = { here: ["gate"] };
+  const come = {};
+  const file = (name) => new Promise((resolve) => (come[name] = () => resolve(world(renderer, name))));
+  const list = ["gate", "yard"].map((name) => ({ name, load: () => file(name) }));
+  const warmed = warm(renderer, list, { at: () => now, again() {}, limit: 1 });
+  await run(100); // 1.6 s
+  come.gate();
+  await run(60);
+  assert.ok(!warmed.has("gate"), "not under the eyes of the reader");
+  now.here = ["yard"];
+  await run(2);
+  assert.ok(warmed.has("gate"), "it does not wait for the file of the next scene");
+});
 test("a scene is on the canvas in the frame in which its still picture goes", async () => {
   const run = frames();
   const { canvas } = fakeGL();

@@ -30,6 +30,7 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
   let spent = 0;
   let last = 0;
   let round = 0;
+  let over = false;
   let done;
   const all = new Promise((resolve) => (done = resolve));
   const seen = (s) => [at().here].flat().includes(s.name);
@@ -41,13 +42,17 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
     again();
     s.live?.(true);
   };
-  // Only time that is seen counts: a hidden tab gets no frames.
-  const frame = async (mine) => {
-    const time = await new Promise(requestAnimationFrame);
-    if (mine !== round) throw new Error("the context was lost");
+  // Runs beside the work, also while a file is on its way. Only time that is seen counts: a hidden tab gets no frames.
+  const watch = (mine) => (time) => {
+    if (mine !== round || (over && !late.size)) return;
+    requestAnimationFrame(watch(mine));
     if (last) spent += Math.min(time - last, 250) / 1000;
     last = time;
     for (const s of late) if (!seen(s)) go(s);
+  };
+  const frame = async (mine) => {
+    await new Promise(requestAnimationFrame);
+    if (mine !== round) throw new Error("the context was lost");
   };
   const turn = async (mine) => {
     do await frame(mine);
@@ -63,7 +68,10 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
 
   async function one(s, mine) {
     await turn(mine);
-    if (!loaded.has(s)) loaded.set(s, { ...s, ...(await s.load?.()) });
+    if (!loaded.has(s)) {
+      loaded.set(s, { ...s, ...(await s.load?.()) });
+      await turn(mine);
+    }
     const { scene, camera, target = null, draw = () => renderer.render(scene, camera) } = loaded.get(s);
     await whole(renderer, scene, target, () => renderer.compileAsync(scene, camera));
     await fence(mine);
@@ -83,6 +91,8 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
   }
   async function start() {
     const mine = ++round;
+    over = false;
+    requestAnimationFrame(watch(mine));
     for (const s of scenes) {
       try {
         await one(s, mine);
@@ -91,8 +101,8 @@ export function warm(renderer, scenes, { at, again, limit = 10 } = {}) {
         console.error(`warm: "${s.name}" keeps its still picture.`, error);
       }
     }
+    over = true;
     done();
-    while (late.size && mine === round) await frame(mine).catch(() => {});
   }
   renderer.domElement.addEventListener("webglcontextlost", () => {
     round++;

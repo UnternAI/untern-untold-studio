@@ -2,7 +2,7 @@
 
 A reader forgives a longer wait. They do not forgive a stop under their finger. Read the first part before the first canvas code, the second before you hand in.
 
-On trial: these rules come from long scroll pages with large 3D scenes, made outside this studio. All numbers were measured there, on one Mac; yours will differ. `kit/warm.mjs` was written from the rules afterwards. Its order of work is tested, its effect in a browser is not measured yet.
+On trial: these rules come from long scroll pages with large 3D scenes, made outside this studio. The times in it were measured there, on one Mac; yours will differ. `kit/warm.mjs` was written from the rules afterwards. Its order of work is tested, its effect in a browser is not measured yet.
 
 ## Everything has happened once before the reader gets there
 
@@ -17,7 +17,7 @@ On trial: these rules come from long scroll pages with large 3D scenes, made out
 
 ## Prove it
 
-9. **Your own machine lies.** The driver and the system keep finished programs. Only a stranger's first visit shows the real wait. In a test copy change a number that the programs really use, with each load; a comment may be thrown away. In the browser's developer tools slow the processor four times and the line to a slow phone's. Then look in Safari's engine too, not in Chrome alone.
+9. **Your own machine lies.** The driver and the system keep finished programs. Only a stranger's first visit shows the real wait. In a test copy change a number that the programs really use, with each load; a comment may be thrown away. In the browser's developer tools slow the processor, four times for a start, and the line to a slow phone's. Then look in Safari's engine too, not in Chrome alone.
 10. **Write down the stops** in that test copy, from the first moment on, while you go down the page as a reader does:
     ```js
     let last = performance.now();
@@ -30,6 +30,6 @@ On trial: these rules come from long scroll pages with large 3D scenes, made out
     ```
 11. **Test the tool first.** Make stops on purpose: a long script, a large texture, a question to the chip. Does it find each? Ours did not watch three kinds of calls, and its number was too good.
 12. **Take the cause away before you mend it.** A large texture seemed to cost 330 ms. With a fence before it, the same one cost 21: the time belonged to the programs in front of it.
-13. **Old, new, old, new,** at least five pairs, the same way down. Give the range. One visit proves nothing, neither good nor bad.
+13. **Old, new, old, new,** several pairs, five if you can, the same way down. Give the range. One visit proves nothing, neither good nor bad.
 
 No tool of this studio measures stops. Its pictures run on a clock of their own, and `trace --live` shows positions, not time. Say in your report how you measured, on which machine and in which browser, or that you did not.
