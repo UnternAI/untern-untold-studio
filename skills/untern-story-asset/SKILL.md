@@ -11,7 +11,7 @@ The studio is in the folder two levels above this file, called `<studio>` below.
 2. **Route and pack.** Choose the route in `<studio>/studio/craft/assets.md`, "Choose the route by what the story asks". Say so when another route would serve the scene better than the one the user named. Read the pack of that route: `<studio>/studio/packs/<pack>/PACK.md`. It names the starter in `<studio>/kit/` and the guides to open.
 3. **Work folder.** An empty one the user names, or `./story-asset`. Put the files of the asset into `site/`, and one entry in `studio/assets.json` in the form of `craft/assets.md`. Take light, ground and colours from the user's page.
 4. **Make it.** Become the maker: `<studio>/studio/roles/maker.md`, from "Know the real thing" to the stand. `node <studio>/tools/untold.mjs stand <work folder> --id <id>` pictures and measures every state.
-5. **Somebody else looks.** Give a fresh helper `<studio>/studio/roles/critic.md`, part "When you get single assets", the two sheets, and one line on what the scene needs. *Not yet* means another round, two at most.
+5. **Somebody else looks.** Give a fresh helper (in Codex with `fork_turns: "none"`, or it knows this conversation) `<studio>/studio/roles/critic.md`, part "When you get single assets", the two sheets, and one line on what the scene needs. *Not yet* means another round, two at most.
 6. **Hand over** the files, how the page calls them (build it, set a state, set a time), what a reader without scripts or with less motion gets, the size, the credits with licences, and the weakest point.
 
 Put it into the user's page only when they ask for that.

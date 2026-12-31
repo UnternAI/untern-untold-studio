@@ -9,6 +9,8 @@ Opinions about prompts are cheap. Here every claim has a test, and the expectati
 | [assets1](assets1/README.md) | does the asset stage find and make what a story needs? | [run 1](assets1/results.md): all chosen and made, no independent critic yet |
 | [smooth1](smooth1/README.md) | does an agent that has only the text build something smoother with `craft/smooth.md` and `kit/warm.mjs`? | planned, not run |
 
+**Was the critic blind?** In the runs above, yes: step 1, packs1 and assets1 were made with helpers of Claude Code, and those start without the lead's conversation. In Codex a helper gets that whole conversation unless the lead says otherwise, and until 31 December 2026 our text did not say so. The trial behind v0.2.0 is not recorded here, and neither is the tool it ran in, so nobody should call its critic blind.
+
 What the tests must not measure is memory: no prompt may use their subjects as an example.
 
 How a run is graded, compared, looked back at and turned into a change, and from whom we learned it: [process, "Improving the studio itself"](../studio/process/README.md#improving-the-studio-itself).
