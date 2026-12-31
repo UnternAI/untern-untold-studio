@@ -335,6 +335,7 @@ export function water(THREE, stage, options = {}) {
     set: change,
     reset,
     grains, // hide them when two waters share one scene
+    target: world, // what the scene is drawn into first: kit/warm.mjs asks for it
     // The water moves near the ground at px, pz (everywhere without them). 1 is a foot in the mud, 0.2 a passing fish.
     stir(amount, px, pz, wide = 0.5) {
       asleep = false;

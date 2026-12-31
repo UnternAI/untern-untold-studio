@@ -43,7 +43,7 @@ Many agents read, think and judge. One agent writes the page. Parallel writers m
 |---|---|---|
 | `studio/` | the prompts: `lead.md`, `roles/`, `craft/`, `packs/`, and `process/`: whose procedure to open at which moment | the system. Plain files, no harness named, no path of one machine |
 | `tools/` | the command `untold` (thin calls, no method), pictures, fixed checks, gates, asset list check, stands for single assets, image lab | Node only, no packages, no open port |
-| `kit/` | code that pages copy: motion, stage, story, and the starters of six packs; the stand for single assets | works without the rest of the repo; no starter has a look of its own |
+| `kit/` | code that pages copy: motion, stage, story, the warming of scenes before they are seen, and the starters of six packs; the stand for single assets | works without the rest of the repo; no starter has a look of its own |
 | `shelf/` | libraries ready to copy, each with its licence | nothing edited |
 | `third_party/` | guides and code of other projects, at a fixed commit, with their licences | never edited: our changes go into the pack or into `studio/process/`. Written by `scripts/third-party.mjs`, checked by checksum |
 | `skills/` | three doors: a whole page, one asset, a review of a page | they start the studio and hold no method |

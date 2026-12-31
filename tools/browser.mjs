@@ -195,6 +195,7 @@ export class Page {
     this.session = (await this.browser.send("Target.attachToTarget", { targetId, flatten: true })).sessionId;
     this.browser.sessions.set(this.session, this);
     this.size = size;
+    this.scripts = script;
     await Promise.all([this.send("Page.enable"), this.send("Runtime.enable"), this.send("Network.enable"), this.send("Log.enable")]);
     await this.send("Emulation.setDeviceMetricsOverride", {
       width: size.width,
@@ -284,6 +285,12 @@ export class Page {
     const until = Date.now() + 15000;
     this.quiet = Date.now();
     while (Date.now() < until && (this.busy > 0 || Date.now() - this.quiet < 250)) await wait(50);
+    // A page that prepares its scenes behind still pictures says when it is done (kit/warm.mjs). It needs real frames for that,
+    // and there are none left once the clock is ours.
+    if (this.scripts) {
+      const late = await this.run("Promise.race([window.__ready, new Promise((r) => setTimeout(r, 20000, 'late'))])");
+      if (late === "late") this.errors.push("After 20 s the scenes were not ready (window.__ready): these are pictures of the still ones");
+    }
     await wait(settle);
   }
 
