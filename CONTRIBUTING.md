@@ -9,6 +9,7 @@ git clone https://github.com/UnternAI/untern-untold-studio && cd untern-untold-s
 node tools/untold.mjs doctor     # Node 22, a browser, disk space
 npm run lint && npm run check  # seconds, no browser
 npm run test:browser           # one to two minutes, opens a browser without a window
+npm run test:harness           # one minute; the real Claude Code and Codex, if you have them, without an account
 ```
 
 There is nothing to install: no packages, no build.
@@ -20,6 +21,7 @@ There is nothing to install: no packages, no build.
 | a prompt (`studio/lead.md`, `roles/`, `craft/`) | the run that made you change it, and what came out better. A sentence that has no such reason is removed |
 | a pack | see below |
 | a check in `tools/check.mjs`, `stand.mjs`, `gate.mjs` or `assets.mjs` | a fixture in `tests/` that must fail it, and the good page that still passes |
+| a limit of an agent, or the hook | a test in `tests/harness.test.mjs` that holds with the limit, and shows without it that the thing does happen |
 | motion code in `kit/` | a unit test at several frame rates |
 | a starter in `kit/` | what it promises, tested in `tests/starters.test.mjs`; a worked example with every state in `tests/fixtures/kit/`, which `npm run test:browser` puts on a stand; a picture somebody else has looked at |
 | wording only | nothing, but keep it short |

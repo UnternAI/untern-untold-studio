@@ -69,7 +69,7 @@ Cut to what is needed, fade both ends, one channel, 64 to 96 kbit/s. Load it aft
 
 ## Finished means
 
-- `tools/stand.sh` finds nothing: not silent, not clipping, starts at once, no click at the end or where the loop closes.
+- `node tools/untold.mjs stand` finds nothing: not silent, not clipping, starts at once, no click at the end or where the loop closes.
 - Without the switch: no audio context, no sound file loaded, and every scene is still understood. What the sound tells is also seen or read; that is the `fallback` in the list.
 - The switch works with thumb and keyboard and says its state. A hidden tab is silent at once; coming back does not turn on what was off.
 - It carries on a phone: something is left above 400 Hz. A deep hum alone is silence there.

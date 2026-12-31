@@ -2,7 +2,7 @@
 
 Written before the lead was changed, 31 December 2026. State: only part 0 has run.
 
-The old way: the lead gives a role file to a general helper, limits are sentences, gates are asked by the lead, guides of others come from our copies. The new way: each role is an agent of the harness with rights of its own, a closed gate keeps the run going, and a guide that is installed on the machine is used in place of our copy. Old is commit `e815a01`, new is the branch that brings this file. The model, the machine, the reference, the time limit and the words of the request are the same on both sides.
+The old way: the lead gives a role file to a general helper, limits are sentences, gates are asked by the lead, guides of others come from our copies. The new way: each role is an agent of the harness with rights of its own, a closed gate keeps the run going, and a guide that is installed on the machine is used in place of our copy. Old is the commit before this file: `e815a01` with the repair that lets a critic in Codex start without the lead's conversation. So part A measures the limits and not that sentence. New is the branch that brings this file. The model, the machine, the reference, the time limit and the words of the request are the same on both sides.
 
 ## Part 0: do the limits hold? No model, no page
 

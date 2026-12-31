@@ -56,8 +56,10 @@ Needs Node 22 and an installed Chrome, Edge or Chromium. No packages, no build, 
 |---|---|
 | Claude Code | `claude plugin marketplace add UnternAI/untern-untold-studio`, then `claude plugin install untern-untold-studio@untern-untold-studio` |
 | Codex | `codex plugin marketplace add UnternAI/untern-untold-studio`, then `codex plugin add untern-untold-studio@untern-untold-studio` |
-| any agent, from a clone | `node <clone>/tools/untold.mjs install` in your project; it writes `.claude/skills` and `.agents/skills` |
+| any agent, from a clone | `node <clone>/tools/untold.mjs install` in your project; it writes skills and agents for Claude Code and Codex |
 | as a package | `npm install -g <tarball of a release>`, then `untold install` |
+
+A Codex plugin cannot bring agents. For a critic who really cannot see the plan, run `node <clone>/tools/untold.mjs install --to codex --agents` in your project. Trust the project, and trust our hook once in `/hooks`. Without them the studio works with general helpers.
 
 Open a new agent session in your project. Put your source material in `note.md` and try one of these requests.
 
@@ -109,6 +111,7 @@ Six packs come with a starter in [`kit/`](kit): the hard part, already built, wi
 | to check the evidence before judging, and to end a review in one of four words | [impeccable](https://github.com/pbakaus/impeccable), [Anthropic's long-running agents](https://github.com/anthropics/cwc-long-running-agents) |
 | to think in feelings, one peak, and a register against repeating ourselves | [scroll-craft](https://github.com/nateherkai/scroll-craft) |
 | to look at a real thing, list its parts, and build it in code | [img2threejs](https://github.com/img2threejs/img2threejs) |
+| to keep each role in one file, and to give a harness that file instead of a converted copy | [impeccable](https://github.com/pbakaus/impeccable), [compound-engineering](https://github.com/EveryInc/compound-engineering-plugin) |
 | to hunt for gaps in a plan before building | [spec-kit](https://github.com/github/spec-kit) |
 | to let chance choose the way to an idea | [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) |
 | to grade, compare blind, look back, and delete what does not beat a plain prompt | [skill-creator](https://github.com/anthropics/skills), [Matt Pocock's skills](https://github.com/mattpocock/skills), [gstack](https://github.com/garrytan/gstack) |
@@ -132,7 +135,7 @@ release: CLOSED
   - these files were never pictured at 430 px
 ```
 
-Pictures and checks carry a fingerprint of the files they saw. Change one letter afterwards, and the release is closed. The [23 fixed checks](docs/CHECKS.md) need no model: text that is covered, too small or too pale, numbers that stand in no fact, a page that never comes to rest. Who made something never judges it.
+Pictures and checks carry a fingerprint of the files they saw. Change one letter afterwards, and the release is closed. In Claude Code and Codex a run that wants to end with a closed gate is sent back to it once, and again as long as something moves. The [23 fixed checks](docs/CHECKS.md) need no model: text that is covered, too small or too pale, numbers that stand in no fact, a page that never comes to rest. Who made something never judges it.
 
 ## What is proven, and what is not
 
@@ -141,7 +144,7 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 | Works | three whole pages and one set of assets, made without help; no page errors at 375 and 1440 px |
 | Costs | 87 to 90 minutes and 1.4 to 3.3 million new tokens per page; the dearest is the one with the skill packs. One good prompt: 80 minutes, 0.7 to 0.8 million |
 | Not good enough yet | the first page made with the packs got 6.5 of 10 from a critic who knew nothing of it; [we had asked for 7](evals/packs1/results.md) |
-| Not known yet | whether people prefer the result to that of one good prompt: the [blind test](docs/PLAN.md) waits for its judge. Whether the borrowed procedures make a page better: no run has used them yet |
+| Not known yet | whether people prefer the result to that of one good prompt: the [blind test](docs/PLAN.md) waits for its judge. Whether the borrowed procedures make a page better: no run has used them yet. Whether real agents and hooks do: [the test is written](evals/harness1/README.md), not run |
 | Not possible yet | listen to a sound in a check; run for a day without a person |
 
 [All tests and their results](evals/README.md).
@@ -154,6 +157,7 @@ Pictures and checks carry a fingerprint of the files they saw. Change one letter
 |---|---|
 | `doctor` · `install` · `new` · `packs` | set up, start a run |
 | `methods` | two ways to come to an idea, drawn by chance |
+| `skills` | which guides of others you have installed as skills; the studio then uses yours instead of its copy |
 | `status <folder>` · `gate <folder> <stage>` | what is open, what is missing |
 | `look <site>` · `check <site>` | pictures at every stop; fixed checks. Useful for any scroll page, not only ours |
 | `round <folder> <number>` | freeze an animated portfolio and capture one set of pictures, reverse traces and checks for a blind review |

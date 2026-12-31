@@ -33,7 +33,7 @@ The example is a bakery at night.
 
 **3. What does the visitor's hand do in this world?** One sentence, true only for this subject: "scrolling is …, standing still is …". *Scrolling is the night passing; standing still lets the dough rise.* It holds on the whole page. At the peak it may break, once: that is felt because it held until then. In the first run with the packs this rule was the best thing on the page.
 
-**4. What does the first screen keep back?** Its words say what this is and what to do. Its picture shows what an outsider sees and leaves one question open, for this whole stop. Write down the question in the visitor's words, and the stop that answers it. *A dark street, one lit window: who is up at this hour? The third stop goes in.* The answer comes when the visitor scrolls on, or stays. If staying brings it, give it the seconds it needs and picture it twice, at once and with `tools/look.sh … --wait 4`.
+**4. What does the first screen keep back?** Its words say what this is and what to do. Its picture shows what an outsider sees and leaves one question open, for this whole stop. Write down the question in the visitor's words, and the stop that answers it. *A dark street, one lit window: who is up at this hour? The third stop goes in.* The answer comes when the visitor scrolls on, or stays. If staying brings it, give it the seconds it needs and picture it twice, at once and with `node tools/untold.mjs look … --wait 4`.
 
 **5. What does each scene do?** One line per scene in `plan.md`:
 
