@@ -7,6 +7,7 @@ Opinions about prompts are cheap. Here every claim has a test, and the expectati
 | [step1](step1/plain-prompt.md) | does the studio beat one good prompt and the best open skill, blind, on two references? | six pages built; waits for the owner's blind picks |
 | [packs1](packs1/README.md) | do the skill packs help on a new story? | [run 1](packs1/results.md): **not passed**. A page nobody else would have, but 6.5 of 10 from a fresh critic, and too expensive |
 | [assets1](assets1/README.md) | does the asset stage find and make what a story needs? | [run 1](assets1/results.md): all chosen and made, no independent critic yet |
+| [smooth1](smooth1/README.md) | does an agent that has only the text build something smoother with `craft/smooth.md` and `kit/warm.mjs`? | planned, not run |
 
 What the tests must not measure is memory: no prompt may use their subjects as an example.
 

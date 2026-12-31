@@ -19,4 +19,5 @@ Then look at `sheet-375.jpg` with the words covered: at every stop you can say w
 - Text never lies over text, a face, or the thing it speaks about. Nothing is drawn over text.
 - Touch targets 44 px. No meaning that needs a mouse. A tap on an empty place may answer softly; it never surprises.
 - Use `svh` and `lvh` on purpose: the browser bar comes and goes. Respect the safe areas.
-- The first screen loads in about one megabyte. The rest may wait.
+- Measure that contrast in every format, and in the shorter window that is left while the browser shows its bars: `tools/check.sh <site> --sizes 375x667,375,430,1440`.
+- The first screen loads in about one megabyte. The rest follows in the order in which the reader meets it ([`smooth.md`](smooth.md)).
