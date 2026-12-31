@@ -11,7 +11,7 @@ Written before the run, 31 December 2026. State: not run.
 | one large texture, measured behind unfinished programs, and behind a fence | 330 ms, 21 ms |
 | repaints of a large element with something moving inside it, and with that thing in a layer of its own | 60, 0 |
 
-A reader who had only the first draft of the text wrote the start-up code from it and tried to break it. The code printed in the draft held up all scenes for one late one, prepared the wrong programs for scenes with render targets, and could wait for ever after a lost context. So the order of work became code with tests, and the text got shorter. In a browser that code has not run yet: that comes before this test.
+A reader who had only the first draft of the text wrote the start-up code from it and tried to break it. The code printed in the draft held up all scenes for one late one, prepared the wrong programs for scenes with render targets, and could wait for ever after a lost context. So the order of work became code with tests, and the text got shorter. What that code does in a browser, on one small page: [kit.md](kit.md). It says nothing about whether an agent uses it well.
 
 ## The run
 
