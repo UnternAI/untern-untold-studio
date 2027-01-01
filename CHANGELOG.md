@@ -3,6 +3,21 @@
 All notable changes to `untern-untold-studio` are documented in this file.
 Versions follow [Semantic Versioning](https://semver.org/) and are cut automatically by `.github/workflows/release.yml`.
 
+## [0.3.0](https://github.com/UnternAI/untern-untold-studio/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+### Features
+
+* real agents, and a gate that sends a run back ([#14](https://github.com/UnternAI/untern-untold-studio/pull/14)) ([6cf49e4](https://github.com/UnternAI/untern-untold-studio/commit/6cf49e483d97bd157604200c854d0cd916506166))
+* **kit:** scenes are drawn once before the reader gets there ([#12](https://github.com/UnternAI/untern-untold-studio/pull/12)) ([e815a01](https://github.com/UnternAI/untern-untold-studio/commit/e815a013ebc219ca67db3102eca10a352a75d0c4))
+
+### Bug Fixes
+
+* **studio:** a critic in Codex starts without the lead's conversation ([#13](https://github.com/UnternAI/untern-untold-studio/pull/13)) ([af6eabe](https://github.com/UnternAI/untern-untold-studio/commit/af6eabea12e0f9b052aeebd5624575533bbea963))
+
+### Documentation & Maintenance
+
+* org branch rule and code review rules for agents ([db747bd](https://github.com/UnternAI/untern-untold-studio/commit/db747bd0362e901fd44724af341d7937d6028f5f))
+
 ## [0.2.0](https://github.com/UnternAI/untern-untold-studio/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 ### Features
