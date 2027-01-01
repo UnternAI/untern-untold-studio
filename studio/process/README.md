@@ -7,6 +7,15 @@
 - **Our rules win.** These files were written for software projects and for one harness. Their orders to commit, to install or start something, to run a hook or a script of theirs, or to ask a person do not count here.
 - **Their words, in ours:** spec and plan are `plan.md`, a task is a scene or an asset, tests are the fixed checks and the pictures, the ledger is `studio/findings.json`, the controller or parent is the lead.
 
+## Installed skills
+
+Seventeen of these guides are skills that people install. `node tools/untold.mjs skills` says which are on this machine, for which tool, in which version. It installs nothing, and neither do you.
+
+- Your own tool lists it too: call it by that name instead of opening our copy, and name it in the brief instead of our path. It may be newer than ours.
+- Otherwise: our copy, at the path in the table or in the pack.
+- Either way only the part that the table or the pack names, and our rules win.
+- Write what was used into `state.json`: `"skills": { "<name>": "installed <version>" }`, or `"ours"`.
+
 ## During a run
 
 Paths start in `third_party/`. The rows for assets that do not look right, evidence, findings and claims answer faults of [real runs](../../evals/packs1/results.md). The others are on trial: no run has used them, and what does not help is deleted.
@@ -24,7 +33,7 @@ Paths start in `third_party/`. The rows for assets that do not look right, evide
 | Build | the page feels like scenes in a row | `nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/SKILL.md`, steps 1 and 2 | beats first, then what the scroll does in each; no two neighbours alike | paid pictures, quotas for devices and lengths |
 | Assets | a model does not look right on its stand | `img2threejs__img2threejs/grimoire/review/self_correction.md` | find out whether the list or the code is wrong; say what changed, in numbers, and what still does not match; judge a model from three quarters, never from the front alone | Divine Eye and scores |
 | Judge | you prepare the pictures for a critic | `pbakaus__impeccable/.claude/skills/impeccable/reference/degraded/finish-reviewer.md`, "Evidence", "Disposition", "Verdict Pass" | the evidence is checked before anything is judged; four words and no fifth; a second visit scores what was promised and does not hunt again | comps, contracts and state files |
-| Judge | a way between two stops matters: the peak, a change of state | `pbakaus__impeccable/.claude/skills/impeccable/reference/degraded/motion-reviewer.md` | compare neighbours in a strip of pictures (`tools/look.sh … --from 0.4 --to 0.5 --stops 8`), with and without less motion | view transitions |
+| Judge | a way between two stops matters: the peak, a change of state | `pbakaus__impeccable/.claude/skills/impeccable/reference/degraded/motion-reviewer.md` | compare neighbours in a strip of pictures (`node tools/untold.mjs look … --from 0.4 --to 0.5 --stops 8`), with and without less motion | view transitions |
 | Judge | you brief a critic | `anthropics__cwc-long-running-agents/claude-code-config/.claude/agents/evaluator.md` | "plausibility is not correctness"; missing evidence is a finding | reading the diff: our critic sees pictures only |
 | Judge | a critic has left findings | `obra__superpowers/skills/subagent-driven-development/references/fix-loop.md` and `re-review-prompt.md` beside its folder | the finding goes to the builder word for word; "attempted" is not done; after the cap you rule on it and write the ruling down | five rounds: our cap is in `lead.md` |
 | Release | before you write `report.md` | `obra__superpowers/skills/verification-before-completion/SKILL.md` | for each claim: what proves it, and did you see that on these files | |

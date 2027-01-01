@@ -1,6 +1,11 @@
 ---
 name: untern-story-site
-description: Turns one reference (a CV, a hobby, a shop, a product, a paper, a place, or two of them joined) into a finished scroll-storytelling website, with a small team of agents that finds the story, shows a plan, builds, judges blind and improves over several versions. Use when someone wants a story website, a scroll story, a memorable portfolio or landing page from their own content, or says "surprise me". Not for dashboards, web apps or small edits to an existing page.
+description: Turns one reference (a CV, a hobby, a shop, a product, a paper, a place) into a finished scroll-storytelling website. Use when someone wants a story website, a scroll story, a memorable portfolio or landing page from their own content, or says "surprise me". Not for dashboards, web apps or small edits to an existing page.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'sh "${CLAUDE_PLUGIN_ROOT}/tools/hook.sh" stop || true'
 ---
 
 # Story site
@@ -11,7 +16,7 @@ This skill only starts the studio. The studio is in the folder two levels above 
 2. **Work folder.** Use an empty folder the user names, or `./story-site`. If it holds `studio/state.json`, go on from there.
 3. **Permission to go on.** Ask one question: "Shall I show you the plan before I build, or go on without you?" Skip it if they already said so.
 4. **Limits.** Default: 90 minutes, two helpers at the same moment, four rounds, no paid service. Use the user's limits when given.
-5. **Start.** Read `<studio>/studio/lead.md` and become the lead. Give helpers the full path of `<studio>`.
+5. **Start.** Read `<studio>/studio/lead.md` and become the lead. This skill asks for sub-agents, several at a time: `<studio>/studio/lead.md`, "The team". Give each the full path of `<studio>`.
 
 For an animated personal portfolio, read `<studio>/studio/craft/portfolio.md` at intake. Pitch titles and actions together. Prototype the decision on both phones and compare the same scene down and back before shipping.
 

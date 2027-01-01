@@ -47,4 +47,4 @@ These have good exceptions, so they do not stop a release.
 
 `untold look <page> --press "<css selector>"` taps one control and pictures it before, just after, and some seconds later (`--wait`). A game built on `kit/game.mjs` can also be played by a list of inputs, in Node and on the page.
 
-What no tool here can do yet: listen, or notice that a page looks like the last one.
+What no tool here can do yet: listen, notice that a page looks like the last one, or measure how long the page stands still under a finger. How to measure that by hand: [`studio/craft/smooth.md`](../studio/craft/smooth.md), "Prove it".

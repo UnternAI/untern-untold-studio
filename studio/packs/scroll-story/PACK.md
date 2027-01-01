@@ -33,7 +33,7 @@ The example is a bakery at night.
 
 **3. What does the visitor's hand do in this world?** One sentence, true only for this subject: "scrolling is …, standing still is …". *Scrolling is the night passing; standing still lets the dough rise.* It holds on the whole page. At the peak it may break, once: that is felt because it held until then. In the first run with the packs this rule was the best thing on the page.
 
-**4. What does the first screen keep back?** Its words say what this is and what to do. Its picture shows what an outsider sees and leaves one question open, for this whole stop. Write down the question in the visitor's words, and the stop that answers it. *A dark street, one lit window: who is up at this hour? The third stop goes in.* The answer comes when the visitor scrolls on, or stays. If staying brings it, give it the seconds it needs and picture it twice, at once and with `tools/look.sh … --wait 4`.
+**4. What does the first screen keep back?** Its words say what this is and what to do. Its picture shows what an outsider sees and leaves one question open, for this whole stop. Write down the question in the visitor's words, and the stop that answers it. *A dark street, one lit window: who is up at this hour? The third stop goes in.* The answer comes when the visitor scrolls on, or stays. If staying brings it, give it the seconds it needs and picture it twice, at once and with `node tools/untold.mjs look … --wait 4`.
 
 **5. What does each scene do?** One line per scene in `plan.md`:
 
@@ -42,9 +42,13 @@ The example is a bakery at night.
 
 *Open now:* `third_party/nateherkai__scroll-craft/plugins/nateherk-design/skills/scroll-craft/references/feel.md`, sections 1, 2 and 5. Take the order, feeling first and cause second, what the peak gets at the cost of the others, and what a length feels like. Ignore the `data-sc-` names, the page lengths and "worldflight"; five to eight scenes are enough. Two neighbours with the same feeling: cut one.
 
+If two sides want different things, say it once, with one picture: both sides in it, what they want between them, and one short line. *The clock on the left, the baker on the right, between them the dough that has not risen.* No scene that explains it.
+
 **6. Whom will the visitor know again?** Choose the person with the best line in the facts. When the words name them, they are in the picture, as far as the story lets them be seen: a face, a back, two hands. Give them one mark that nobody else has and that can be seen at 120 px, on the part that is in the picture. A difference inside a row is the strongest: one bare head among caps. *The apprentice has one blue sleeve. It shows when only hands and dough are in the picture.* The mark returns in every picture they are in, also in a group. A story without people does this with its main thing.
 
 **7. What is seen halfway?** Every way is planned like a stop and has its own picture. The next actor is already coming, as an outline or from the edge, while the last one leaves. If the idea wants the same means each time, such as steam, dark or a door, keep it and change what it carries, from where it comes and how much it covers. It fills the whole screen once, at the change that matters most. *Steam from the left with the tray in it; the oven door from below; at the peak all lamps out.*
+
+The best seam is noticed only afterwards: one thing stays in the picture and its meaning changes. Write it down as "… becomes …". *The round loaf on the table begins to turn, and is the wheel of the first bicycle in the street.* In the moment of the change it keeps its place, size and light; everything around it may go.
 
 **8. How do words and scroll hold together?** In `kit/story.mjs`, `hold` is the share of the way around a stop where the picture stands still, the same for all scenes. The height of a scene in CSS is its length.
 - The first text is there from the start. Every text stands still for a while. Only the last one stays to the end of the page.
@@ -56,7 +60,7 @@ The example is a bakery at night.
 
 - Somebody who sees only the first screen says what this is and asks the question of decision 4. After the stop that answers it, they can answer it.
 - A cold reader's words match the plan in at least three of four scenes, and they name the peak.
-- The halfway pictures, marked `→` on the sheet, lie side by side with the words covered: each can be told from the others, none is empty, no half-faded words lie over each other.
+- The halfway pictures, marked `→` on the sheet, lie side by side with the words covered: each can be told from the others, none is empty, no half-faded words lie over each other. The strip across each seam (`roles/builder.md`, step 2) shows the same.
 - The person of decision 6 is found by their mark in every picture they are in, at 375 px.
 - Two neighbouring scenes differ in feeling, composition and way of moving.
 - Backwards works as well as forwards. Nothing takes the scroll away or scrolls for the reader.

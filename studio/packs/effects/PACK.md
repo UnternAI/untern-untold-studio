@@ -72,5 +72,5 @@ not_when: the page only looks empty; an effect nobody would miss is weight, not 
 - A pass forward and a pass back over the scene end in the same conditions, without a jump.
 - Untouched, it goes on softly, and comes to rest with `life`. The frame it stops in is a good picture.
 - Less motion, no scripts, no WebGL: a chosen still, taken at a named state, at phone and desktop size.
-- Phone: the scene with the effect keeps 50 frames a second at the resolution `stage` settles on, or it drops a depth layer, then copies, then steps.
+- Phone: the scene with the effect keeps 50 frames a second at the number of pixels `stage` settles on for the way, or it drops a depth layer, then copies, then steps.
 - Nothing in it needs the hand. By keyboard the scene tells the same story.
